@@ -1,3 +1,14 @@
+# EZScore (iPad)
+
+An iPad port of EZScore2. The C scoring engine in `src/` runs inside the app (built with `-DEZ_IOS`) and the SwiftUI front end in `App/` supplies the command window.
+
+- Build: `xcodegen generate`, then build the `EZScore` scheme in Xcode (iPadOS 26).
+- Meets are kept in the app's `EZScore/.EZScore2` folder; use Import and Export in the app to move meet files.
+- Reports sent to the printer open the system print sheet.
+- The Mac sources are in `mac/`; the Mac Makefile still builds the command-line engine.
+
+---
+
 # EZScore2 2.0
 
 Scoring for competitions on macOS. Copyright (c) 1993, 2026 Tim McCoy.
