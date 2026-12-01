@@ -4,6 +4,7 @@ An iPad port of EZScore2. The C scoring engine in `src/` runs inside the app (bu
 
 - Build: `xcodegen generate`, then build the `EZScore` scheme in Xcode (iPadOS 26).
 - Meets are kept in the app's `EZScore/.EZScore2` folder; use Import and Export in the app to move meet files.
+- The templates and examples are bundled in the app (`Seed/`) and copied into the data folder at launch; a file already there is never overwritten.
 - Reports sent to the printer open the system print sheet.
 - The Mac sources are in `mac/`; the Mac Makefile still builds the command-line engine.
 

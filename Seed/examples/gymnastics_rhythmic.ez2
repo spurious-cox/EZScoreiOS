@@ -1,0 +1,50 @@
+# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
+# example: setup, competitors and scores. Scores are one value per event, in event order.
+e 1 "Rope"
+e 2 "Hoop"
+e 3 "Ball"
+e 4 "Clubs"
+e 5 "Ribbon"
+d 1.0 "Level 5" 	100 0
+d 2.0 "Level 6" 	100 100
+t 1 "Aurora Rhythmic" "Elena Sorokina <elena.sorokina.ezs@gmail.com>"
+t 2 "Coastal Ribbon Club" "Hanna Berg <hanna.berg.ezs@gmail.com>"
+t 3 "Lotus Rhythmic" "Mei Tanaka <mei.tanaka.ezs@gmail.com>"
+t 4 "Starlight Rhythmic" "Nadia Petrova <nadia.petrova.ezs@gmail.com>"
+t 5 "Grace Gym Studio" "Olivia Marchetti <olivia.marchetti.ezs@gmail.com>"
+t 6 "Bay Area Rhythmic" "Katya Volkova <katya.volkova.ezs@gmail.com>"
+meet "Spring Classic - Rhythmic"
+host "San Diego, CA"
+method 0 3
+seed 4
+highscore 10
+break on
+# custom#   div team "competitor"  number  scores
+c 300001   1.0   2  "Kyra Tanaka"  001  8.050 8.500 8.100 7.825 8.050
+c 300002   1.0   3  "Cass Sutton"  002  8.475 8.100 8.600 8.075 8.600
+c 300003   1.0   4  "Yvette Silva"  003  7.750 7.325 8.225 7.400 7.575
+c 300004   1.0   5  "Wynn Bishop"  004  8.825 9.125 8.675 9.275 8.625
+c 300005   1.0   6  "Dove Whitlock"  005  8.150 7.675 8.225 8.450 8.425
+c 300006   1.0   1  "Kaia Petrov"  006  9.425 8.725 9.125 8.500 9.025
+c 300007   1.0   2  "Hollis Haddad"  007  7.900 7.800 7.625 7.500 7.575
+c 300008   1.0   3  "Dara Norwood"  008  6.950 6.750 6.975 6.425 6.075
+c 300009   1.0   4  "Sana Ingram"  009  7.200 8.275 7.325 7.725 7.950
+c 300010   1.0   5  "Pria Bellamy"  010  9.025 8.850 8.475 8.800 9.000
+c 300011   1.0   6  "Zora Haddad"  011  8.375 8.175 8.250 8.700 7.825
+c 300012   1.0   1  "Faith Kessler"  012  9.225 9.500 9.450 9.075 8.725
+c 300013   1.0   2  "Cass Bellamy"  013  8.500 7.650 9.250 8.125 8.425
+c 300014   1.0   3  "June Rowan"  014  8.775 8.950 8.950 9.150 8.000
+c 300015   2.0   4  "Ines Delgado"  101  8.500 8.500 8.325 8.725 8.550
+c 300016   2.0   5  "Aria Whitlock"  102  8.700 8.725 9.175 8.800 9.175
+c 300017   2.0   6  "Yvette Oakes"  103  7.825 8.425 7.975 7.925 8.275
+c 300018   2.0   1  "Jolie Fairchild"  104  7.925 8.425 8.350 8.200 8.375
+c 300019   2.0   2  "Lark Jarvis"  105  8.550 8.400 8.250 8.525 8.525
+c 300020   2.0   3  "Orla Silva"  106  8.150 8.625 8.000 8.875 8.225
+c 300021   2.0   4  "Orla Alder"  107  7.675 7.925 7.900 7.625 7.725
+c 300022   2.0   5  "Fern Nakamura"  108  8.325 7.950 8.350 7.975 8.525
+c 300023   2.0   6  "Lark Quimby"  109  9.050 9.025 9.075 9.700 8.900
+c 300024   2.0   1  "Sana Alder"  110  9.125 9.350 9.150 9.125 9.675
+c 300025   2.0   2  "Jolie Cortez"  111  8.700 8.675 8.225 8.600 8.975
+c 300026   2.0   3  "Ivy Yardley"  112  8.550 8.450 8.400 8.075 9.175
+c 300027   2.0   4  "Noor Moreno"  113  8.600 8.050 7.975 8.125 8.025
+c 300028   2.0   5  "Una Ingram"  114  9.325 8.675 9.275 8.900 8.875

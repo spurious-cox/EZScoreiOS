@@ -1,0 +1,52 @@
+# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
+# example: setup, competitors and scores. Scores are one value per event, in event order.
+e 1 "Vault"
+e 2 "Uneven Bars"
+e 3 "Balance Beam"
+e 4 "Floor"
+d 1.0 "Level 4" 	100 0
+d 2.0 "Level 5" 	100 100
+d 3.0 "Level 6" 	100 200
+t 1 "Skyline Gymnastics" "Dana Whitaker <dana.whitaker.ezs@gmail.com>"
+t 2 "Golden State Flyers" "Rob Escobar <rob.escobar.ezs@gmail.com>"
+t 3 "Pacific Tumblers" "Mia Lindqvist <mia.lindqvist.ezs@gmail.com>"
+t 4 "Redwood Gymnastics" "Tom Okonkwo <tom.okonkwo.ezs@gmail.com>"
+t 5 "Harbor City Gym" "Priya Nair <priya.nair.ezs@gmail.com>"
+t 6 "Summit Athletics" "Carla Brandt <carla.brandt.ezs@gmail.com>"
+meet "Spring Classic - Women's Artistic"
+host "Riverside, CA"
+method 0 3
+seed 4
+highscore 10
+break on
+# custom#   div team "competitor"  number  scores
+c 100001   1.0   6  "Una Jarvis"  001  9.375 8.775 9.175 9.325
+c 100002   1.0   1  "Zora Ramos"  002  8.825 8.875 9.100 8.775
+c 100003   1.0   2  "Dara Everly"  003  8.450 8.825 8.525 8.850
+c 100004   1.0   3  "Ivy Garrett"  004  9.700 9.650 9.000 9.500
+c 100005   1.0   4  "Xia Nakamura"  005  8.375 8.725 8.850 9.200
+c 100006   1.0   5  "Dara Ito"  006  9.100 7.975 8.700 8.800
+c 100007   1.0   6  "Nell Calloway"  007  8.900 8.600 8.900 8.900
+c 100008   1.0   1  "Faith Delgado"  008  8.475 8.500 8.475 8.325
+c 100009   1.0   2  "Aria Everly"  009  8.700 8.375 8.450 8.775
+c 100010   1.0   3  "Pria Fairchild"  010  9.175 8.875 8.700 9.200
+c 100011   2.0   4  "June Delgado"  101  9.250 9.250 8.925 8.975
+c 100012   2.0   5  "Dara Moreno"  102  9.050 9.150 9.375 9.150
+c 100013   2.0   6  "Hollis Oakes"  103  9.100 9.000 9.000 9.025
+c 100014   2.0   1  "Lena Dunmore"  104  9.300 8.875 8.850 9.150
+c 100015   2.0   2  "Kyra Nakamura"  105  9.700 9.725 9.900 9.900
+c 100016   2.0   3  "Zora Dunmore"  106  8.875 8.550 8.325 8.850
+c 100017   2.0   4  "Orla Calloway"  107  8.850 8.775 8.850 8.625
+c 100018   2.0   5  "June Ingram"  108  8.400 8.725 8.175 8.700
+c 100019   2.0   6  "Sana Cortez"  109  9.275 8.625 9.000 9.125
+c 100020   2.0   1  "Jolie Kovacs"  110  8.975 8.400 8.425 9.075
+c 100021   3.0   2  "Hollis Moreno"  201  9.825 9.700 9.375 9.100
+c 100022   3.0   3  "Tess Lindgren"  202  9.875 9.375 9.375 9.475
+c 100023   3.0   4  "Lark Garrett"  203  9.425 9.450 9.375 8.950
+c 100024   3.0   5  "Lena Moreno"  204  9.400 9.400 8.950 9.150
+c 100025   3.0   6  "Mira Yardley"  205  9.925 9.750 9.975 9.750
+c 100026   3.0   1  "Greta Lindgren"  206  8.175 8.050 8.425 8.475
+c 100027   3.0   2  "Elsie Moreno"  207  8.500 8.925 8.600 8.650
+c 100028   3.0   3  "Dara Petrov"  208  9.075 9.300 9.450 8.900
+c 100029   3.0   4  "Nell Haddad"  209  9.050 8.800 8.600 9.150
+c 100030   3.0   5  "Ivy Delgado"  210  8.350 8.650 8.525 8.200

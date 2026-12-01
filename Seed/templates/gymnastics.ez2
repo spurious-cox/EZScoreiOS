@@ -1,0 +1,22 @@
+# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.
+# setup, competitors, scores
+e 1 "Vault"
+e 2 "Bars"
+e 3 "Beam"
+e 4 "Floor"
+d 1.0 "Level 5 Child" 	100 0
+d 2.0 "Level 5 Junior" 	100 100
+d 3.0 "Level 6 Child" 	100 200
+d 4.0 "Level 6 Junior" 	100 300
+d 5.0 "Open Celebrity" 	100 400
+t 1 "Sunrise Gymnastics" "Coach Pat Beamish"
+t 2 "Valley Twisters" ""
+t 3 "Hollywood Flips" "Coach Marv Glitterman"
+t 4 "Motown Tumblers" "Coach Gordy Hitsville"
+t 5 "Vegas Vaulters" "Coach Elvis Velvetson"
+meet "Reconstruction Invitational"
+host "Santa Barbara, CA"
+method 0 3
+seed 4
+highscore 10
+break on

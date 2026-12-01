@@ -19,6 +19,8 @@ targets:
     platform: iOS
     sources:
       - App
+      - path: Seed
+        type: folder
       - path: Engine
       - path: src
         excludes: ["*.h", "*.ext"]

@@ -1,0 +1,50 @@
+# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.
+# template: setup and competitors (no scores). Competitor numbers are unique within the meet.
+e 1 "Rope"
+e 2 "Hoop"
+e 3 "Ball"
+e 4 "Clubs"
+e 5 "Ribbon"
+d 1.0 "Level 5" 	100 0
+d 2.0 "Level 6" 	100 100
+t 1 "Aurora Rhythmic" "Elena Sorokina <elena.sorokina.ezs@gmail.com>"
+t 2 "Coastal Ribbon Club" "Hanna Berg <hanna.berg.ezs@gmail.com>"
+t 3 "Lotus Rhythmic" "Mei Tanaka <mei.tanaka.ezs@gmail.com>"
+t 4 "Starlight Rhythmic" "Nadia Petrova <nadia.petrova.ezs@gmail.com>"
+t 5 "Grace Gym Studio" "Olivia Marchetti <olivia.marchetti.ezs@gmail.com>"
+t 6 "Bay Area Rhythmic" "Katya Volkova <katya.volkova.ezs@gmail.com>"
+meet "Spring Classic - Rhythmic"
+host "San Diego, CA"
+method 0 3
+seed 4
+highscore 10
+break on
+# custom#   div team "competitor"  number
+c 300001   1.0   2  "Kyra Tanaka"  001
+c 300002   1.0   3  "Cass Sutton"  002
+c 300003   1.0   4  "Yvette Silva"  003
+c 300004   1.0   5  "Wynn Bishop"  004
+c 300005   1.0   6  "Dove Whitlock"  005
+c 300006   1.0   1  "Kaia Petrov"  006
+c 300007   1.0   2  "Hollis Haddad"  007
+c 300008   1.0   3  "Dara Norwood"  008
+c 300009   1.0   4  "Sana Ingram"  009
+c 300010   1.0   5  "Pria Bellamy"  010
+c 300011   1.0   6  "Zora Haddad"  011
+c 300012   1.0   1  "Faith Kessler"  012
+c 300013   1.0   2  "Cass Bellamy"  013
+c 300014   1.0   3  "June Rowan"  014
+c 300015   2.0   4  "Ines Delgado"  101
+c 300016   2.0   5  "Aria Whitlock"  102
+c 300017   2.0   6  "Yvette Oakes"  103
+c 300018   2.0   1  "Jolie Fairchild"  104
+c 300019   2.0   2  "Lark Jarvis"  105
+c 300020   2.0   3  "Orla Silva"  106
+c 300021   2.0   4  "Orla Alder"  107
+c 300022   2.0   5  "Fern Nakamura"  108
+c 300023   2.0   6  "Lark Quimby"  109
+c 300024   2.0   1  "Sana Alder"  110
+c 300025   2.0   2  "Jolie Cortez"  111
+c 300026   2.0   3  "Ivy Yardley"  112
+c 300027   2.0   4  "Noor Moreno"  113
+c 300028   2.0   5  "Una Ingram"  114

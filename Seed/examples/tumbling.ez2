@@ -1,0 +1,47 @@
+# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# tumbling: two passes per gymnast; each score is the pass total
+e 1 "Pass 1"
+e 2 "Pass 2"
+d 1.0 "Level 6" 	100 0
+d 2.0 "Level 7" 	100 100
+t 1 "Tumble Zone" "Hal Gordon <hal.gordon.ezs@gmail.com>"
+t 2 "Flip Factory" "Ruth Alvarez <ruth.alvarez.ezs@gmail.com>"
+t 3 "Rebound Academy" "Ian Mercer <ian.mercer.ezs@gmail.com>"
+t 4 "Pinnacle Tumbling" "Joy Park <joy.park.ezs@gmail.com>"
+t 5 "Gravity Gymnastics" "Max Lindholm <max.lindholm.ezs@gmail.com>"
+t 6 "Twist and Shout" "Bea Santos <bea.santos.ezs@gmail.com>"
+meet "Tumbling Classic"
+host "Fresno, CA"
+method 0 3
+seed 2
+highscore 30
+break on
+# custom#   div team "competitor"  number  scores
+c 700001   1.0   6  "Nico Petrov"  001  19.0 20.2
+c 700002   1.0   1  "Wade Sutton"  002  21.9 22.1
+c 700003   1.0   2  "Abel Lockhart"  003  20.8 20.3
+c 700004   1.0   3  "Ines Ingram"  004  18.4 17.6
+c 700005   1.0   4  "Dove Haddad"  005  20.3 18.3
+c 700006   1.0   5  "Flynn Silva"  006  19.0 19.7
+c 700007   1.0   6  "Moss Quintero"  007  16.7 17.9
+c 700008   1.0   1  "Jolie Rowan"  008  21.7 21.1
+c 700009   1.0   2  "Blair Norwood"  009  18.7 17.6
+c 700010   1.0   3  "Cleo Everly"  010  18.0 20.2
+c 700011   1.0   4  "Ivy Delgado"  011  17.1 17.3
+c 700012   1.0   5  "Rhett Prescott"  012  17.9 16.3
+c 700013   1.0   6  "Hollis Calloway"  013  16.7 16.8
+c 700014   1.0   1  "Wynn Sutton"  014  13.1 13.5
+c 700015   2.0   2  "Hugo Kovacs"  101  20.2 19.1
+c 700016   2.0   3  "Hank Ingram"  102  20.6 20.1
+c 700017   2.0   4  "Lark Ashby"  103  20.9 21.3
+c 700018   2.0   5  "Rhea Fong"  104  18.7 18.4
+c 700019   2.0   6  "Cole Tanaka"  105  23.7 23.2
+c 700020   2.0   1  "Abel Okafor"  106  24.2 23.3
+c 700021   2.0   2  "Rhea Okafor"  107  19.9 24.3
+c 700022   2.0   3  "Elsie Bishop"  108  18.5 20.8
+c 700023   2.0   4  "Uri Yardley"  109  16.6 18.5
+c 700024   2.0   5  "Noor Calloway"  110  23.1 24.0
+c 700025   2.0   6  "Cleo Petrov"  111  19.0 20.1
+c 700026   2.0   1  "Jolie Haddad"  112  19.9 17.6
+c 700027   2.0   2  "Ines Zhang"  113  19.3 16.6
+c 700028   2.0   3  "Noor Underhill"  114  19.0 20.8

@@ -1,0 +1,47 @@
+# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.
+# tumbling: two passes per gymnast; each score is the pass total
+e 1 "Pass 1"
+e 2 "Pass 2"
+d 1.0 "Level 6" 	100 0
+d 2.0 "Level 7" 	100 100
+t 1 "Tumble Zone" "Hal Gordon <hal.gordon.ezs@gmail.com>"
+t 2 "Flip Factory" "Ruth Alvarez <ruth.alvarez.ezs@gmail.com>"
+t 3 "Rebound Academy" "Ian Mercer <ian.mercer.ezs@gmail.com>"
+t 4 "Pinnacle Tumbling" "Joy Park <joy.park.ezs@gmail.com>"
+t 5 "Gravity Gymnastics" "Max Lindholm <max.lindholm.ezs@gmail.com>"
+t 6 "Twist and Shout" "Bea Santos <bea.santos.ezs@gmail.com>"
+meet "Tumbling Classic"
+host "Fresno, CA"
+method 0 3
+seed 2
+highscore 30
+break on
+# custom#   div team "competitor"  number
+c 700001   1.0   6  "Nico Petrov"  001
+c 700002   1.0   1  "Wade Sutton"  002
+c 700003   1.0   2  "Abel Lockhart"  003
+c 700004   1.0   3  "Ines Ingram"  004
+c 700005   1.0   4  "Dove Haddad"  005
+c 700006   1.0   5  "Flynn Silva"  006
+c 700007   1.0   6  "Moss Quintero"  007
+c 700008   1.0   1  "Jolie Rowan"  008
+c 700009   1.0   2  "Blair Norwood"  009
+c 700010   1.0   3  "Cleo Everly"  010
+c 700011   1.0   4  "Ivy Delgado"  011
+c 700012   1.0   5  "Rhett Prescott"  012
+c 700013   1.0   6  "Hollis Calloway"  013
+c 700014   1.0   1  "Wynn Sutton"  014
+c 700015   2.0   2  "Hugo Kovacs"  101
+c 700016   2.0   3  "Hank Ingram"  102
+c 700017   2.0   4  "Lark Ashby"  103
+c 700018   2.0   5  "Rhea Fong"  104
+c 700019   2.0   6  "Cole Tanaka"  105
+c 700020   2.0   1  "Abel Okafor"  106
+c 700021   2.0   2  "Rhea Okafor"  107
+c 700022   2.0   3  "Elsie Bishop"  108
+c 700023   2.0   4  "Uri Yardley"  109
+c 700024   2.0   5  "Noor Calloway"  110
+c 700025   2.0   6  "Cleo Petrov"  111
+c 700026   2.0   1  "Jolie Haddad"  112
+c 700027   2.0   2  "Ines Zhang"  113
+c 700028   2.0   3  "Noor Underhill"  114

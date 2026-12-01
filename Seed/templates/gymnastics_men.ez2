@@ -1,0 +1,47 @@
+# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.
+# template: setup and competitors (no scores). Competitor numbers are unique within the meet.
+e 1 "Floor"
+e 2 "Pommel Horse"
+e 3 "Still Rings"
+e 4 "Vault"
+e 5 "Parallel Bars"
+e 6 "High Bar"
+d 1.0 "Level 6" 	100 0
+d 2.0 "Level 7" 	100 100
+t 1 "Capital City Gym" "Ken Marsh <ken.marsh.ezs@gmail.com>"
+t 2 "Sierra Tumbling" "Luis Ortega <luis.ortega.ezs@gmail.com>"
+t 3 "Bayview Gymnastics" "Dale Hutchins <dale.hutchins.ezs@gmail.com>"
+t 4 "Iron Valley Athl." "Sam Adebayo <sam.adebayo.ezs@gmail.com>"
+t 5 "North Coast Gym" "Greg Pollard <greg.pollard.ezs@gmail.com>"
+meet "Spring Classic - Men's Artistic"
+host "Sacramento, CA"
+method 0 3
+seed 4
+highscore 10
+break on
+# custom#   div team "competitor"  number
+c 200001   1.0   2  "Uri Fong"  001
+c 200002   1.0   3  "Liam Fong"  002
+c 200003   1.0   4  "Xavi Thorne"  003
+c 200004   1.0   5  "Pax Lockhart"  004
+c 200005   1.0   1  "Pax Fairchild"  005
+c 200006   1.0   2  "Kane Thorne"  006
+c 200007   1.0   3  "Hank Haddad"  007
+c 200008   1.0   4  "Vance Wu"  008
+c 200009   1.0   5  "Cyrus Sutton"  009
+c 200010   1.0   1  "Moss Everly"  010
+c 200011   1.0   2  "Hugo Ito"  011
+c 200012   1.0   3  "Abel Kessler"  012
+c 200013   1.0   4  "Vance Jarvis"  013
+c 200014   2.0   5  "Flynn Cortez"  101
+c 200015   2.0   1  "Cole Silva"  102
+c 200016   2.0   2  "Eli Lindgren"  103
+c 200017   2.0   3  "Kane Underhill"  104
+c 200018   2.0   4  "Vance Usman"  105
+c 200019   2.0   5  "Wade Okafor"  106
+c 200020   2.0   1  "Flynn Nakamura"  107
+c 200021   2.0   2  "Dean Everly"  108
+c 200022   2.0   3  "Finn Rowan"  109
+c 200023   2.0   4  "Emil Usman"  110
+c 200024   2.0   5  "Eli Dunmore"  111
+c 200025   2.0   1  "Theo Ramos"  112

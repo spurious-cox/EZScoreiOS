@@ -31,9 +31,28 @@ final class Engine: ObservableObject {
             try? FileManager.default.removeItem(at: dst)
             try? FileManager.default.copyItem(at: src, to: dst)
         }
+        seedFolders()
         history = (try? String(contentsOf: historyURL, encoding: .utf8))?
             .split(separator: "\n").map(String.init) ?? []
         start()
+    }
+
+    /// Copies the bundled templates and examples into the data folder; a file that is
+    /// already there (possibly edited) is left alone.
+    private func seedFolders() {
+        let fm = FileManager.default
+        guard let seed = Bundle.main.url(forResource: "Seed", withExtension: nil) else { return }
+        for sub in ["templates", "examples"] {
+            let from = seed.appendingPathComponent(sub)
+            let to = workDir.appendingPathComponent(".EZScore2/\(sub)")
+            try? fm.createDirectory(at: to, withIntermediateDirectories: true)
+            for f in (try? fm.contentsOfDirectory(atPath: from.path)) ?? [] {
+                let dst = to.appendingPathComponent(f)
+                if !fm.fileExists(atPath: dst.path) {
+                    try? fm.copyItem(at: from.appendingPathComponent(f), to: dst)
+                }
+            }
+        }
     }
 
     private var historyURL: URL { workDir.appendingPathComponent(".EZScore2/.history") }

@@ -1,0 +1,47 @@
+# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
+# example: setup, competitors and scores. Scores are one value per event, in event order.
+e 1 "Floor"
+e 2 "Pommel Horse"
+e 3 "Still Rings"
+e 4 "Vault"
+e 5 "Parallel Bars"
+e 6 "High Bar"
+d 1.0 "Level 6" 	100 0
+d 2.0 "Level 7" 	100 100
+t 1 "Capital City Gym" "Ken Marsh <ken.marsh.ezs@gmail.com>"
+t 2 "Sierra Tumbling" "Luis Ortega <luis.ortega.ezs@gmail.com>"
+t 3 "Bayview Gymnastics" "Dale Hutchins <dale.hutchins.ezs@gmail.com>"
+t 4 "Iron Valley Athl." "Sam Adebayo <sam.adebayo.ezs@gmail.com>"
+t 5 "North Coast Gym" "Greg Pollard <greg.pollard.ezs@gmail.com>"
+meet "Spring Classic - Men's Artistic"
+host "Sacramento, CA"
+method 0 3
+seed 4
+highscore 10
+break on
+# custom#   div team "competitor"  number  scores
+c 200001   1.0   2  "Uri Fong"  001  8.750 9.125 9.050 8.950 8.800 8.450
+c 200002   1.0   3  "Liam Fong"  002  9.475 9.225 9.075 9.375 9.125 9.300
+c 200003   1.0   4  "Xavi Thorne"  003  9.025 9.175 9.000 8.875 9.100 8.950
+c 200004   1.0   5  "Pax Lockhart"  004  9.075 9.025 8.975 9.200 9.175 9.075
+c 200005   1.0   1  "Pax Fairchild"  005  7.925 7.650 8.175 8.200 8.425 8.150
+c 200006   1.0   2  "Kane Thorne"  006  8.150 8.500 7.950 8.500 8.825 8.975
+c 200007   1.0   3  "Hank Haddad"  007  8.575 8.325 8.475 8.350 8.625 8.400
+c 200008   1.0   4  "Vance Wu"  008  9.150 8.850 8.900 9.150 8.975 9.125
+c 200009   1.0   5  "Cyrus Sutton"  009  8.450 9.075 8.425 8.950 9.500 9.150
+c 200010   1.0   1  "Moss Everly"  010  7.975 8.600 8.575 8.050 8.575 8.300
+c 200011   1.0   2  "Hugo Ito"  011  9.225 8.675 8.800 9.250 9.200 8.650
+c 200012   1.0   3  "Abel Kessler"  012  8.600 8.750 8.500 8.850 8.700 8.650
+c 200013   1.0   4  "Vance Jarvis"  013  8.875 8.725 8.525 8.875 8.750 8.700
+c 200014   2.0   5  "Flynn Cortez"  101  8.575 9.125 8.600 8.850 8.650 8.725
+c 200015   2.0   1  "Cole Silva"  102  8.600 8.350 8.050 8.425 8.325 8.450
+c 200016   2.0   2  "Eli Lindgren"  103  8.850 8.675 9.200 8.875 9.050 8.650
+c 200017   2.0   3  "Kane Underhill"  104  8.400 8.875 8.575 8.725 8.950 9.175
+c 200018   2.0   4  "Vance Usman"  105  8.675 8.400 8.625 8.350 8.400 9.250
+c 200019   2.0   5  "Wade Okafor"  106  8.925 8.550 8.625 8.525 8.400 9.025
+c 200020   2.0   1  "Flynn Nakamura"  107  9.100 9.075 8.550 9.275 8.575 8.725
+c 200021   2.0   2  "Dean Everly"  108  8.275 8.700 8.650 8.525 8.525 8.200
+c 200022   2.0   3  "Finn Rowan"  109  9.325 9.300 9.150 9.250 9.225 9.475
+c 200023   2.0   4  "Emil Usman"  110  8.825 8.950 8.950 8.425 8.225 8.625
+c 200024   2.0   5  "Eli Dunmore"  111  8.625 8.775 8.825 8.650 8.425 8.650
+c 200025   2.0   1  "Theo Ramos"  112  9.175 8.225 8.350 8.275 8.500 8.900

@@ -1,0 +1,52 @@
+# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# competitive cheer: each competitor is a squad (routine entry); teams are the gyms
+e 1 "Stunts"
+e 2 "Tumbling"
+e 3 "Jumps"
+e 4 "Pyramid"
+e 5 "Dance"
+e 6 "Overall"
+d 1.0 "Youth Level 2" 	100 0
+d 2.0 "Junior Level 3" 	100 100
+d 3.0 "Senior Level 4" 	100 200
+t 1 "Apex All Stars" "Jordan Pike <jordan.pike.ezs@gmail.com>"
+t 2 "Crown Cheer Co." "Alexis Ward <alexis.ward.ezs@gmail.com>"
+t 3 "Elite Spirit Gym" "Marcus Bell <marcus.bell.ezs@gmail.com>"
+t 4 "Summit Cheer" "Tara Quinn <tara.quinn.ezs@gmail.com>"
+t 5 "Northstar All Stars" "Dee Holloway <dee.holloway.ezs@gmail.com>"
+t 6 "Rally Athletics" "Kim Navarro <kim.navarro.ezs@gmail.com>"
+meet "Spirit Showdown"
+host "Anaheim, CA"
+method 0 3
+seed 6
+highscore 10
+break on
+# custom#   div team "competitor"  number  scores
+c 400001   1.0   6  "Shadow Bears"  001  8.00 7.95 8.30 7.85 8.50 8.05
+c 400002   1.0   1  "Shadow Dragons"  002  8.15 8.60 8.55 8.05 8.15 8.20
+c 400003   1.0   2  "Rapid Eagles"  003  8.25 8.85 8.80 8.60 8.30 8.35
+c 400004   1.0   3  "Royal Falcons"  004  8.30 8.20 8.50 7.95 8.00 7.95
+c 400005   1.0   4  "Golden Sparks"  005  8.30 7.95 8.30 8.40 8.40 8.80
+c 400006   1.0   5  "Ice Dragons"  006  8.55 9.10 8.00 8.50 7.80 7.90
+c 400007   1.0   6  "Cosmic Wolves"  007  7.95 8.00 8.65 7.70 8.55 8.25
+c 400008   1.0   1  "Fire Bears"  008  8.95 8.85 9.45 8.95 9.15 9.05
+c 400009   1.0   2  "Thunder Jaguars"  009  7.05 7.10 6.90 7.10 6.90 6.50
+c 400010   2.0   3  "Shadow Sparks"  101  6.95 7.40 7.90 7.85 7.75 7.20
+c 400011   2.0   4  "Electric Cubs"  102  7.80 8.20 8.35 8.85 8.05 7.75
+c 400012   2.0   5  "Rapid Hawks"  103  8.75 8.20 7.60 7.80 8.05 7.75
+c 400013   2.0   6  "Thunder Cats"  104  7.45 7.75 7.25 7.65 7.05 7.65
+c 400014   2.0   1  "Neon Panthers"  105  8.50 7.35 7.85 8.00 7.55 8.15
+c 400015   2.0   2  "Shadow Knights"  106  7.65 7.70 8.25 8.35 8.55 7.90
+c 400016   2.0   3  "Shadow Eagles"  107  9.35 8.80 8.75 8.85 8.80 9.10
+c 400017   2.0   4  "Rapid Panthers"  108  6.50 6.65 6.05 6.30 6.15 6.45
+c 400018   2.0   5  "Cosmic Vipers"  109  8.50 8.70 8.85 8.00 8.45 8.65
+c 400019   3.0   6  "Lightning Hawks"  201  8.20 8.80 7.90 8.60 8.65 8.75
+c 400020   3.0   1  "Shadow Comets"  202  8.25 8.50 8.35 7.90 8.05 8.45
+c 400021   3.0   2  "Crystal Bears"  203  7.90 7.70 8.15 8.50 7.55 8.10
+c 400022   3.0   3  "Fire Comets"  204  8.45 8.75 9.50 8.65 8.80 9.00
+c 400023   3.0   4  "Velvet Panthers"  205  7.75 8.70 8.10 7.50 8.10 8.10
+c 400024   3.0   5  "Rapid Tigers"  206  9.15 9.90 9.70 9.30 9.15 9.80
+c 400025   3.0   6  "Wild Stars"  207  8.80 8.80 9.15 9.35 9.25 9.70
+c 400026   3.0   1  "Blaze Stars"  208  8.55 9.05 8.50 9.10 8.25 8.50
+c 400027   3.0   2  "Cosmic Jaguars"  209  9.45 9.05 9.55 8.60 8.85 9.05
+c 400028   3.0   3  "Fire Cubs"  210  8.20 9.00 8.55 8.30 8.35 9.10

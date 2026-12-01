@@ -27,6 +27,8 @@ struct ContentView: View {
             Divider()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
+                    Button("<") { line = "< " }.buttonStyle(.bordered)
+                    Button(">") { line = "> " }.buttonStyle(.bordered)
                     ForEach(quick, id: \.self) { c in
                         Button(c) { engine.send(c) }.buttonStyle(.bordered)
                     }

@@ -1,0 +1,49 @@
+# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# archery: one 70 m round shot as two halves of 36 arrows (top score 360 each); compound shoots 50 m
+e 1 "Half 1"
+e 2 "Half 2"
+d 1.0 "Recurve Men" 	100 0
+d 2.0 "Recurve Women" 	100 100
+d 3.0 "Compound" 	100 200
+t 1 "Eagle Eye Archers" "Walt Stevens <walt.stevens.ezs@gmail.com>"
+t 2 "Greenwood Bowmen" "Sally Ng <sally.ng.ezs@gmail.com>"
+t 3 "Longbow Society" "Pat Duran <pat.duran.ezs@gmail.com>"
+t 4 "Red Feather Club" "Hiro Mori <hiro.mori.ezs@gmail.com>"
+t 5 "Silver Arrow Club" "Ellen Voss <ellen.voss.ezs@gmail.com>"
+meet "Outdoor Target Championship"
+host "Pasadena, CA"
+method 0 3
+seed 2
+highscore 360
+break on
+# custom#   div team "competitor"  number  scores
+c 800001   1.0   2  "Ivan Everly"  001  277 272
+c 800002   1.0   3  "Eli Fong"  002  320 293
+c 800003   1.0   4  "Idris Ashby"  003  298 306
+c 800004   1.0   5  "Cole Wu"  004  306 310
+c 800005   1.0   1  "Ivan Whitlock"  005  314 314
+c 800006   1.0   2  "Wade Fairchild"  006  239 254
+c 800007   1.0   3  "Emil Everly"  007  276 302
+c 800008   1.0   4  "Abel Bishop"  008  305 301
+c 800009   1.0   5  "Flynn Nakamura"  009  304 304
+c 800010   1.0   1  "Alec Quintero"  010  334 332
+c 800011   2.0   2  "Yvette Bellamy"  101  256 269
+c 800012   2.0   3  "Lena Alder"  102  302 302
+c 800013   2.0   4  "Maren Everly"  103  303 297
+c 800014   2.0   5  "Faith Fairchild"  104  316 297
+c 800015   2.0   1  "Hollis Quimby"  105  316 312
+c 800016   2.0   2  "Aria Zhang"  106  248 232
+c 800017   2.0   3  "Vera Bellamy"  107  272 289
+c 800018   2.0   4  "Lena Gupta"  108  302 299
+c 800019   2.0   5  "Cass Gupta"  109  284 276
+c 800020   2.0   1  "Ivy Fairchild"  110  273 278
+c 800021   3.0   2  "Abel Jansen"  201  352 355
+c 800022   3.0   3  "Dara Thorne"  202  349 335
+c 800023   3.0   4  "Kane Fairchild"  203  297 318
+c 800024   3.0   5  "Vance Bishop"  204  319 301
+c 800025   3.0   1  "Dove Varga"  205  315 338
+c 800026   3.0   2  "Orla Ito"  206  339 344
+c 800027   3.0   3  "Moss Tanaka"  207  313 318
+c 800028   3.0   4  "Wade Quimby"  208  360 351
+c 800029   3.0   5  "Bea Ashby"  209  330 313
+c 800030   3.0   1  "Maren Jarvis"  210  360 344

@@ -1,0 +1,48 @@
+# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# diving: each score is the total of the dive list for that board
+e 1 "1m Board"
+e 2 "3m Board"
+e 3 "Platform"
+d 1.0 "Girls 11-12" 	100 0
+d 2.0 "Girls 13-14" 	100 100
+d 3.0 "Boys 13-14" 	100 200
+t 1 "Blue Wave Divers" "Nina Castillo <nina.castillo.ezs@gmail.com>"
+t 2 "Cascade Dive Club" "Ray Whitfield <ray.whitfield.ezs@gmail.com>"
+t 3 "Pacific Aquatics" "Lena Brandt <lena.brandt.ezs@gmail.com>"
+t 4 "Lakeside Divers" "Omar Haddad <omar.haddad.ezs@gmail.com>"
+t 5 "Tidal Dive Team" "Sue Pearson <sue.pearson.ezs@gmail.com>"
+t 6 "Aqua Elite" "Greg Sato <greg.sato.ezs@gmail.com>"
+meet "Regional Diving Meet"
+host "Long Beach, CA"
+method 0 2
+seed 3
+highscore 600
+break on
+# custom#   div team "competitor"  number  scores
+c 500001   1.0   4  "Ada Norwood"  001  120.05 132.45 118.80
+c 500002   1.0   5  "Nell Dunmore"  002  102.00 133.20 100.15
+c 500003   1.0   6  "Eden Bellamy"  003  143.00 140.70 150.70
+c 500004   1.0   1  "Zora Delgado"  004  172.30 159.35 136.85
+c 500005   1.0   2  "Elsie Nakamura"  005  120.70 117.85 117.10
+c 500006   1.0   3  "Mira Usman"  006  173.05 151.15 151.40
+c 500007   1.0   4  "Rhea Whitlock"  007  161.25 156.90 147.80
+c 500008   1.0   5  "Faith Thorne"  008  206.75 202.15 201.90
+c 500009   1.0   6  "Vera Alder"  009  157.85 126.60 130.35
+c 500010   2.0   1  "Aria Hollister"  101  173.65 185.95 198.70
+c 500011   2.0   2  "Ines Prescott"  102  170.20 190.30 189.10
+c 500012   2.0   3  "Greta Alder"  103  167.65 184.90 164.75
+c 500013   2.0   4  "Dara Gupta"  104  207.50 212.65 218.95
+c 500014   2.0   5  "Fern Lockhart"  105  216.65 201.50 218.60
+c 500015   2.0   6  "June Marlowe"  106  216.60 217.80 201.55
+c 500016   2.0   1  "Cass Jansen"  107  184.55 210.50 218.45
+c 500017   2.0   2  "Mira Zhang"  108  181.10 206.85 218.85
+c 500018   2.0   3  "Ines Delgado"  109  222.65 226.30 227.55
+c 500019   3.0   4  "Yuri Hollister"  201  251.70 251.00 259.45
+c 500020   3.0   5  "Zane Delgado"  202  231.35 223.70 221.70
+c 500021   3.0   6  "Nico Alder"  203  243.60 265.65 276.00
+c 500022   3.0   1  "Rhett Okafor"  204  239.85 228.20 244.50
+c 500023   3.0   2  "Theo Bishop"  205  163.50 177.45 184.20
+c 500024   3.0   3  "Nico Lockhart"  206  255.20 214.65 215.00
+c 500025   3.0   4  "Zane Petrov"  207  152.15 177.30 204.95
+c 500026   3.0   5  "Kane Garrett"  208  227.65 207.05 214.25
+c 500027   3.0   6  "Cole Jarvis"  209  238.25 233.05 223.35

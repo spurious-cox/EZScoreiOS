@@ -1,0 +1,45 @@
+# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.
+# trampoline: two routines per gymnast; each score is the routine total
+e 1 "Compulsory"
+e 2 "Optional"
+d 1.0 "Level 5" 	100 0
+d 2.0 "Level 6" 	100 100
+d 3.0 "Level 7" 	100 200
+t 1 "AirTime Trampoline" "Cory Banks <cory.banks.ezs@gmail.com>"
+t 2 "High Flyers TnT" "Lucia Ferrer <lucia.ferrer.ezs@gmail.com>"
+t 3 "Bounce Athletics" "Pete Okoye <pete.okoye.ezs@gmail.com>"
+t 4 "Skyward Gymnastics" "Dana Roth <dana.roth.ezs@gmail.com>"
+t 5 "Spring Valley TnT" "Ana Kowalski <ana.kowalski.ezs@gmail.com>"
+meet "Trampoline Open"
+host "Irvine, CA"
+method 0 3
+seed 2
+highscore 50
+break on
+# custom#   div team "competitor"  number
+c 600001   1.0   2  "Blair Fong"  001
+c 600002   1.0   3  "Hope Alder"  002
+c 600003   1.0   4  "Moss Whitlock"  003
+c 600004   1.0   5  "Lena Bellamy"  004
+c 600005   1.0   1  "Jolie Everly"  005
+c 600006   1.0   2  "Lark Norwood"  006
+c 600007   1.0   3  "Idris Ramos"  007
+c 600008   1.0   4  "Fern Alder"  008
+c 600009   1.0   5  "Kane Ashby"  009
+c 600010   2.0   1  "Hugo Quintero"  101
+c 600011   2.0   2  "Seth Ingram"  102
+c 600012   2.0   3  "Jonah Haddad"  103
+c 600013   2.0   4  "Hank Ingram"  104
+c 600014   2.0   5  "Jace Lockhart"  105
+c 600015   2.0   1  "Tess Thorne"  106
+c 600016   2.0   2  "Dove Quintero"  107
+c 600017   2.0   3  "Fern Zhang"  108
+c 600018   2.0   4  "Yvette Kessler"  109
+c 600019   3.0   5  "Emil Marlowe"  201
+c 600020   3.0   1  "Jace Haddad"  202
+c 600021   3.0   2  "Liam Fairchild"  203
+c 600022   3.0   3  "Nico Dunmore"  204
+c 600023   3.0   4  "Nell Garrett"  205
+c 600024   3.0   5  "Elsie Jansen"  206
+c 600025   3.0   1  "Gia Prescott"  207
+c 600026   3.0   2  "Knox Quimby"  208
