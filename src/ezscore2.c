@@ -1518,6 +1518,40 @@ static int initialize(int argc, char *argv[])
 /*      any other extension is kept as typed;
 /*    - reading: the name is tried as given, then with .ez appended.
 /*****************************************************************************/
+/* The iPad file system is case sensitive (macOS is not): when a path does   */
+/* not exist, look for a file in the same directory whose name differs only  */
+/* in letter case and rewrite the path to it.  Returns 1 when path exists.   */
+static int path_fix_case(char *path)
+  {
+  char            dir[TLEN * 2], *slash;
+  struct dirent  *e;
+  DIR            *d;
+  FILE           *f = fopen(path, "r");
+  int             found = 0;
+
+  if (ISfile(f))
+    {
+    (void)fclose(f);
+    return (1);
+    }
+  (void)strcpy(dir, path);
+  slash = strrchr(dir, (int) '/');
+  if (!ISchar(slash))
+    return (0);
+  *slash = '\0';
+  d = opendir(dir);
+  if (!d)
+    return (0);
+  while (!found && (e = readdir(d)) != NULL)
+    if (!strcasecmp(e->d_name, slash + 1))
+      {
+      (void)sprintf(path, "%s/%s", dir, e->d_name);
+      found = 1;
+      }
+  (void)closedir(d);
+  return (found);
+  } /* path_fix_case */
+
 static char *resolve_meet_path(char *name, int forsave)
   {
   static char  rbuf[TLEN * 2];
@@ -1547,16 +1581,17 @@ static char *resolve_meet_path(char *name, int forsave)
       { /* 2.0: a SQLite meet (.ez2) is preferred; an old text meet (.ez) is imported */
       char  trial[TLEN * 2];
       (void)sprintf(trial, "%s.ez2", rbuf);
-      f = fopen(trial, "r");
-      if (ISfile(f))
-        {
-        (void)fclose(f);
+      if (path_fix_case(trial))
         (void)strcpy(rbuf, trial);
-        }
       else
+        {
         (void)strcat(rbuf, ".ez");
+        (void)path_fix_case(rbuf);
+        }
       }
     }
+  else if (!forsave)
+    (void)path_fix_case(rbuf);          /* an extension was typed: match its case too */
   return (rbuf);
   } /* resolve_meet_path */
 
@@ -1895,7 +1930,8 @@ static void show_example(char *name)
   for (e = 0; e < 3 && !ISfile(f); e++)
     {
     (void)sprintf(path, "%s/%s%s", dir, name, ext[e]);
-    f = fopen(path, "r");
+    if (path_fix_case(path))
+      f = fopen(path, "r");
     }
   if (!ISfile(f))
     {
@@ -2111,12 +2147,9 @@ static int find_template(char *name, char *path)
   for (e = 0; e < 3; e++)
     {
     (void)sprintf(path, "%s/.EZScore2/templates/%s%s", (ISchar(home)) ? home : ".", name, ext[e]);
-    f = fopen(path, "r");
-    if (ISfile(f))
-      {
-      (void)fclose(f);
+    (void)f;
+    if (path_fix_case(path))
       return (1);
-      }
     }
   path[0] = '\0';
   return (0);

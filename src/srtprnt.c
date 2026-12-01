@@ -1733,7 +1733,9 @@ int process_file(char *fname)
         {
         if (*fname)
           {
-          strcpy(fname, alias_expand(fname));
+          { char *ex = alias_expand(fname);   /* returns fname itself when nothing expands */
+            if (ex != fname)
+              (void)strcpy(fname, ex); }
           /* printf("'%s'\n",fname); */
           if (*fname == '#')
             ;                           /* 2.0: comment lines in a meet file are not echoed */
