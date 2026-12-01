@@ -1,0 +1,161 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ContentView: View {
+    @EnvironmentObject var engine: Engine
+    @State private var line = ""
+    @State private var histPos = 0
+    @State private var importing = false
+    @State private var exporting: URL?
+
+    private let quick = ["?", "help", "d", "t", "e", "info", "save", "rotate"]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    Text(engine.output)
+                        .font(.system(size: 15, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(10)
+                    Color.clear.frame(height: 1).id("end")
+                }
+                .onChange(of: engine.output) { _, _ in proxy.scrollTo("end", anchor: .bottom) }
+            }
+            Divider()
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(quick, id: \.self) { c in
+                        Button(c) { engine.send(c) }.buttonStyle(.bordered)
+                    }
+                    Divider().frame(height: 20)
+                    Button("Import…") { importing = true }.buttonStyle(.bordered)
+                    Menu("Export") {
+                        ForEach(engine.meetFiles(), id: \.self) { u in
+                            Button(u.lastPathComponent) { exporting = u }
+                        }
+                    }.buttonStyle(.bordered)
+                    Button("Clear") { engine.clear() }.buttonStyle(.bordered)
+                }.padding(.horizontal, 10).padding(.vertical, 6)
+            }
+            HStack {
+                Text(">").font(.system(.title3, design: .monospaced))
+                CommandField(text: $line, onSubmit: submit, onStep: step)
+                    .frame(height: 34)
+                Button { step(-1) } label: { Image(systemName: "chevron.up") }
+                Button { step(1) } label: { Image(systemName: "chevron.down") }
+                Button("Send") { submit() }.buttonStyle(.borderedProminent)
+            }.padding(10)
+        }
+        .onAppear {
+            engine.onPrint = { path in PrintHelper.print(file: path) }
+            histPos = engine.history.count
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { r in
+            if case .success(let u) = r { engine.importMeet(u) }
+        }
+        .sheet(item: Binding(get: { exporting.map(ExportItem.init) }, set: { _ in exporting = nil })) { item in
+            ShareSheet(url: item.url)
+        }
+    }
+
+    private func submit() {
+        let s = line.trimmingCharacters(in: .newlines)
+        engine.send(s)
+        line = ""
+        histPos = engine.history.count
+    }
+
+    private func step(_ d: Int) {
+        let h = engine.history
+        guard !h.isEmpty else { return }
+        histPos = max(0, min(h.count, histPos + d))
+        line = histPos < h.count ? h[histPos] : ""
+    }
+}
+
+struct ExportItem: Identifiable { let url: URL; var id: URL { url } }
+
+struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+enum PrintHelper {
+    /// Shows the system print sheet for a text report the engine produced.
+    static func print(file path: String) {
+        DispatchQueue.main.async {
+            guard let text = try? String(contentsOfFile: path, encoding: .isoLatin1) else { return }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = "EZScore"
+            let fmt = UISimpleTextPrintFormatter(text: text)
+            fmt.font = UIFont.monospacedSystemFont(ofSize: 7.5, weight: .regular)
+            fmt.perPageContentInsets = UIEdgeInsets(top: 30, left: 24, bottom: 30, right: 24)
+            let pc = UIPrintInteractionController.shared
+            pc.printInfo = info
+            pc.printFormatter = fmt
+            pc.present(animated: true) { _, _, _ in try? FileManager.default.removeItem(atPath: path) }
+        }
+    }
+}
+
+/// A plain UIKit text field: no smart quotes or dashes (the engine needs straight
+/// quotes), no autocorrect, and the hardware up/down arrows walk the history.
+struct CommandField: UIViewRepresentable {
+    @Binding var text: String
+    var onSubmit: () -> Void
+    var onStep: (Int) -> Void
+
+    final class Field: UITextField {
+        var onStep: ((Int) -> Void)?
+        override var keyCommands: [UIKeyCommand]? {
+            [UIKeyCommand(input: UIKeyCommand.inputUpArrow, modifierFlags: [], action: #selector(up)),
+             UIKeyCommand(input: UIKeyCommand.inputDownArrow, modifierFlags: [], action: #selector(down))]
+        }
+        @objc func up() { onStep?(-1) }
+        @objc func down() { onStep?(1) }
+    }
+
+    func makeUIView(context: Context) -> Field {
+        let f = Field()
+        f.delegate = context.coordinator
+        f.placeholder = "command"
+        f.font = UIFont.monospacedSystemFont(ofSize: 17, weight: .regular)
+        f.autocapitalizationType = .none
+        f.autocorrectionType = .no
+        f.spellCheckingType = .no
+        f.smartQuotesType = .no
+        f.smartDashesType = .no
+        f.smartInsertDeleteType = .no
+        f.returnKeyType = .send
+        f.clearButtonMode = .whileEditing
+        f.onStep = onStep
+        f.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
+        DispatchQueue.main.async { f.becomeFirstResponder() }
+        return f
+    }
+
+    func updateUIView(_ f: Field, context: Context) {
+        if f.text != text { f.text = text }
+        f.onStep = onStep
+        context.coordinator.parent = self
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: CommandField
+        init(_ p: CommandField) { parent = p }
+        @objc func changed(_ f: UITextField) { parent.text = f.text ?? "" }
+        func textFieldShouldReturn(_ f: UITextField) -> Bool {
+            parent.onSubmit()
+            f.text = ""
+            return false   // keep the keyboard up
+        }
+    }
+}

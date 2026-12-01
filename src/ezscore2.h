@@ -285,5 +285,5 @@ typedef struct aliasinfo
   int   toggle_team_visibility (team_ptr team);
   int   tprintf              (char *fmt, ...);
   int   update_output        (char *filename);
-  int   wprintf              (char *fmt, ...);
+  int   ez_wprintf              (char *fmt, ...);
 #endif         

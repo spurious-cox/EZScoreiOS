@@ -1,0 +1,52 @@
+# XcodeGen spec for EZScore (iPad) -- v0.1
+# The C scoring engine (src/) runs inside the app on a background thread;
+# SwiftUI provides the window. Regenerate: cd ~/My_Applications/EZScore && xcodegen generate
+name: EZScore
+options:
+  bundleIdPrefix: com.timmccoy
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: RUDN8D7ZN9
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  EZScore:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: Engine
+      - path: src
+        excludes: ["*.h", "*.ext"]
+        compilerFlags: ["-DEZ_IOS", "-Wno-comment", "-Wno-deprecated-non-prototype", "-Wno-format", "-Wno-incompatible-library-redeclaration", "-Wno-parentheses", "-Wno-implicit-function-declaration"]
+    dependencies:
+      - sdk: libsqlite3.tbd
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: EZScore
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.timmccoy.EZScore
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_OBJC_BRIDGING_HEADER: App/EZScore-Bridging-Header.h
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engine", "$(SRCROOT)/src"]
+        GENERATE_INFOPLIST_FILE: NO

@@ -1,0 +1,126 @@
+import Foundation
+import UIKit
+
+/// Runs the C scoring engine on a background thread and talks to it over pipes,
+/// the same way the Mac app talks to its child process.
+final class Engine: ObservableObject {
+    @Published var output = ""
+    @Published var running = false
+    @Published var history: [String] = []
+    var pendingPrint: [String] = []          // text files waiting for the print sheet
+    var onPrint: ((String) -> Void)?
+
+    private var inPipe = Pipe()
+    private var outPipe = Pipe()
+    private var carry = ""
+    private let maxOutput = 300_000
+
+    let workDir: URL
+    let homeDir: URL
+
+    init() {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        workDir = docs.appendingPathComponent("EZScore", isDirectory: true)
+        homeDir = workDir
+        try? FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
+        let data = workDir.appendingPathComponent(".EZScore2", isDirectory: true)
+        try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
+        // the help text must sit in the working directory
+        if let src = Bundle.main.url(forResource: "ezscore2", withExtension: "hlp") {
+            let dst = workDir.appendingPathComponent("ezscore2.hlp")
+            try? FileManager.default.removeItem(at: dst)
+            try? FileManager.default.copyItem(at: src, to: dst)
+        }
+        history = (try? String(contentsOf: historyURL, encoding: .utf8))?
+            .split(separator: "\n").map(String.init) ?? []
+        start()
+    }
+
+    private var historyURL: URL { workDir.appendingPathComponent(".EZScore2/.history") }
+
+    func start() {
+        guard !running else { return }
+        inPipe = Pipe()
+        outPipe = Pipe()
+        carry = ""
+        running = true
+        let inFd = inPipe.fileHandleForReading.fileDescriptor
+        let outFd = outPipe.fileHandleForWriting.fileDescriptor
+        let wd = workDir.path, hd = homeDir.path
+        outPipe.fileHandleForReading.readabilityHandler = { [weak self] h in
+            let d = h.availableData
+            if d.isEmpty { return }
+            let s = String(decoding: d, as: UTF8.self)
+            DispatchQueue.main.async { self?.receive(s) }
+        }
+        let t = Thread { [weak self] in
+            _ = ez_run(wd, hd, inFd, outFd)
+            DispatchQueue.main.async {
+                self?.outPipe.fileHandleForReading.readabilityHandler = nil
+                self?.running = false
+            }
+        }
+        t.stackSize = 16 * 1024 * 1024
+        t.name = "EZScore engine"
+        t.start()
+    }
+
+    private func receive(_ chunk: String) {
+        var text = carry + chunk
+        carry = ""
+        // a print job arrives as a line starting with \u{1}PRINT
+        if text.contains("\u{1}") {
+            if !text.hasSuffix("\n"), let r = text.range(of: "\u{1}", options: .backwards),
+               !text[r.lowerBound...].contains("\n") {
+                carry = String(text[r.lowerBound...])
+                text = String(text[..<r.lowerBound])
+            }
+            var kept: [Substring] = []
+            for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+                if line.hasPrefix("\u{1}PRINT ") {
+                    onPrint?(String(line.dropFirst(7)))
+                } else { kept.append(line) }
+            }
+            text = kept.joined(separator: "\n")
+        }
+        // drop the system's own log lines that share stderr in a debugger session
+        if text.contains(" EZScore[") {
+            text = text.split(separator: "\n", omittingEmptySubsequences: false)
+                .filter { !$0.contains(" EZScore[") && !$0.hasPrefix("CTFont") }
+                .joined(separator: "\n")
+        }
+        output += text
+        if output.count > maxOutput { output = String(output.suffix(maxOutput / 2)) }
+    }
+
+    func send(_ line: String) {
+        if !running { start() }
+        if !line.isEmpty, history.last != line {
+            history.append(line)
+            if history.count > 100 { history.removeFirst(history.count - 100) }
+            try? history.joined(separator: "\n").write(to: historyURL, atomically: true, encoding: .utf8)
+        }
+        output += "> \(line)\n"
+        inPipe.fileHandleForWriting.write(Data((line + "\n").utf8))
+    }
+
+    func clear() { output = "" }
+
+    /// Files in the data folder that look like meets
+    func meetFiles() -> [URL] {
+        let dir = workDir.appendingPathComponent(".EZScore2")
+        let all = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return all.filter { $0.pathExtension == "ez" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    func importMeet(_ url: URL) {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        let dst = workDir.appendingPathComponent(".EZScore2").appendingPathComponent(url.lastPathComponent)
+        try? FileManager.default.removeItem(at: dst)
+        do {
+            try FileManager.default.copyItem(at: url, to: dst)
+            output += "Imported \(url.lastPathComponent). READ it with: read \(url.deletingPathExtension().lastPathComponent)\n"
+        } catch { output += "Import failed: \(error.localizedDescription)\n" }
+    }
+}

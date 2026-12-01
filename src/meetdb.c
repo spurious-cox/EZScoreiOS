@@ -220,7 +220,7 @@ int meetdb_load(char *filename)
   sqlite3       *db = NULL;
   sqlite3_stmt  *st;
   FILE          *f;
-  char           script[] = "/tmp/ezscore2_load_XXXXXX";
+  char           script[512];
   char           cmd[TLEN * 2];
   int            fd, rc;
 
@@ -233,6 +233,10 @@ int meetdb_load(char *filename)
     return (0);
     }
   sqlite3_finalize(st);
+  {
+  char *td = getenv("TMPDIR");
+  (void)snprintf(script, sizeof script, "%s/ezscore2_load_XXXXXX", (td && *td) ? td : "/tmp");
+  }
   fd = mkstemp(script);
   if (fd < 0 || !(f = fdopen(fd, "w")))
     {

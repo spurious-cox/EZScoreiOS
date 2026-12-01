@@ -76,7 +76,7 @@ handicaps, time entry or event weighting.
 | `src/srtprnt.c` | sorting, reports, awards, labels, roster, printing |
 | `src/meetdb.c` | SQLite meet files |
 | `src/cformat.c` | per-meet competitor entry format |
-| `app/EZScore2GUI.m` | the Mac window |
+| `mac/EZScore2GUI.m` | the Mac window |
 
 ## Build and run
 

@@ -504,7 +504,7 @@ int insert_div_member(comp_ptr comp)
             comp->div_info->td_range[TD_HIGH] += 1 ;
             comp->comp_number = comp->div_info->td_range[TD_HIGH] ;
 /* this is ?temporarily? commented out */
-/* (void) wprintf("Altering '%s' competitor # from %d to %d.\n", 
+/* (void) ez_wprintf("Altering '%s' competitor # from %d to %d.\n", 
    comp->name, old, comp->div_info->td_range[TD_HIGH]); */
             /* printf(" exit: '%d' base:%d limit:%d high:%d \n", comp->comp_number,
                comp->div_info->td_range[TD_BASE], comp->div_info->td_range[TD_LIMIT], comp->div_info->td_range[TD_HIGH]); */
@@ -601,6 +601,10 @@ static int safe_queue_name(const char *q)
 /* fills queues[] (up to max) from lpstat -e; returns the count */
 static int cups_queues(char queues[][96], int max)
   {
+#ifdef EZ_IOS
+  (void)queues; (void)max;
+  return (0);                  /* the system print sheet picks the printer */
+#else
   FILE  *f = popen("lpstat -e 2>/dev/null", "r");
   char   line[256];
   int    n = 0;
@@ -614,13 +618,17 @@ static int cups_queues(char queues[][96], int max)
     }
   (void)pclose(f);
   return (n);
+#endif
   } /* cups_queues */
 
 static void cups_default(char *def)
   {
-  FILE  *f = popen("lpstat -d 2>/dev/null", "r");
+  FILE  *f = NULL;
   char   line[256], *c;
   def[0] = '\0';
+#ifndef EZ_IOS
+  f = popen("lpstat -d 2>/dev/null", "r");
+#endif
   if (f)
     {
     if (fgets(line, sizeof line, f) && (c = strrchr(line, ':')))
@@ -746,14 +754,17 @@ void cups_list(void)
 /* 2.0: a print job is collected in a temporary file and handed to lpr when */
 /* the job is closed, so a job with no output sends nothing (lpr refuses an  */
 /* empty request) and says so                                                */
-static char  print_tmp[64] = "";
+static char  print_tmp[512] = "";
 static char  print_cmd[512] = "";
 
 static FILE *open_print_job(const char *cmd)
   {
   int    fd;
   FILE  *f;
-  (void)strcpy(print_tmp, "/tmp/ezscore2_print_XXXXXX");
+  {
+  char *td = getenv("TMPDIR");
+  (void)snprintf(print_tmp, sizeof print_tmp, "%s/ezscore2_print_XXXXXX", (td && *td) ? td : "/tmp");
+  }
   fd = mkstemp(print_tmp);
   if (fd < 0 || !(f = fdopen(fd, "w")))
     return ((FILE *) NULL);
@@ -771,9 +782,18 @@ static int finish_print_job(FILE *f)
   (void)fclose(f);
   if (!stat(print_tmp, &st) && st.st_size > 0)
     {
+#ifdef EZ_IOS
+    /* the app prints the file with the system print sheet and deletes it */
+    (void)printf("\001PRINT %s\n", print_tmp);
+    (void)fflush(stdout);
+    sent = 1;
+    print_tmp[0] = '\0';
+    return (sent);
+#else
     (void)sprintf(full, "%s '%s'", print_cmd, print_tmp);
     (void)system(full);
     sent = 1;
+#endif
     }
   (void)remove(print_tmp);
   print_tmp[0] = '\0';
@@ -919,7 +939,7 @@ int presort_div_scores(int div, int subdiv, int event)
           }
         /*
         else
-          (void)wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
+          (void)ez_wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
         */
         /* (void)printf("ucomp = [%6ld] sort_ptr[%d] = [%6ld]\n", ucomp, j, sort_ptr[j]); */
         }
@@ -998,7 +1018,7 @@ int presort_team_scores(int team, int subteam, int event)
         /* (void)printf("ucomp = [%6ld] sort_ptr[%d] = [%6ld]\n", ucomp, j, sort_ptr[j]); */
         /*
         else
-          (void)wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
+          (void)ez_wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
         */
         } 
       sort_ptr_len = j;    
@@ -1231,13 +1251,13 @@ int print_award(int div, int subdiv, int places, int event, int header)
         }
       else
         {
-        (void)wprintf("The top score is 0.0 [No awards printed].\n");
+        (void)ez_wprintf("The top score is 0.0 [No awards printed].\n");
         return (0);
         }
       }
     else 
       {
-      (void)wprintf("No competitors in division [%d.%d] [No awards printed].\n",
+      (void)ez_wprintf("No competitors in division [%d.%d] [No awards printed].\n",
                     div, subdiv);
       return (0);
       }
@@ -1445,13 +1465,13 @@ int print_label_column(int div, int subdiv, int places, int event)
         }
       else
         {
-        (void)wprintf("The top score is 0.0 [No labels printed].\n");
+        (void)ez_wprintf("The top score is 0.0 [No labels printed].\n");
         return (0);
         }
       }
     else 
       {
-      (void)wprintf("No competitors in division [%d.%d] [No labels printed].\n",
+      (void)ez_wprintf("No competitors in division [%d.%d] [No labels printed].\n",
                     div, subdiv);
       return (0);
       }
@@ -1845,7 +1865,7 @@ int sort_division(int div, int subdiv, int event, int all, int stat)
         }
       /*
       else
-        (void)wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
+        (void)ez_wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
       */
         /* (void)printf("ucomp = [%6ld] sort_ptr[%d] = [%6ld]\n", ucomp, j, sort_ptr[j]); */
       }
@@ -1944,7 +1964,7 @@ int sort_team(int team, int subteam, int event, int all, int stat)
         }
       /*
       else
-        (void)wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
+        (void)ez_wprintf("%s %03d is NOT visible.\n", ucomp->name, ucomp->comp_number);
       */
       }
     sort_ptr_len = j;    
@@ -2383,7 +2403,7 @@ int update_output(char *filename)
 /*****************************************************************************
 /*            W P R I N T F
 /*****************************************************************************/
-int wprintf(char *fmt, ...)
+int ez_wprintf(char *fmt, ...)
   {
   va_list args;
   va_start(args, fmt);
@@ -2392,4 +2412,4 @@ int wprintf(char *fmt, ...)
   if (pause_on_error)
     return(continue_y_n());
   return (1);
-  } /* wprintf */
+  } /* ez_wprintf */

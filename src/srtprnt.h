@@ -38,7 +38,7 @@ EZScore (Gymnastics scoring for Personal Computers) Version 2.3.x
   char *sp1                  (int num);
   char *sp2                  (int num);
   int   tprintf              (char *fmt, ...);
-  int   wprintf              (char *fmt, ...);
+  int   ez_wprintf              (char *fmt, ...);
 #endif         
 int write_template_text (char *filename);
 int show_template_setup (void);

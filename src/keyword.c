@@ -80,7 +80,7 @@ int toggle_comp_visibility(comp_ptr comp)
                 comp->comp_number, comp->name, comp->team_info->td_number, 
                 comp->div_info->td_number, comp->div_info->td_subnumber, (comp->mark) ? "" : "IN");
   if (comp->mark && (!(C_VISIBLE(comp))))
-    (void)wprintf("Competitor is still invisible due to other invisibility.\n");
+    (void)ez_wprintf("Competitor is still invisible due to other invisibility.\n");
   return(comp->mark);
   }
      
@@ -94,7 +94,7 @@ int toggle_div_visibility(div_ptr div)
     while (IScomp(ucomp))
       {
       if (!(C_VISIBLE(ucomp)))
-        (void)wprintf(" %03d %s is still invisible due to other invisibility.\n",
+        (void)ez_wprintf(" %03d %s is still invisible due to other invisibility.\n",
           ucomp->comp_number, ucomp->name);
       ucomp = ucomp->next_div;
     }
@@ -110,7 +110,7 @@ int toggle_team_visibility(team_ptr team)
     while (IScomp(ucomp))
       {
       if (!(C_VISIBLE(ucomp)))
-        (void)wprintf(" %03d %s is still invisible due to other invisibility.\n",
+        (void)ez_wprintf(" %03d %s is still invisible due to other invisibility.\n",
           ucomp->comp_number, ucomp->name);
       ucomp = ucomp->next_team;
       }
@@ -179,7 +179,7 @@ int process_keyword(char *line)
       {
       if (needs_to_update)
         {
-        (void)wprintf("Scores have been altered do you want to update first?\n");
+        (void)ez_wprintf("Scores have been altered do you want to update first?\n");
         if (continue_y_n())
           {
           if (update_output(update_file))
@@ -189,7 +189,7 @@ int process_keyword(char *line)
           }
         else
           {
-          (void)wprintf("Do you still want to purge anyway?\n");
+          (void)ez_wprintf("Do you still want to purge anyway?\n");
           if (continue_y_n())
             {
             close_down();

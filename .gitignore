@@ -6,3 +6,8 @@ EZScore2GUI
 EZScore2.app/
 *.o
 *.dSYM/
+
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/

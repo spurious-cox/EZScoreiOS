@@ -88,8 +88,10 @@
 #include <fcntl.h>
 #include <dirent.h>              /* scandir for the LISt command       */
 #include <time.h>                /* file dates for the LISt command    */
+#ifndef EZ_IOS
 #include <editline/readline.h>   /* line editing and history (libedit) */
-#ifdef __APPLE__
+#endif
+#if defined(__APPLE__) && !defined(EZ_IOS)
 #include <mach-o/dyld.h>         /* _NSGetExecutablePath, for the help */
 #endif                           /* file fallback when run as an app   */
 
@@ -358,7 +360,7 @@ int search_for(char *str)
     }
   if ((strlen(str) < 2) && !isdigit((unsigned char) *str))
     {
-    (void)wprintf("A search needs at least two letters.\n");
+    (void)ez_wprintf("A search needs at least two letters.\n");
     return (0);
     }
   if (strspn(str, "0123456789") == strlen(str))
@@ -714,7 +716,7 @@ int check_for_duplicates(comp_ptr cmp)
       int  was = pause_on_error;
       count++;
       pause_on_error = 0;             /* a warning only; loading a file does not stop to ask */
-      (void)wprintf("custom number %s is also assigned to  %03d '%s'.\n",
+      (void)ez_wprintf("custom number %s is also assigned to  %03d '%s'.\n",
                     cmp->customno, c->comp_number, c->name);
       pause_on_error = was;
       }
@@ -950,7 +952,7 @@ int set_score(comp_ptr comp, char *line)
     cval = atof(stoken);
     if ((cval < 0.0) || (cval > highscore))
       {
-      (void)wprintf("Score exceeds the high score limit of %6.3f. (not entered)\n",
+      (void)ez_wprintf("Score exceeds the high score limit of %6.3f. (not entered)\n",
                     highscore);
       continue;
       }
@@ -1472,7 +1474,7 @@ static int initialize(int argc, char *argv[])
       }
     }
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(EZ_IOS)
   /* 2.4-r11: when there is no ezscore2.hlp in the working directory    */
   /* fall back to the copy that lives beside the executable, so the    */
   /* /Applications bundle finds its help no matter where it is run     */
@@ -2030,7 +2032,7 @@ static int template_meet_file(char *name)
   (void)fclose(f);
   if (needs_to_update)
     {
-    (void)wprintf("The current meet has unsaved changes.  Discard it and start from the template?\n");
+    (void)ez_wprintf("The current meet has unsaved changes.  Discard it and start from the template?\n");
     if (!continue_y_n())
       {
       (void)printf("Template not loaded.\n");
@@ -2435,6 +2437,9 @@ static int lock_fd = -1;
 
 static void acquire_instance_lock(void)
   {
+#ifdef EZ_IOS
+  return;                      /* one app instance: no lock file needed */
+#else
   char  pbuf[32];
 
   lock_fd = open(".ezscore2.lock", O_CREAT | O_RDWR, 0644);
@@ -2454,6 +2459,7 @@ static void acquire_instance_lock(void)
   (void)sprintf(pbuf, "%d\n", (int) getpid());
   (void)ftruncate(lock_fd, 0);
   (void)write(lock_fd, pbuf, strlen(pbuf));
+#endif
   } /* acquire_instance_lock */
 
 /*****************************************************************************
@@ -2463,7 +2469,7 @@ static int quit_sequence(void)
   {
   if (needs_to_update)
     {
-    (void)wprintf("Scores have been altered do you want to update first?\n");
+    (void)ez_wprintf("Scores have been altered do you want to update first?\n");
     if (continue_y_n())
       {
       if (!save_to_working_file())
@@ -2650,6 +2656,9 @@ static int run_typed_line(char *line)
 /*****************************************************************************
 /*            M A I N
 /*****************************************************************************/
+#ifdef EZ_IOS
+#define main ez_main            /* the app runs the engine on a thread */
+#endif
 int main(int argc, char *argv[])
   {
   int    j;
@@ -2686,6 +2695,7 @@ int main(int argc, char *argv[])
 
   for (;;)
     {
+#ifndef EZ_IOS
     if (isatty(fileno(stdin)))
       { /* interactive: libedit supplies backspace, arrows and history */
       char  *eline = readline(PGM "> ");
@@ -2701,6 +2711,7 @@ int main(int argc, char *argv[])
       free(eline);
       }
     else
+#endif
       { /* piped or redirected input reads plainly; no prompt is       */
         /* printed (2.4-r17) - the GUI window has its own input field  */
       if (!ISchar(fget_data(stdin, buffer)))
