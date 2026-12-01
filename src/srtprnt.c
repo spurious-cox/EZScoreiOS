@@ -499,7 +499,7 @@ int insert_div_member(comp_ptr comp)
         else
           { /* bad number, reassign */
           if ((comp->div_info->td_range[TD_BASE] + comp->div_info->td_range[TD_LIMIT])
-               > (comp->div_info->td_range[TD_HIGH] + 1))
+               > comp->div_info->td_range[TD_HIGH])
             {
             comp->div_info->td_range[TD_HIGH] += 1 ;
             comp->comp_number = comp->div_info->td_range[TD_HIGH] ;
@@ -520,7 +520,7 @@ int insert_div_member(comp_ptr comp)
       else
         { /* create new_number */ 
         if ((comp->div_info->td_range[TD_BASE] + comp->div_info->td_range[TD_LIMIT])
-          > (comp->div_info->td_range[TD_HIGH] + 1))
+          > comp->div_info->td_range[TD_HIGH])
           {
           comp->div_info->td_range[TD_HIGH] += 1 ;
           comp->comp_number = comp->div_info->td_range[TD_HIGH] ;
