@@ -25,6 +25,8 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  EVent and EVents are accepted in place of 'e'.
 't'
  t [<team#> <"title"> ["info"]]   define or list teams; "t <#|name|code>" shows its members by division, then all around.
+ The info is the coach's name, optionally followed by an email address in angle brackets, all inside the quotes.  It is shown in the team list and saved with the meet.
+ Example:  t 1 "Skyline Gymnastics" "Dana Whitaker <dana@example.com>"
 'x'
  x <comp#>   scratch a competitor: remove the competitor and all of
  their scores from the meet.  Use the competitor number shown by / or
