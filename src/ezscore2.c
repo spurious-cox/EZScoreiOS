@@ -1703,31 +1703,47 @@ static int list_meet_files(void)
 
 
 /* 2.0: TEMplate -list shows the templates in ~/.EZScore2/templates */
-static void list_templates(void)
+static int name_cmp(const void *a, const void *b)
   {
-  char            dir[TLEN], *home = getenv("HOME");
-  DIR            *d;
+  return (strcasecmp(*(char * const *) a, *(char * const *) b));
+  } /* name_cmp */
+
+/* the visible file names in a directory, sorted alphabetically; returns the */
+/* count and the caller frees each name                                       */
+static int sorted_names(char *dir, char *names[], int max)
+  {
+  DIR            *d = opendir(dir);
   struct dirent  *e;
   int             n = 0;
 
+  if (!d)
+    return (0);
+  while (n < max && (e = readdir(d)) != NULL)
+    if (e->d_name[0] != '.' && (names[n] = strdup(e->d_name)) != NULL)
+      n++;
+  (void)closedir(d);
+  qsort(names, (size_t) n, sizeof(char *), name_cmp);
+  return (n);
+  } /* sorted_names */
+
+static void list_templates(void)
+  {
+  char   dir[TLEN], *home = getenv("HOME"), *names[512];
+  int    n, j;
+
   (void)sprintf(dir, "%s/.EZScore2/templates", (ISchar(home)) ? home : ".");
-  d = opendir(dir);
-  if (d)
+  n = sorted_names(dir, names, 512);
+  for (j = 0; j < n; j++)
     {
-    while ((e = readdir(d)) != NULL)
-      if (e->d_name[0] != '.')
-        {
-        char *dot = strrchr(e->d_name, (int) '.');
-        int   len = (int) (dot ? dot - e->d_name : (long) strlen(e->d_name));
-        if (!n)
-          (void)printf("Templates available (in %s):\n", dir);
-        (void)printf("  %.*s%s%s\n", len, e->d_name,
-                     (dot && !strcmp(dot, ".ez")) ? "  (text)" : "",
-                     (current_template[0] && !strncmp(template_base_name(), e->d_name, len) &&
-                      strlen(template_base_name()) == (size_t) len) ? "  <- in use" : "");
-        n++;
-        }
-    (void)closedir(d);
+    char *dot = strrchr(names[j], (int) '.');
+    int   len = (int) (dot ? dot - names[j] : (long) strlen(names[j]));
+    if (!j)
+      (void)printf("Templates available (in %s):\n", dir);
+    (void)printf("  %.*s%s%s\n", len, names[j],
+                 (dot && !strcmp(dot, ".ez")) ? "  (text)" : "",
+                 (current_template[0] && !strncmp(template_base_name(), names[j], len) &&
+                  strlen(template_base_name()) == (size_t) len) ? "  <- in use" : "");
+    free(names[j]);
     }
   if (!n)
     (void)printf("No templates in %s.\n", dir);
@@ -1847,26 +1863,19 @@ static void examples_dir(char *dir)
 
 static void list_examples(void)
   {
-  char            dir[TLEN];
-  DIR            *d;
-  struct dirent  *e;
-  int             n = 0;
+  char   dir[TLEN], *names[512];
+  int    n, j;
 
   examples_dir(dir);
-  d = opendir(dir);
-  if (d)
+  n = sorted_names(dir, names, 512);
+  for (j = 0; j < n; j++)
     {
-    while ((e = readdir(d)) != NULL)
-      if (e->d_name[0] != '.')
-        {
-        char *dot = strrchr(e->d_name, (int) '.');
-        int   len = (int) (dot ? dot - e->d_name : (long) strlen(e->d_name));
-        if (!n)
-          (void)printf("Examples available (in %s):\n", dir);
-        (void)printf("  %.*s\n", len, e->d_name);
-        n++;
-        }
-    (void)closedir(d);
+    char *dot = strrchr(names[j], (int) '.');
+    int   len = (int) (dot ? dot - names[j] : (long) strlen(names[j]));
+    if (!j)
+      (void)printf("Examples available (in %s):\n", dir);
+    (void)printf("  %.*s\n", len, names[j]);
+    free(names[j]);
     }
   if (!n)
     (void)printf("No examples in %s.\n", dir);
