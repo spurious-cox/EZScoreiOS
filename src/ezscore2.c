@@ -1880,7 +1880,7 @@ static void list_examples(void)
   if (!n)
     (void)printf("No examples in %s.\n", dir);
   else
-    (void)printf("EXAmples <name> shows one; REAd %s/<name>.ez2 opens one.\n", dir);
+    (void)printf("These are example templates with scores.  EXAmples <name> shows one.\n");
   } /* list_examples */
 
 static void show_example(char *name)
@@ -1942,7 +1942,7 @@ static void show_example(char *name)
     }
   (void)fclose(f);
   (void)printf("  %d competitors, %d with scores\n", comps, scored);
-  (void)printf("REAd %s opens it.\n", path);
+  (void)printf("This is an example template with scores.\n");
   } /* show_example */
 
 /* 2.0: EXPort -template [file].  With a file name the meet's setup (what a   */

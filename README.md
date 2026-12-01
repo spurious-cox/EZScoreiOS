@@ -195,7 +195,8 @@ Try, inside the program:
   they differ.
 - `EXAmples` lists the ready-made example meets in `~/.EZScore2/examples`;
   `EXAmples <name>` shows one's setup and how many competitors it has, with
-  how many have scores. Nothing is loaded; `REAd` opens an example.
+  how many have scores. They are example templates with scores; nothing is
+  loaded.
 - Starting a second EZScore2 in the same directory warns that the data file
   is in use (a lock on `.ezscore2.lock`, released automatically when the
   first one ends).

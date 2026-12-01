@@ -212,7 +212,8 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  EXAmples <name>    show an example's events, divisions, teams and settings
                     and how many competitors it has and how many have scores.
  -list              list the examples.
- Nothing is loaded and no meet changes; REAd <file> opens an example.
+ The examples are example templates with scores.  Nothing is loaded and
+ no meet changes.
 'EXPort'
  EXPort <filename>  write a tab separated export of all data.
  EXPort -text [-NOSCores] [-NOSEtup] <filename>   write the meet as plain
