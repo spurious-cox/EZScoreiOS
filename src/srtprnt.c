@@ -465,79 +465,69 @@ int insert_comp_member(comp_ptr comp)
 /*****************************************************************************/
 int insert_div_member(comp_ptr comp)
   {
-  /* return:   0 = error, user requested end of input    */
-  /*        >= 1 = comp# of member that was entered      */
-  /* (void)printf(" insert_div_member\n"); */
+  /* return:   0 = error, the competitor could not be placed    */
+  /*        >= 1 = comp# of member that was entered             */
+  /* The division's numbers are base+1 through base+limit.  A requested  */
+  /* number inside that range is kept; otherwise (none, or outside) the  */
+  /* lowest number not yet used in the division is given.  The           */
+  /* competitor is linked in only after a number is settled, so a        */
+  /* refusal leaves the division untouched.                              */
+  int       base, limit, n;
+  char     *used;
+  comp_ptr  m;
+
   paged_count = 0;
   udiv = comp->div_info;
-  if (ISdiv(udiv))
+  if (!ISdiv(udiv))
+    return (0);
+  base  = udiv->td_range[TD_BASE];
+  limit = udiv->td_range[TD_LIMIT];
+  if (udiv->td_members >= limit)
+    n = 0;                                  /* the division is full */
+  else if ((comp->comp_number > base) && (comp->comp_number <= (base + limit)))
+    n = comp->comp_number - base;           /* a good number as requested */
+  else
     {
-    if (udiv->td_members < (udiv->td_range[TD_BASE] + udiv->td_range[TD_LIMIT]) )
+    used = (char *) calloc((size_t) limit + 1, (size_t) 1);
+    if (!used)
+      n = 0;
+    else
       {
-      udiv->td_members++;
-      if (!IScomp(udiv->first_member))
-        { /* first one */
-        udiv->first_member = comp;
-        udiv->first_member->prev_div = CNIL;
-        udiv->first_member->next_div = CNIL;
-        udiv->last_member = comp;
+      for (m = udiv->first_member; IScomp(m); m = m->next_div)
+        if ((m->comp_number > base) && (m->comp_number <= (base + limit)))
+          used[m->comp_number - base] = 1;
+      for (n = 1; (n <= limit) && used[n]; n++)
+        {
         }
-      else
-        { /* add to end */
-        comp->prev_div = udiv->last_member;
-        comp->next_div = CNIL;
-        udiv->last_member->next_div = comp;
-        udiv->last_member = comp;
-        }
-      /* printf("original: '%d' ", comp->comp_number); */
-      if (comp->comp_number)
-        { /* check existing number */
-        if ((comp->comp_number > comp->div_info->td_range[TD_BASE]) &&
-            (comp->comp_number <= (comp->div_info->td_range[TD_LIMIT] + comp->div_info->td_range[TD_BASE])))
-          { /* good number */
-          }
-        else
-          { /* bad number, reassign */
-          if ((comp->div_info->td_range[TD_BASE] + comp->div_info->td_range[TD_LIMIT])
-               > comp->div_info->td_range[TD_HIGH])
-            {
-            comp->div_info->td_range[TD_HIGH] += 1 ;
-            comp->comp_number = comp->div_info->td_range[TD_HIGH] ;
-/* this is ?temporarily? commented out */
-/* (void) ez_wprintf("Altering '%s' competitor # from %d to %d.\n", 
-   comp->name, old, comp->div_info->td_range[TD_HIGH]); */
-            /* printf(" exit: '%d' base:%d limit:%d high:%d \n", comp->comp_number,
-               comp->div_info->td_range[TD_BASE], comp->div_info->td_range[TD_LIMIT], comp->div_info->td_range[TD_HIGH]); */
-            } 
-          else
-            {
-            eprintf("'%s' could not be added (Div %d.%d limited to %d competitors.)\n", 
-              comp->name, comp->div_info->td_number,  comp->div_info->td_subnumber, comp->div_info->td_range[TD_LIMIT]);
-            return (0);
-            }     
-          }
-        }
-      else
-        { /* create new_number */ 
-        if ((comp->div_info->td_range[TD_BASE] + comp->div_info->td_range[TD_LIMIT])
-          > comp->div_info->td_range[TD_HIGH])
-          {
-          comp->div_info->td_range[TD_HIGH] += 1 ;
-          comp->comp_number = comp->div_info->td_range[TD_HIGH] ;
-          /* printf(" exit: '%d' base:%d limit:%d high:%d \n", comp->comp_number, 
-             comp->div_info->td_range[TD_BASE], comp->div_info->td_range[TD_LIMIT], comp->div_info->td_range[TD_HIGH]); */
-          } 
-        else
-          {
-          eprintf("'%s' could not be added (Div %d.%d limited to %d competitors.)\n", 
-            comp->name, comp->div_info->td_number,  comp->div_info->td_subnumber, comp->div_info->td_range[TD_LIMIT]);
-          return (0);
-          }
-        }
+      if (n > limit)
+        n = 0;                              /* every number is taken */
+      free(used);
       }
     }
+  if (!n)
+    {
+    eprintf("'%s' could not be added (Div %d.%d limited to %d competitors.)  Manual corrections are required.\n",
+            comp->name, udiv->td_number, udiv->td_subnumber, limit);
+    return (0);
+    }
+  comp->comp_number = base + n;
+  udiv->td_members++;
+  if (!IScomp(udiv->first_member))
+    { /* first one */
+    udiv->first_member = comp;
+    comp->prev_div = CNIL;
+    comp->next_div = CNIL;
+    udiv->last_member = comp;
+    }
   else
-    return(0);
+    { /* add to end */
+    comp->prev_div = udiv->last_member;
+    comp->next_div = CNIL;
+    udiv->last_member->next_div = comp;
+    udiv->last_member = comp;
+    }
+  if (comp->comp_number > udiv->td_range[TD_HIGH])
+    udiv->td_range[TD_HIGH] = comp->comp_number;
   return (comp->comp_number);
   } /* insert_div_member */
 
