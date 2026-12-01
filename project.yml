@@ -19,6 +19,7 @@ targets:
     platform: iOS
     sources:
       - App
+      - path: ezscore2.hlp
       - path: Seed
         type: folder
       - path: Engine

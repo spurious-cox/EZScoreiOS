@@ -20,8 +20,8 @@
 		AFD254F45BB4F408D9230027 /* countries.c in Sources */ = {isa = PBXBuildFile; fileRef = 7C11553F1540E34D1C0F59D8 /* countries.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		C94843DDEFAB91E76D93BBFC /* cformat.c in Sources */ = {isa = PBXBuildFile; fileRef = AFCBF04E05D0E6A24DE70B41 /* cformat.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		D87986E7F88AA917FC14F5A3 /* sendhelp.c in Sources */ = {isa = PBXBuildFile; fileRef = 0C7CE0B5A6905BD62FB737FD /* sendhelp.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		DEFDA3EF821ECF03DBFF4C31 /* ezscore2.hlp in Resources */ = {isa = PBXBuildFile; fileRef = 6CB3AC104CE2056D40E1C0AB /* ezscore2.hlp */; };
 		E118D840C76AE9C363B35712 /* EZScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9195B063F14394EE97A6F641 /* EZScoreApp.swift */; };
-		E42CFB50A99556DA33F997D7 /* ezscore2.hlp in Resources */ = {isa = PBXBuildFile; fileRef = 3135A43124D46A838B119653 /* ezscore2.hlp */; };
 		EB054DF93337F3383008C93A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524C4F0433808345AF8F0D68 /* ContentView.swift */; };
 		ED69D800B5AD7597C0727B5E /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CB51AA675F62A4E44B2649E /* Engine.swift */; };
 /* End PBXBuildFile section */
@@ -33,9 +33,9 @@
 		141C3B636081372BE53402C4 /* EZBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = EZBridge.c; sourceTree = "<group>"; };
 		19DEE868C2C12D03493930B5 /* editcmd.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = editcmd.c; sourceTree = "<group>"; };
 		1FE6E4EA98FBE23DEE2B730E /* ezscore2.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ezscore2.c; sourceTree = "<group>"; };
-		3135A43124D46A838B119653 /* ezscore2.hlp */ = {isa = PBXFileReference; path = ezscore2.hlp; sourceTree = "<group>"; };
 		3BC2454A85572CF186B3E763 /* meetdb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = meetdb.c; sourceTree = "<group>"; };
 		524C4F0433808345AF8F0D68 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		6CB3AC104CE2056D40E1C0AB /* ezscore2.hlp */ = {isa = PBXFileReference; path = ezscore2.hlp; sourceTree = "<group>"; };
 		7C11553F1540E34D1C0F59D8 /* countries.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = countries.c; sourceTree = "<group>"; };
 		7D66F7FD642D4DAC5A7F4702 /* Seed */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Seed; sourceTree = SOURCE_ROOT; };
 		90430C4AC12DBF249B908611 /* EZScore.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EZScore.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -68,7 +68,6 @@
 				524C4F0433808345AF8F0D68 /* ContentView.swift */,
 				9CB51AA675F62A4E44B2649E /* Engine.swift */,
 				98D042D83D92973B224E72A7 /* EZScore-Bridging-Header.h */,
-				3135A43124D46A838B119653 /* ezscore2.hlp */,
 				9195B063F14394EE97A6F641 /* EZScoreApp.swift */,
 				06E9A913861409741294C293 /* EZScoreMark.jpg */,
 				B4C4557AB5C5ECD2B3F6DA9E /* Info.plist */,
@@ -96,6 +95,7 @@
 		2B8986E0740273A78458DFE2 = {
 			isa = PBXGroup;
 			children = (
+				6CB3AC104CE2056D40E1C0AB /* ezscore2.hlp */,
 				7D66F7FD642D4DAC5A7F4702 /* Seed */,
 				04FF2F1104DD773CF41C4C4E /* App */,
 				12722C7474FF061446A3A792 /* Engine */,
@@ -192,7 +192,7 @@
 			files = (
 				6A8CEC175B752195858E6F45 /* EZScoreMark.jpg in Resources */,
 				08F157280D2630121155C175 /* Seed in Resources */,
-				E42CFB50A99556DA33F997D7 /* ezscore2.hlp in Resources */,
+				DEFDA3EF821ECF03DBFF4C31 /* ezscore2.hlp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
