@@ -57,10 +57,15 @@ struct ContentView: View {
                 }
                 .padding(.horizontal, 8).frame(height: 38)
                 .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.secondary.opacity(0.5)))
-                Button { step(-1) } label: { Image(systemName: "chevron.up") }
-                Button { step(1) } label: { Image(systemName: "chevron.down") }
+                Button { step(-1) } label: { Image(systemName: "arrow.up") }
+                    .buttonStyle(.bordered)
+                Button { step(1) } label: { Image(systemName: "arrow.down") }
+                    .buttonStyle(.bordered)
                 Button("Send") { submit() }.buttonStyle(.borderedProminent)
             }.padding(10)
+        }
+        .onChange(of: engine.suggestion) { _, v in
+            if !v.isEmpty { line = v; engine.suggestion = "" }
         }
         .onAppear {
             engine.onPrint = { path in PrintHelper.print(file: path) }

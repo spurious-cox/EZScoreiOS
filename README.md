@@ -194,6 +194,7 @@ Try, inside the program:
   saved meet records the template's name. While a template is in use, `REAd`
   and `<` load a file normally: its setup overrules the template's where
   they differ.
+- A word that is neither a command nor a competitor name but is a slip or two away from a command (a letter added, dropped, changed or two swapped) gets "Did you mean ...?" and the corrected line is placed in the command line for resubmitting; nothing is run.
 - `EXAmples` lists the ready-made example meets in `~/.EZScore2/examples`;
   `EXAmples <name>` shows one's setup and how many competitors it has, with
   how many have scores. They are example templates with scores; nothing is

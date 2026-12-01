@@ -7,6 +7,7 @@ final class Engine: ObservableObject {
     @Published var output = ""
     @Published var running = false
     @Published var history: [String] = []
+    @Published var suggestion = ""          // a corrected command offered for resubmitting
     var pendingPrint: [String] = []          // text files waiting for the print sheet
     var onPrint: ((String) -> Void)?
 
@@ -98,6 +99,8 @@ final class Engine: ObservableObject {
             for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
                 if line.hasPrefix("\u{1}PRINT ") {
                     onPrint?(String(line.dropFirst(7)))
+                } else if line.hasPrefix("\u{1}EDIT ") {
+                    suggestion = String(line.dropFirst(6))
                 } else { kept.append(line) }
             }
             text = kept.joined(separator: "\n")

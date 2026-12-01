@@ -2634,6 +2634,156 @@ static int quit_sequence(void)
   } /* quit_sequence */
 
 /*****************************************************************************
+/*            S U G G E S T _ C O M M A N D
+/*
+/*  A first word that is neither a command nor a competitor name may be a
+/*  mistyped command.  The command names come from the topics in the help
+/*  file; a word within one or two typing slips of a name (a letter added,
+/*  dropped, changed or two swapped, comparing against the full name or its
+/*  leading part, since commands may be abbreviated) is offered back as
+/*  'Did you mean ...?'.  The best guess, with the rest of the line kept,
+/*  is handed to the front end to place in the command line for
+/*  resubmitting: a window front end reads the line '\001EDIT <text>', the
+/*  terminal puts it in the line editor.  Nothing is ever run.
+/*****************************************************************************/
+static char  pending_edit[TLEN] = "";
+
+#ifndef EZ_IOS
+static int ez_prefill(const char *text, int count)
+  {
+  (void)text; (void)count;
+  if (pending_edit[0])
+    (void)rl_insert_text(pending_edit);
+  pending_edit[0] = '\0';
+  rl_startup_hook = NULL;
+  return (0);
+  } /* ez_prefill */
+#endif
+
+static int slip_distance(const char *a, int na, const char *b, int nb)
+  {
+  int  d[66][66], i, j, c, m;
+
+  if (na > 64 || nb > 64)
+    return (99);
+  for (i = 0; i <= na; i++)
+    d[i][0] = i;
+  for (j = 0; j <= nb; j++)
+    d[0][j] = j;
+  for (i = 1; i <= na; i++)
+    for (j = 1; j <= nb; j++)
+      {
+      c = (a[i - 1] == b[j - 1]) ? 0 : 1;
+      m = d[i - 1][j] + 1;
+      if (d[i][j - 1] + 1 < m)
+        m = d[i][j - 1] + 1;
+      if (d[i - 1][j - 1] + c < m)
+        m = d[i - 1][j - 1] + c;
+      if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] &&
+          d[i - 2][j - 2] + 1 < m)
+        m = d[i - 2][j - 2] + 1;           /* two letters swapped */
+      d[i][j] = m;
+      }
+  return (d[na][nb]);
+  } /* slip_distance */
+
+static void suggest_command(char *line, char *word, int rest_offset)
+  {
+  static char  names[160][24], shown[160][24];
+  static int   nnames = -1;
+  char         lw[64], buf[256];
+  int          j, k, nw = (int) strlen(word), limit, best = 99, dist[160];
+  int          nhit = 0, hit[3] = { -1, -1, -1 };
+  FILE        *f;
+
+  if (nw < 3 || nw > 20)
+    return;
+  for (j = 0; j < nw; j++)
+    if (!isalpha((unsigned char) word[j]))
+      return;
+    else
+      lw[j] = (char) tolower((unsigned char) word[j]);
+  lw[nw] = '\0';
+  if (nnames < 0)
+    { /* the topics of the help file are the command names */
+    nnames = 0;
+    f = fopen(help_filename, "r");
+    if (ISfile(f))
+      {
+      while (fgets(buf, sizeof buf, f) && nnames < 160)
+        {
+        char  *q;
+        int    n;
+        if (buf[0] != '\'' || !isalpha((unsigned char) buf[1]))
+          continue;
+        q = strchr(buf + 1, '\'');
+        if (!q)
+          continue;
+        n = (int) (q - buf - 1);
+        if (n < 3 || n > 23)
+          continue;
+        (void)strncpy(shown[nnames], buf + 1, (size_t) n);
+        shown[nnames][n] = '\0';
+        for (k = 0; k < n; k++)
+          names[nnames][k] = (char) tolower((unsigned char) shown[nnames][k]);
+        names[nnames][n] = '\0';
+        nnames++;
+        }
+      (void)fclose(f);
+      }
+    }
+  limit = (nw >= 6) ? 2 : 1;
+  for (j = 0; j < nnames; j++)
+    {
+    int  nn = (int) strlen(names[j]), n, dd, best_here = 99;
+    if (names[j][0] != lw[0])               /* the first letter is rarely the slip */
+      {
+      dist[j] = 99;
+      continue;
+      }
+    for (n = nw - 1; n <= nw + 1; n++)     /* the whole name or its leading part */
+      {
+      if (n < 1)
+        continue;
+      if (n > nn)
+        n = nn;
+      dd = slip_distance(lw, nw, names[j], n);
+      if (dd < best_here)
+        best_here = dd;
+      if (n == nn)
+        break;
+      }
+    dist[j] = best_here;
+    if (best_here < best)
+      best = best_here;
+    }
+  if (best > limit || best == 0)
+    return;
+  { /* the names at the best distance, nearest in length first */
+  int  order[160], no = 0, t;
+  for (j = 0; j < nnames; j++)
+    if (dist[j] == best)
+      {
+      for (t = no; t > 0 && abs((int) strlen(names[order[t - 1]]) - nw) > abs((int) strlen(names[j]) - nw); t--)
+        order[t] = order[t - 1];
+      order[t] = j;
+      no++;
+      }
+  for (t = 0; t < no && nhit < 3; t++)
+    hit[nhit++] = order[t];
+  }
+  (void)printf("Did you mean ");
+  for (k = 0; k < nhit; k++)
+    (void)printf("%s%s", (k) ? ((k == nhit - 1) ? " or " : ", ") : "", shown[hit[k]]);
+  (void)printf("?\n");
+  (void)sprintf(buf, "%s%s%s", names[hit[0]], (line[rest_offset]) ? " " : "", line + rest_offset);
+  if (!isatty(fileno(stdout)))
+    (void)printf("\001EDIT %s\n", buf);
+  else
+    (void)strncpy(pending_edit, buf, TLEN - 1);
+  } /* suggest_command */
+
+/*****************************************************************************
 /*            D I S P A T C H
 /*
 /*  Process one interactive line that was not a long form keyword:
@@ -2719,7 +2869,10 @@ static int dispatch(char *line)
         }
       else if ((strlen(utoken) > 1) && (utoken[0] != '#') && (utoken[0] != '?') &&
                !(strlen(utoken) >= 4 && !strncmp("fields", utoken, strlen(utoken))))
-        (void)search_for(b);    /* 2.0: not a command: search for it, as '/ <text>' */
+        {
+        if (!search_for(b))     /* 2.0: not a command: search for it, as '/ <text>' */
+          suggest_command(b, utoken, j);
+        }
       else
         (void)editcmd(b); /* handles ? # c d e t x and reports the rest */
       }
@@ -2848,7 +3001,10 @@ int main(int argc, char *argv[])
 #ifndef EZ_IOS
     if (isatty(fileno(stdin)))
       { /* interactive: libedit supplies backspace, arrows and history */
-      char  *eline = readline(PGM "> ");
+      char  *eline;
+      if (pending_edit[0])
+        rl_startup_hook = ez_prefill;
+      eline = readline(PGM "> ");
       if (!ISchar(eline))
         { /* end of input behaves like quit */
         (void)quit_sequence();
