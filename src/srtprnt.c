@@ -24,7 +24,7 @@
 /*            E X T E R N A L   F U N C T I O N S 
 /*
 /*****************************************************************************/
-#include "ezscore2.h"
+#include "ezscore.h"
 #include "editcmd.h"
 #include "sendhelp.h"
 #include "keyword.h"
@@ -45,7 +45,7 @@ static       char labelline[256];
 static       int  printer_is_pipe = 0;  /* 2.4-r5: set when printer is a */
                                         /* pipe to the lpr spooler       */
 
-#include "ezscore2.ext"
+#include "ezscore.ext"
 
 /*****************************************************************************
 /*
@@ -53,7 +53,7 @@ static       int  printer_is_pipe = 0;  /* 2.4-r5: set when printer is a */
 /*
 /*****************************************************************************/
 
-/* 2.4-r21: report columns are sized by the event name (EZScore2 scores */
+/* 2.4-r21: report columns are sized by the event name (EZScore scores */
 /* any event based competition, so names set the natural width) with a */
 /* floor of the widest possible data, plus a two space separator.      */
 /* 2.4-r23: the data floor follows the highscore setting; the all      */
@@ -686,12 +686,12 @@ int cups_resolve(char *name, char *queue, int say)
   return (1);
   } /* cups_resolve */
 
-/* 2.0: the printer name is remembered between sessions in ~/.EZScore2/.printername */
+/* 2.0: the printer name is remembered between sessions in ~/.EZScore/.printername */
 static char *printer_pref_path(void)
   {
   static char  path[TLEN];
   char        *home = getenv("HOME");
-  (void)sprintf(path, "%s/.EZScore2/.printername", (ISchar(home)) ? home : ".");
+  (void)sprintf(path, "%s/.EZScore/.printername", (ISchar(home)) ? home : ".");
   return (path);
   } /* printer_pref_path */
 
@@ -699,7 +699,7 @@ void save_printer_name(void)
   {
   char   dir[TLEN], *home = getenv("HOME");
   FILE  *f;
-  (void)sprintf(dir, "%s/.EZScore2", (ISchar(home)) ? home : ".");
+  (void)sprintf(dir, "%s/.EZScore", (ISchar(home)) ? home : ".");
   (void)mkdir(dir, 0755);
   f = fopen(printer_pref_path(), "w");
   if (f)
@@ -753,7 +753,7 @@ static FILE *open_print_job(const char *cmd)
   FILE  *f;
   {
   char *td = getenv("TMPDIR");
-  (void)snprintf(print_tmp, sizeof print_tmp, "%s/ezscore2_print_XXXXXX", (td && *td) ? td : "/tmp");
+  (void)snprintf(print_tmp, sizeof print_tmp, "%s/ezscore_print_XXXXXX", (td && *td) ? td : "/tmp");
   }
   fd = mkstemp(print_tmp);
   if (fd < 0 || !(f = fdopen(fd, "w")))
@@ -2187,7 +2187,7 @@ int write_template_text(char *filename)
     (void)eprintf("File failed to open. '%s'\n", filename);
     return (0);
     }
-  (void)fprintf(f, "# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.\n");
+  (void)fprintf(f, "# EZScore template: plain text, edit freely.  Read it with TEMplate <name>.\n");
   (void)fprintf(f, "# e <n> \"event\"   d <n.s> \"division\" <limit> <base>   t <n> \"team\" \"info\"\n");
   write_setup_lines(f);
   (void)fclose(f);
@@ -2227,7 +2227,7 @@ int export_meet_text(char *filename, int setup, int scores)
     (void)eprintf("File failed to open. '%s'\n", filename);
     return (0);
     }
-  (void)fprintf(f, "# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.\n");
+  (void)fprintf(f, "# EZScore meet text: plain text, edit freely, give it the .ez2 extension.\n");
   (void)fprintf(f, "# %s%s%s\n", setup ? "setup, " : "", "competitors",
                 scores ? ", scores" : " (no scores)");
   if (setup)

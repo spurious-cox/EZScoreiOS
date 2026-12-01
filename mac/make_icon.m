@@ -1,4 +1,4 @@
-/* EZScore2 2.4-r18 icon generator: draws the app icon (indigo squircle,
+/* EZScore 2.4-r18 icon generator: draws the app icon (indigo squircle,
    gold motion arc, chalk dust, gymnast pictogram, beam, LED scoreboard)
    into a 1024x1024 PNG.  Usage: make_icon <output.png>                 */
 #import <Cocoa/Cocoa.h>

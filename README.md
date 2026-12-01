@@ -1,16 +1,16 @@
 # EZScore (iPad)
 
-An iPad port of EZScore2. The C scoring engine in `src/` runs inside the app (built with `-DEZ_IOS`) and the SwiftUI front end in `App/` supplies the command window.
+An iPad port of EZScore. The C scoring engine in `src/` runs inside the app (built with `-DEZ_IOS`) and the SwiftUI front end in `App/` supplies the command window.
 
 - Build: `xcodegen generate`, then build the `EZScore` scheme in Xcode (iPadOS 26).
-- Meets are kept in the app's `EZScore/.EZScore2` folder; use Import and Export in the app to move meet files.
+- Meets are kept in the app's `EZScore/.EZScore` folder; use Import and Export in the app to move meet files.
 - The templates and examples are bundled in the app (`Seed/`) and copied into the data folder at launch; a file already there is never overwritten.
 - Reports sent to the printer open the system print sheet.
 - The Mac sources are in `mac/`; the Mac Makefile still builds the command-line engine.
 
 ---
 
-# EZScore2 2.0
+# EZScore 2.0
 
 Scoring for competitions on macOS. Copyright (c) 1993, 2026 Tim McCoy.
 
@@ -54,7 +54,7 @@ typed `rota`).
 
 ## What it can score
 
-EZScore2 scores any competition where each entrant gets a number score in
+EZScore scores any competition where each entrant gets a number score in
 a fixed set of events and the highest total wins. Per-event ranks, team
 totals and tie handling are built in.
 
@@ -80,7 +80,7 @@ handicaps, time entry or event weighting.
 
 | File | Role |
 |------|------|
-| `src/ezscore2.c` | main program, command loop, meet files, templates, aliases |
+| `src/ezscore.c` | main program, command loop, meet files, templates, aliases |
 | `src/editcmd.c` | `c d e t x # ?` edit commands |
 | `src/keyword.c` | long-form keyword commands |
 | `src/sendhelp.c` | help file loader and display |
@@ -88,21 +88,21 @@ handicaps, time entry or event weighting.
 | `src/srtprnt.c` | sorting, reports, awards, labels, roster, printing |
 | `src/meetdb.c` | SQLite meet files |
 | `src/cformat.c` | per-meet competitor entry format |
-| `mac/EZScore2GUI.m` | the Mac window |
+| `mac/EZScoreGUI.m` | the Mac window |
 
 ## Build and run
 
     make
-    ./ezscore2 [datafile]
+    ./ezscore [datafile]
 
 ## Install as a Mac app
 
     make install
 
-builds `EZScore2.app` and copies it to `/Applications`. Double-clicking
+builds `EZScore.app` and copies it to `/Applications`. Double-clicking
 it opens a native window: program output in a scrolling pane, a command
 field (up/down arrows recall history). No Terminal is involved. The scoring
-engine runs in `~/.EZScore2`, which is created if needed and is where meet
+engine runs in `~/.EZScore`, which is created if needed and is where meet
 files live. The help file ships inside the app. Closing the window sends
 `quit` to the engine first, so the save question appears in the window when
 there are unsaved changes.
@@ -159,14 +159,14 @@ Try, inside the program:
 
 - A meet is a SQLite database (`.ez2`); a `.ez2` may also be plain text in
   the command format, which is how templates are saved. `SAVe [file]` and
-  `REAd <file>` (also `>` and `<`) keep meets in `~/.EZScore2` unless a
+  `REAd <file>` (also `>` and `<`) keep meets in `~/.EZScore` unless a
   path is given; `REAd` tries `.ez2`, then the text `.ez`. Reading a text
   meet saves it at once as a `.ez2` of the same name. After a read, `save`
   alone (and the quit prompt) saves into that database; with none, `save`
   asks for a name. A name ending `.ez` writes the text format. `SAVe <name>`
   makes that database the one later saves go to.
 - `BACKup [file]` writes a copy of the meet to a `.bak` file (a bare name
-  goes to `~/.EZScore2`; no name uses the working file's name). The working
+  goes to `~/.EZScore`; no name uses the working file's name). The working
   file does not change; rename the `.bak` to `.ez2` to open it.
 - `MATches` lists every saved meet with the time it was last saved
   (`yymmdd:hhmmss`), its competitor count and title, marking the one you are
@@ -181,7 +181,7 @@ Try, inside the program:
   as one.
 - `TEMplate <file>` starts a new meet from a template: any meet file (`.ez2`
   or `.ez`), normally one saved without competitors, looked up in
-  `~/.EZScore2/templates` first. Its events, divisions, teams (with coaches),
+  `~/.EZScore/templates` first. Its events, divisions, teams (with coaches),
   competitor format, aliases, title and high score come with it, the
   template file is never changed by using it, and the first `save` asks for
   a new name. `TEMplate` alone prints the template in use or, if none is
@@ -195,12 +195,12 @@ Try, inside the program:
   and `<` load a file normally: its setup overrules the template's where
   they differ.
 - A word that is neither a command nor a competitor name but is a slip or two away from a command (a letter added, dropped, changed or two swapped) gets "Did you mean ...?" and the corrected line is placed in the command line for resubmitting; nothing is run.
-- `EXAmples` lists the ready-made example meets in `~/.EZScore2/examples`;
+- `EXAmples` lists the ready-made example meets in `~/.EZScore/examples`;
   `EXAmples <name>` shows one's setup and how many competitors it has, with
   how many have scores. They are example templates with scores; nothing is
   loaded.
-- Starting a second EZScore2 in the same directory warns that the data file
-  is in use (a lock on `.ezscore2.lock`, released automatically when the
+- Starting a second EZScore in the same directory warns that the data file
+  is in use (a lock on `.ezscore.lock`, released automatically when the
   first one ends).
 
 ## Reports and printing

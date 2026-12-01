@@ -16,7 +16,7 @@
 #include <math.h>
 #include <ctype.h>
 
-#include "ezscore2.h"
+#include "ezscore.h"
 #include "editcmd.h"
 #include "keyword.h"
 #include "sendhelp.h"
@@ -28,7 +28,7 @@
 /*
 /*****************************************************************************/
 
-#include "ezscore2.ext"
+#include "ezscore.ext"
 
 /*****************************************************************************
 /*

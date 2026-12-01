@@ -24,11 +24,18 @@ final class Engine: ObservableObject {
         workDir = docs.appendingPathComponent("EZScore", isDirectory: true)
         homeDir = workDir
         try? FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
-        let data = workDir.appendingPathComponent(".EZScore2", isDirectory: true)
+        // the data folder used to be called .EZScore2: move it across once
+        let oldData = workDir.appendingPathComponent(".EZScore2", isDirectory: true)
+        let newData = workDir.appendingPathComponent(".EZScore", isDirectory: true)
+        if FileManager.default.fileExists(atPath: oldData.path),
+           !FileManager.default.fileExists(atPath: newData.path) {
+            try? FileManager.default.moveItem(at: oldData, to: newData)
+        }
+        let data = workDir.appendingPathComponent(".EZScore", isDirectory: true)
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         // the help text must sit in the working directory
-        if let src = Bundle.main.url(forResource: "ezscore2", withExtension: "hlp") {
-            let dst = workDir.appendingPathComponent("ezscore2.hlp")
+        if let src = Bundle.main.url(forResource: "ezscore", withExtension: "hlp") {
+            let dst = workDir.appendingPathComponent("ezscore.hlp")
             try? FileManager.default.removeItem(at: dst)
             try? FileManager.default.copyItem(at: src, to: dst)
         }
@@ -45,7 +52,7 @@ final class Engine: ObservableObject {
         guard let seed = Bundle.main.url(forResource: "Seed", withExtension: nil) else { return }
         for sub in ["templates", "examples"] {
             let from = seed.appendingPathComponent(sub)
-            let to = workDir.appendingPathComponent(".EZScore2/\(sub)")
+            let to = workDir.appendingPathComponent(".EZScore/\(sub)")
             try? fm.createDirectory(at: to, withIntermediateDirectories: true)
             for f in (try? fm.contentsOfDirectory(atPath: from.path)) ?? [] {
                 let dst = to.appendingPathComponent(f)
@@ -56,7 +63,7 @@ final class Engine: ObservableObject {
         }
     }
 
-    private var historyURL: URL { workDir.appendingPathComponent(".EZScore2/.history") }
+    private var historyURL: URL { workDir.appendingPathComponent(".EZScore/.history") }
 
     func start() {
         guard !running else { return }
@@ -128,7 +135,7 @@ final class Engine: ObservableObject {
 
     func clear() { output = "" }
 
-    private var dataDir: URL { workDir.appendingPathComponent(".EZScore2") }
+    private var dataDir: URL { workDir.appendingPathComponent(".EZScore") }
     private var templateDir: URL { dataDir.appendingPathComponent("templates") }
 
     private func files(in dir: URL) -> [URL] {

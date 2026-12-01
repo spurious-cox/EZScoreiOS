@@ -1,9 +1,9 @@
 .DS_Store
-.ezscore2.lock
+.ezscore.lock
 lpt1
-ezscore2
-EZScore2GUI
-EZScore2.app/
+ezscore
+EZScoreGUI
+EZScore.app/
 *.o
 *.dSYM/
 

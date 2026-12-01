@@ -8,7 +8,7 @@ extern int ez_main(int argc, char *argv[]);   // engine main(), renamed by -DEZ_
 
 int ez_run(const char *workdir, const char *home, int inFd, int outFd)
   {
-  char *argv[] = { "ezscore2", NULL };
+  char *argv[] = { "ezscore", NULL };
   setenv("HOME", home, 1);
   if (chdir(workdir))
     return (-1);

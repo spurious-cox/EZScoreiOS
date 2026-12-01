@@ -1,4 +1,4 @@
-EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
+EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 '?'
  ?                  list the single character edit commands.
 '#'
@@ -56,7 +56,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
 'HELPFile'
  HELPFile [filename]   choose the file HELP reads its topics from.
  With no name it shows the current help file.  Use it to try an
- edited copy of ezscore2.hlp without replacing the original.
+ edited copy of ezscore.hlp without replacing the original.
 'HIGHscore'
  HIGHscore [value]  set the maximum valid score.
 'HOST'
@@ -88,7 +88,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  UPDAte [n]   save the working file automatically after every n score
  entries (default 20).  With no number it shows the current setting.
  The save goes to the file that SAVe would use; before any file has
- been read or saved it goes to ezscore2.dat in the current directory.
+ been read or saved it goes to ezscore.dat in the current directory.
 '= organizing the meet ='
 'INFOrmation'
  INFOrmation [div ...|-all]   planning aid for a meet.  Prints a table of
@@ -198,16 +198,16 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  Example:  AWARD 2 3   top 3 in every event of division 2.
 'BACKup'
  BACKup [file]      write a copy of the meet to a .bak file.  The working
- file does not change.  Without a path the file is written to ~/.EZScore2;
+ file does not change.  Without a path the file is written to ~/.EZScore;
  without an extension .bak is appended.  With no name the working file's
  name is used with .bak.  To restore, rename the .bak to .ez2.
 'DELfile'
- DELfile <file>     delete a file from ~/.EZScore2.  You are asked to
+ DELfile <file>     delete a file from ~/.EZScore.  You are asked to
  confirm before anything is removed.
 'EXAmples'
  EXAmples [name|-list]
  Examples are ready-made meets (a template's setup and competitors with
- scores added), kept as plain text in ~/.EZScore2/examples.
+ scores added), kept as plain text in ~/.EZScore/examples.
  EXAmples           list the examples.
  EXAmples <name>    show an example's events, divisions, teams and settings
                     and how many competitors it has and how many have scores.
@@ -261,7 +261,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  values it shows the current layout.
 'LISt'
  LISt               list the meet files (.ez2 databases and old .ez text
- files) stored in ~/.EZScore2 that REAd and < can load.
+ files) stored in ~/.EZScore that REAd and < can load.
 'PRInt'
  PRInt [on|off [filename]]   toggle print echoing.  With no
  argument PRInt switches it: off becomes on, on becomes off.
@@ -277,7 +277,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  then COACh, AWARD, LABEL, FINAL or ROSter as usual, then PRInt off.
 'REAd'
  REAd <file>        load a meet.  Without a path the file is found in
- ~/.EZScore2; without an extension .ez2 (a SQLite meet) is tried, then
+ ~/.EZScore; without an extension .ez2 (a SQLite meet) is tried, then
  .ez (an old text meet).  A text meet is saved at once as a .ez2 of the
  same name, and that database becomes the file SAVe, '>' and the quit
  prompt save into.
@@ -298,7 +298,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  that file and, for a .ez2 database, that file becomes the one later
  saves go to.  With no name the working file (the .ez2 last read or
  saved) is saved; if there is none you are asked for a name.  Without a
- path the file is written to ~/.EZScore2; without an extension .ez2 is
+ path the file is written to ~/.EZScore; without an extension .ez2 is
  appended.  A name ending .ez writes the old text format.
 'SETup'
  SETup [type margin lines page cols cond std]   printer page setup.
@@ -307,7 +307,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
 'TEMplate'
  TEMplate [name|-list|-show|-forget|-save [name]|-delete <name>]
  A template is a meet's setup (events, divisions, teams, title, scoring,
- aliases) with no competitors, kept as plain text in ~/.EZScore2/templates.
+ aliases) with no competitors, kept as plain text in ~/.EZScore/templates.
  TEMplate <name>    start a new meet from a template.
  TEMplate           show the template in use, or say none is defined and
                     list the ones available.
@@ -337,7 +337,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  Saved with the meet and in templates.
 'CREDits'
  CREDits            display the program credits:
- EZScore2 (Competition event scoring on macOS, iOS) Version 2.0
+ EZScore (Competition event scoring on macOS, iOS) Version 2.0
  Tim McCoy, Mission Viejo, CA
  Copyright (c) 1993, 2026 Tim McCoy.  All rights reserved.
 'CURRent'
@@ -352,7 +352,7 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  Several commands can be typed on one line separated by ';' (a ';'
  inside quotes is part of the text); each runs as if typed on its own.
 'MATches'
- MATches            list every saved meet in ~/.EZScore2 with the time it was
+ MATches            list every saved meet in ~/.EZScore with the time it was
  last saved (yymmdd:hhmmss), its competitor count and title; the one you are working in is marked <- current.  Use
  REAd <name> to open one.
 'MAXimum'
@@ -363,12 +363,12 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
 'PURGE'
  PURGE              release all meet data (offers to save first).
 'QUIT'
- QUIT               leave EZScore2 (offers to save first).
+ QUIT               leave EZScore (offers to save first).
 'SCREen'
  SCREen [rows]      rows shown before pausing.  Default 999 (no pause);
  'screen 24' restores the 1993 screenful-at-a-time behavior.
 'TERMinal'
- TERMinal [TOP|BOTtom|DETach]   (EZScore2 window only) where the command
+ TERMinal [TOP|BOTtom|DETach]   (EZScore window only) where the command
  field sits.  TOP (the default) puts it above the output, BOTtom below it,
  and DETach makes it a separate floating window that stays in front.  It
  opens as wide as the output window; move it anywhere and change its width.

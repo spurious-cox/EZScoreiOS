@@ -21,7 +21,7 @@
 #include <stdio.h> 
 #include <string.h>         
 
-#include "ezscore2.h"
+#include "ezscore.h"
 #include "editcmd.h"
 #include "keyword.h"
 #include "sendhelp.h"
@@ -37,7 +37,7 @@
 session_ptr tm   = (session_ptr) NULL;
 session_ptr evnt = (session_ptr) NULL;
 
-#include "ezscore2.ext"
+#include "ezscore.ext"
 
 /*****************************************************************************
 /*            P R O C E S S _ K E Y W O R D 
@@ -1448,8 +1448,8 @@ int process_keyword(char *line)
       }
 
     else if (++r_val && (!strncmp(lower, "terminal", MAX(strlen(lower), 4))))
-      { /* 2.0: the EZScore2 window handles TERMinal itself; here there is no window */
-      (void)printf("TERMinal moves the command field of the EZScore2 window; it has no effect here.\n");
+      { /* 2.0: the EZScore window handles TERMinal itself; here there is no window */
+      (void)printf("TERMinal moves the command field of the EZScore window; it has no effect here.\n");
       return (r_val);
       } /* terminal */
 
@@ -1695,7 +1695,7 @@ int process_keyword(char *line)
           if (!tvar)
             (void)tprintf("   %s\n   %s\n", meet_title, host_location); 
           tvar++;
-          (void)tprintf("   EZScore2: Division: [%d.%d] %s\n", udiv->td_number, udiv->td_subnumber, udiv->td_name);
+          (void)tprintf("   EZScore: Division: [%d.%d] %s\n", udiv->td_number, udiv->td_subnumber, udiv->td_name);
           (void)tprintf("||=%s===+======+", repeat(full_name_len, '=') ); 
           for ( l = 0; l < eventcount; l++)
             (void)tprintf("=%s=+", repeat(strlen(e_names[l]), '=') );
