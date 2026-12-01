@@ -1,0 +1,23 @@
+# EZScore2 reconstruction test meet
+e 1 "Vault"
+e 2 "Bars"
+e 3 "Beam"
+e 4 "Floor"
+# division information
+d 1.0 "Level 5 Child" 	100 0
+d 2.0 "Level 5 Junior" 	100 100
+# team information
+t 1 "Sunrise Gymnastics" "Coach Pat"
+t 2 "Valley Twisters" ""
+meet "Reconstruction Invitational"
+host "Santa Barbara, CA"
+method 0 3
+seed 4
+# competitor information
+# custom#      div team competitor          Number {scores}
+c 100001 1.0   1  "Amy Adams"        1   9.500  0.000  9.100  0.000  9.250  0.000  9.400  0.000
+c 100002 1.0   1  "Beth Brown"       2   9.200  0.000  9.300  0.000  8.900  0.000  9.150  0.000
+c 100003 1.0   2  "Cara Chavez"      3   9.500  0.000  9.000  0.000  9.300  0.000  9.000  0.000
+c 100004 1.0   2  "Dana Davis"       4   8.800  0.000  9.450  0.000  9.250  0.000  9.300  0.000
+c 100005 2.0   1  "Erin Evans"     101   9.600  0.000  9.350  0.000  9.500  0.000  9.450  0.000
+c 100006 2.0   2  "Faye Foster"    102   9.300  0.000  9.600  0.000  9.200  0.000  9.350  0.000

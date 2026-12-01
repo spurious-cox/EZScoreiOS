@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>EZScore2</string>
+	<key>CFBundleDisplayName</key>
+	<string>EZScore2</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.timmccoy.ezscore2</string>
+	<key>CFBundleExecutable</key>
+	<string>EZScore2</string>
+	<key>CFBundleIconFile</key>
+	<string>EZScore2</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.0</string>
+	<key>CFBundleVersion</key>
+	<string>2.0</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Competition event scoring on macOS, iOS
+Tim McCoy, Mission Viejo, CA
+Copyright © 1993, 2026 Tim McCoy</string>
+</dict>
+</plist>

@@ -1,0 +1,213 @@
+# EZScore2 2.0
+
+Scoring for competitions on macOS. Copyright (c) 1993, 2026 Tim McCoy.
+
+At the prompt, backspace, arrow keys and command history (up/down, the last
+100 commands, kept between launches) work as in any modern shell.
+
+## Commands
+
+Type `help` for the topics, `help <topic>` for one, and `help -all` for
+everything. The topics are:
+
+```
+?              #              <              >
+/              c              d              e
+t              x
+= meet setup =
+ALIAS          DEFAULTfile    FORMat         HELPFile
+HIGHscore      HOST           MEET           METHod
+PASSword       UNALIAS        UPDAte
+= organizing the meet =
+INFOrmation    MANual         RANGe          ROTATE
+ROTAtion       SEED           CUStom
+= scores and standings =
+ABout          COACh          DIVision       MOVe
+NONZeros       SCORE          STATistics     TEAM
+VERify         HIDe           UNHIDe
+= files and printing =
+ALABEL         AWARD          BACKup         DELfile
+EXPort         FCLose         FINAL          FOPen
+LABEL          LABELSTYLE     LISt           PRInt
+PRINTERNAME    REAd           ROSter         SAVe
+SETup          SKIp           TEMplate
+= program =
+AUTOhelp       BREak          CREDits        CURRent
+HELP           MATches        MAXimum        PURGE
+QUIT           SCREen         TERMinal
+```
+
+Capital letters show the shortest spelling that works (`ROTAtion` can be
+typed `rota`).
+
+## What it can score
+
+EZScore2 scores any competition where each entrant gets a number score in
+a fixed set of events and the highest total wins. Per-event ranks, team
+totals and tie handling are built in.
+
+Good fits: judged sports (gymnastics, diving, cheer and dance), target and
+shooting sports, bowling and golf-style rounds (entered so that higher is
+better), judged tasting and showing contests (BBQ, chili, baking, wine,
+fairs, livestock, dog and horse shows), talent shows, pageants, marching
+band, debate and speech meets, science fairs, and quiz or trivia nights.
+
+How it maps:
+
+- **Divisions** are classes: age group, level or discipline.
+- **Teams** are clubs, countries or schools; a team can have a coach.
+- **Events** are rounds, judges or judging categories (up to 10 per meet).
+- **Custom** is a free ID for each competitor, such as a licence or bib
+  number: up to 6 letters and digits.
+
+Limits: every competitor in a meet shares the same events; higher scores
+win; there are no brackets, head-to-head matches, advance-to-finals rounds,
+handicaps, time entry or event weighting.
+
+## Source
+
+| File | Role |
+|------|------|
+| `src/ezscore2.c` | main program, command loop, meet files, templates, aliases |
+| `src/editcmd.c` | `c d e t x # ?` edit commands |
+| `src/keyword.c` | long-form keyword commands |
+| `src/sendhelp.c` | help file loader and display |
+| `src/ezstat.c` | statistics (mean, mode, median, deviation) |
+| `src/srtprnt.c` | sorting, reports, awards, labels, roster, printing |
+| `src/meetdb.c` | SQLite meet files |
+| `src/cformat.c` | per-meet competitor entry format |
+| `app/EZScore2GUI.m` | the Mac window |
+
+## Build and run
+
+    make
+    ./ezscore2 [datafile]
+
+## Install as a Mac app
+
+    make install
+
+builds `EZScore2.app` and copies it to `/Applications`. Double-clicking
+it opens a native window: program output in a scrolling pane, a command
+field (up/down arrows recall history). No Terminal is involved. The scoring
+engine runs in `~/.EZScore2`, which is created if needed and is where meet
+files live. The help file ships inside the app. Closing the window sends
+`quit` to the engine first, so the save question appears in the window when
+there are unsaved changes.
+
+The output pane can be copied with Edit > Copy All Output
+(Option-Command-C), and any part of it can be selected and copied with
+Command-C. `TERMinal` chooses where the command field sits (top, bottom or
+a separate window) and is remembered.
+
+Try, inside the program:
+
+    < tests/meet.ez      load the sample meet
+    help                 list all commands
+    division 1 -all      standings for division 1, every event
+    award 1 3            top-3 award standings
+    final report.txt     write the meet report
+    quit
+
+## Entering data
+
+- Setup: `e <#> "title"` defines events, `d <#.sub> "title" [range]`
+  divisions, `t <#> "title" ["coach"]` teams; `c <custom> <div> <team>
+  "name" [comp#] [scores]` adds a competitor. A name already in the meet is
+  re-filed (`Moved`) when its division or team differs and ignored when it
+  does not. `x <comp#>` scratches a competitor and `MOVe <comp#> <div>`
+  changes a division.
+- Scores: `<comp#> <score> [score ...]`; each score goes to the
+  competitor's next event. `VERify` and `NONZeros` check that scores are
+  complete, and `UPDAte <n>` saves the working file automatically every n
+  score entries.
+- Lists: `d`, `t` and `e` list divisions, teams (with coaches) and events;
+  `d <#>`, `t <#>` and `ABout c|t|d <#>` show members.
+- Search: `/ <text>` lists competitors whose name contains the text. The
+  slash is optional, the text must be at least two letters, and a lone
+  number is looked up as a competitor number first. Text that is not a
+  command is searched for.
+- Several commands can be typed on one line separated by `;`. A `;` inside
+  quotes is part of the text. Each runs as if typed alone, so an error in
+  one does not stop the rest, and `quit` ends the line.
+- `ALIAS` makes short names for commands; quote a text that is only the
+  start of a command and keep its trailing space (`ALIAS h "help "`).
+  Aliases are saved with the meet and in templates.
+- `HIDe` and `UNHIDe` hide and show competitors, teams or divisions (`-all`,
+  `d`, `t` or competitor numbers; `HIDe ?` lists what is hidden). Hidden
+  ones are left out of reports, rosters, listings and team scores.
+- `PURGE` and `QUIT` offer to save after any change to the meet.
+- `PRInt`, `AUTOhelp` and `BREak` with no argument switch on or off;
+  `on` or `off` sets them. `BREak` chooses how ties are numbered (1,1,3 or
+  1,1,2).
+- An unchanged definition or setting (an identical event, division, team,
+  title or setting typed again) is accepted without a message.
+
+## Meets and templates
+
+- A meet is a SQLite database (`.ez2`); a `.ez2` may also be plain text in
+  the command format, which is how templates are saved. `SAVe [file]` and
+  `REAd <file>` (also `>` and `<`) keep meets in `~/.EZScore2` unless a
+  path is given; `REAd` tries `.ez2`, then the text `.ez`. Reading a text
+  meet saves it at once as a `.ez2` of the same name. After a read, `save`
+  alone (and the quit prompt) saves into that database; with none, `save`
+  asks for a name. A name ending `.ez` writes the text format. `SAVe <name>`
+  makes that database the one later saves go to.
+- `BACKup [file]` writes a copy of the meet to a `.bak` file (a bare name
+  goes to `~/.EZScore2`; no name uses the working file's name). The working
+  file does not change; rename the `.bak` to `.ez2` to open it.
+- `MATches` lists every saved meet with the time it was last saved
+  (`yymmdd:hhmmss`), its competitor count and title, marking the one you are
+  working in. `LISt` and `DELfile` list and delete stored files.
+- `EXPort <file>` writes a tab-separated table. `EXPort -text [-NOSCores]
+  [-NOSEtup] <file>` writes the meet as plain, editable text; name it `.ez2`
+  to open it with `REAd`. `-NOSCores` drops the scores and `-NOSEtup` drops
+  the setup; with both you get a competitors-only roster to load with `<`
+  onto a meet started from a template. `EXPort -template [file]` writes the
+  setup a template holds (no competitors or scores); with no name it shows
+  the template in use, or, if none is defined, the setup that could be saved
+  as one.
+- `TEMplate <file>` starts a new meet from a template: any meet file (`.ez2`
+  or `.ez`), normally one saved without competitors, looked up in
+  `~/.EZScore2/templates` first. Its events, divisions, teams (with coaches),
+  competitor format, aliases, title and high score come with it, the
+  template file is never changed by using it, and the first `save` asks for
+  a new name. `TEMplate` alone prints the template in use or, if none is
+  defined, says so and lists the templates available; `TEMplate -list`
+  always lists them. `TEMplate -save <name>` makes a template from the
+  current meet's setup as a plain text file with the `.ez2` extension (never
+  its competitors or scores); with no name it updates the template in use,
+  after confirmation. `TEMplate -forget` releases the template in use;
+  `TEMplate -delete <name>` deletes a template file after confirmation. The
+  saved meet records the template's name. While a template is in use, `REAd`
+  and `<` load a file normally: its setup overrules the template's where
+  they differ.
+- Starting a second EZScore2 in the same directory warns that the data file
+  is in use (a lock on `.ezscore2.lock`, released automatically when the
+  first one ends).
+
+## Reports and printing
+
+- Printing goes to the printer last chosen with `PRINTERNAME`, which is
+  remembered between sessions; before any choice, output goes to a file
+  called `lpt1`. The name `printer` pipes print output to the macOS print
+  spooler formatted for 8.5 x 11 portrait pages: `PRInt on`, a report such as
+  `coach 1`, then `PRInt off`, or `final printer`. Pages print when the job
+  closes. `printername <queue>` selects a system print queue by name,
+  spelled loosely (`printername ET-3850`); `printername -list` shows the
+  queues.
+- `FOPen [-APPend] <file>` echoes report output to a file and `FCLose`
+  closes it; `-APPend` adds to an existing file instead of replacing it. The
+  `d`, `t` and `e` listings are echoed too. `FOPen` never starts a print job;
+  the printer is `PRInt`.
+- `FINAL [-0|-1|-2] [file]` writes the meet report for every division that
+  has any score: `-0` one combined list, `-1` one line per competitor
+  (default), `-2` two lines.
+- `ROSter [-COLumns n] [-TOGether] [file]` lists a team by team roster on
+  the screen (and the printer while `PRInt` is on), or into a file.
+  `-COLumns n` sets 1 to 8 columns; on paper the default is as many as fit
+  the page, and long rosters continue on more pages. `-TOGether` starts a
+  team in the next column when it would not fit in the space left, so a
+  team that fits in one column is never split.
+- `AWARD`, `LABEL`, `ALABEL`, `STATistics`, `DIVision`, `TEAM`, `COACh` and
+  `ROTAtion` produce the other reports; `help -all` lists every command.
