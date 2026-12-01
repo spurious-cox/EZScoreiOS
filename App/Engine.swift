@@ -33,6 +33,10 @@ final class Engine: ObservableObject {
         }
         let data = workDir.appendingPathComponent(".EZScore", isDirectory: true)
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
+        // leftovers from before the rename to EZScore
+        for old in [workDir, data] {
+            try? FileManager.default.removeItem(at: old.appendingPathComponent("ezscore2.hlp"))
+        }
         // the help text must sit in the working directory
         if let src = Bundle.main.url(forResource: "ezscore", withExtension: "hlp") {
             let dst = workDir.appendingPathComponent("ezscore.hlp")
