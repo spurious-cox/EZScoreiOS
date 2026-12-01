@@ -106,21 +106,32 @@ final class Engine: ObservableObject {
 
     func clear() { output = "" }
 
-    /// Files in the data folder that look like meets
-    func meetFiles() -> [URL] {
-        let dir = workDir.appendingPathComponent(".EZScore2")
+    private var dataDir: URL { workDir.appendingPathComponent(".EZScore2") }
+    private var templateDir: URL { dataDir.appendingPathComponent("templates") }
+
+    private func files(in dir: URL) -> [URL] {
         let all = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
-        return all.filter { $0.pathExtension == "ez" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        return all.filter { ["ez", "ez2"].contains($0.pathExtension) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
-    func importMeet(_ url: URL) {
+    func meetFiles() -> [URL] { files(in: dataDir) }
+    func templateFiles() -> [URL] { files(in: templateDir) }
+
+    /// Copies a picked file into the meets folder or the templates folder.
+    func importFile(_ url: URL, asTemplate: Bool) {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
-        let dst = workDir.appendingPathComponent(".EZScore2").appendingPathComponent(url.lastPathComponent)
+        let dir = asTemplate ? templateDir : dataDir
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let dst = dir.appendingPathComponent(url.lastPathComponent)
         try? FileManager.default.removeItem(at: dst)
+        let base = url.deletingPathExtension().lastPathComponent
         do {
             try FileManager.default.copyItem(at: url, to: dst)
-            output += "Imported \(url.lastPathComponent). READ it with: read \(url.deletingPathExtension().lastPathComponent)\n"
+            output += asTemplate
+                ? "Imported template \(url.lastPathComponent). TEMplate \(base) starts a new meet from it.\n"
+                : "Imported \(url.lastPathComponent). REAd \(base) loads it.\n"
         } catch { output += "Import failed: \(error.localizedDescription)\n" }
     }
 }

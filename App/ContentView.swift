@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var histPos = 0
     @State private var importing = false
     @State private var exporting: URL?
+    @State private var picked: URL?
 
     private let quick = ["?", "help", "d", "t", "e", "info", "save", "rotate"]
 
@@ -32,8 +33,15 @@ struct ContentView: View {
                     Divider().frame(height: 20)
                     Button("Import…") { importing = true }.buttonStyle(.bordered)
                     Menu("Export") {
-                        ForEach(engine.meetFiles(), id: \.self) { u in
-                            Button(u.lastPathComponent) { exporting = u }
+                        Section("Meets") {
+                            ForEach(engine.meetFiles(), id: \.self) { u in
+                                Button(u.lastPathComponent) { exporting = u }
+                            }
+                        }
+                        Section("Templates") {
+                            ForEach(engine.templateFiles(), id: \.self) { u in
+                                Button(u.lastPathComponent) { exporting = u }
+                            }
                         }
                     }.buttonStyle(.bordered)
                     Button("Clear") { engine.clear() }.buttonStyle(.bordered)
@@ -53,7 +61,13 @@ struct ContentView: View {
             histPos = engine.history.count
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { r in
-            if case .success(let u) = r { engine.importMeet(u) }
+            if case .success(let u) = r { picked = u }
+        }
+        .confirmationDialog("Import \(picked?.lastPathComponent ?? "") as", isPresented: Binding(
+            get: { picked != nil }, set: { if !$0 { picked = nil } }), titleVisibility: .visible) {
+            Button("Meet") { if let u = picked { engine.importFile(u, asTemplate: false) }; picked = nil }
+            Button("Template") { if let u = picked { engine.importFile(u, asTemplate: true) }; picked = nil }
+            Button("Cancel", role: .cancel) { picked = nil }
         }
         .sheet(item: Binding(get: { exporting.map(ExportItem.init) }, set: { _ in exporting = nil })) { item in
             ShareSheet(url: item.url)
