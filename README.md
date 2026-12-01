@@ -26,9 +26,9 @@ everything. The topics are:
 /              c              d              e
 t              x
 = meet setup =
-ALIAS          DEFAULTfile    FORMat         HELPFile
-HIGHscore      HOST           MEET           METHod
-PASSword       UNALIAS        UPDAte
+ALIAS          UNALIAS        DEFAULTfile    FORMat
+HELPFile       HIGHscore      HOST           MEET
+METHod         PASSword       UPDAte
 = organizing the meet =
 INFOrmation    MANual         RANGe          ROTATE
 ROTAtion       SEED           CUStom

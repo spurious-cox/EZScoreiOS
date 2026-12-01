@@ -41,6 +41,8 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  quotes, with the trailing space kept:
    ALIAS h "help "     'h' alone, or 'h alias' to run 'help alias'
  Saved with the meet.
+'UNALIAS'
+ UNALIAS <name ...>   remove alias definitions.
 'DEFAULTfile'
  DEFAULTfile [filename]   set the file that SAVe and the quit prompt
  save into when no name is given.  With no name it shows the current
@@ -82,8 +84,6 @@ EZScore2 2.4 help file (reconstructed June 2026; the original was lost).
  PASSword [text]   store a password for this session.  With no text it
  only says whether one is defined (the text is never shown).  Nothing
  in the program asks for it yet, and it is not saved with the meet.
-'UNALIAS'
- UNALIAS <name ...>   remove alias definitions.
 'UPDAte'
  UPDAte [n]   save the working file automatically after every n score
  entries (default 20).  With no number it shows the current setting.
