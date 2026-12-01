@@ -48,9 +48,13 @@ struct ContentView: View {
                 }.padding(.horizontal, 10).padding(.vertical, 6)
             }
             HStack {
-                Text(">").font(.system(.title3, design: .monospaced))
-                CommandField(text: $line, onSubmit: submit, onStep: step)
-                    .frame(height: 34)
+                HStack(spacing: 8) {
+                    Image(uiImage: UIImage(contentsOfFile: Bundle.main.path(forResource: "EZScoreMark", ofType: "jpg") ?? "") ?? UIImage())
+                        .resizable().scaledToFit().frame(width: 24, height: 24)
+                    CommandField(text: $line, onSubmit: submit, onStep: step)
+                }
+                .padding(.horizontal, 8).frame(height: 38)
+                .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.secondary.opacity(0.5)))
                 Button { step(-1) } label: { Image(systemName: "chevron.up") }
                 Button { step(1) } label: { Image(systemName: "chevron.down") }
                 Button("Send") { submit() }.buttonStyle(.borderedProminent)
@@ -138,7 +142,7 @@ struct CommandField: UIViewRepresentable {
     func makeUIView(context: Context) -> Field {
         let f = Field()
         f.delegate = context.coordinator
-        f.placeholder = "command"
+        f.placeholder = "type a command - 'help' lists them all"
         f.font = UIFont.monospacedSystemFont(ofSize: 17, weight: .regular)
         f.autocapitalizationType = .none
         f.autocorrectionType = .no

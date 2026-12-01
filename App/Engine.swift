@@ -100,7 +100,7 @@ final class Engine: ObservableObject {
             if history.count > 100 { history.removeFirst(history.count - 100) }
             try? history.joined(separator: "\n").write(to: historyURL, atomically: true, encoding: .utf8)
         }
-        output += "> \(line)\n"
+        output += "\(line)\n"
         inPipe.fileHandleForWriting.write(Data((line + "\n").utf8))
     }
 
