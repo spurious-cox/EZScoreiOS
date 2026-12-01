@@ -38,10 +38,10 @@ NONZeros       SCORE          STATistics     TEAM
 VERify         HIDe           UNHIDe
 = files and printing =
 ALABEL         AWARD          BACKup         DELfile
-EXPort         FCLose         FINAL          FOPen
-LABEL          LABELSTYLE     LISt           PRInt
-PRINTERNAME    REAd           ROSter         SAVe
-SETup          SKIp           TEMplate
+EXAmples       EXPort         FCLose         FINAL
+FOPen          LABEL          LABELSTYLE     LISt
+PRInt          PRINTERNAME    REAd           ROSter
+SAVe           SETup          SKIp           TEMplate
 = program =
 AUTOhelp       BREak          CREDits        CURRent
 HELP           MATches        MAXimum        PURGE
@@ -193,6 +193,9 @@ Try, inside the program:
   saved meet records the template's name. While a template is in use, `REAd`
   and `<` load a file normally: its setup overrules the template's where
   they differ.
+- `EXAmples` lists the ready-made example meets in `~/.EZScore2/examples`;
+  `EXAmples <name>` shows one's setup and how many competitors it has, with
+  how many have scores. Nothing is loaded; `REAd` opens an example.
 - Starting a second EZScore2 in the same directory warns that the data file
   is in use (a lock on `.ezscore2.lock`, released automatically when the
   first one ends).

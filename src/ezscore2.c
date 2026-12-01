@@ -1836,6 +1836,106 @@ static void show_template(void)
   (void)fclose(f);
   } /* show_template */
 
+/* EXAmples [name]: the ready-made example meets in ~/.EZScore2/examples.     */
+/* With no name (or -list) it lists them; with a name it shows that example's */
+/* setup and counts.  Nothing is loaded and no meet is changed.               */
+static void examples_dir(char *dir)
+  {
+  char  *home = getenv("HOME");
+  (void)sprintf(dir, "%s/.EZScore2/examples", (ISchar(home)) ? home : ".");
+  } /* examples_dir */
+
+static void list_examples(void)
+  {
+  char            dir[TLEN];
+  DIR            *d;
+  struct dirent  *e;
+  int             n = 0;
+
+  examples_dir(dir);
+  d = opendir(dir);
+  if (d)
+    {
+    while ((e = readdir(d)) != NULL)
+      if (e->d_name[0] != '.')
+        {
+        char *dot = strrchr(e->d_name, (int) '.');
+        int   len = (int) (dot ? dot - e->d_name : (long) strlen(e->d_name));
+        if (!n)
+          (void)printf("Examples available (in %s):\n", dir);
+        (void)printf("  %.*s\n", len, e->d_name);
+        n++;
+        }
+    (void)closedir(d);
+    }
+  if (!n)
+    (void)printf("No examples in %s.\n", dir);
+  else
+    (void)printf("EXAmples <name> shows one; REAd %s/<name>.ez2 opens one.\n", dir);
+  } /* list_examples */
+
+static void show_example(char *name)
+  {
+  static char  line[TLEN];
+  char         dir[TLEN], path[TLEN * 2];
+  char        *ext[3] = { ".ez2", ".ez", "" };
+  FILE        *f = NULL;
+  int          e, comps = 0, scored = 0;
+
+  examples_dir(dir);
+  for (e = 0; e < 3 && !ISfile(f); e++)
+    {
+    (void)sprintf(path, "%s/%s%s", dir, name, ext[e]);
+    f = fopen(path, "r");
+    }
+  if (!ISfile(f))
+    {
+    (void)eprintf("Example '%s' not found.  EXAmples -list shows the examples available.\n", name);
+    return;
+    }
+  (void)fclose(f);
+  (void)printf("Example: %s\n", path);
+  if (meetdb_is_db_name(path) && meetdb_is_sqlite(path))
+    {
+    if (!meetdb_describe(path))
+      (void)eprintf("Example '%s' could not be read.\n", path);
+    return;
+    }
+  f = fopen(path, "r");
+  if (!ISfile(f))
+    {
+    (void)eprintf("Example '%s' could not be read.\n", path);
+    return;
+    }
+  while (ISchar(fget_data(f, line)))   /* the setup lines, then a count of the competitors */
+    {
+    if (line[0] == 'e' || line[0] == 'd' || line[0] == 't' ||
+        !strncmp(line, "meet", 4) || !strncmp(line, "host", 4) ||
+        !strncmp(line, "method", 6) || !strncmp(line, "seed", 4) ||
+        !strncmp(line, "highscore", 9) || !strncmp(line, "fields", 6) ||
+        !strncmp(line, "alias", 5))
+      {
+      if (line[0] != 'c')
+        (void)tprintf("  %s\n", line);
+      }
+    else if (line[0] == 'c' && isspace((unsigned char) line[1]))
+      {
+      char  *q = strrchr(line, (int) '"');
+      int    j = 0, n = 0;
+      static char  tk[ILEN];
+      comps++;                           /* after the name: comp# then the scores */
+      if (ISchar(q))
+        while (gettoken(q + 1, tk, &j, 0))
+          n++;
+      if (n > 1)
+        scored++;
+      }
+    }
+  (void)fclose(f);
+  (void)printf("  %d competitors, %d with scores\n", comps, scored);
+  (void)printf("REAd %s opens it.\n", path);
+  } /* show_example */
+
 /* 2.0: EXPort -template [file].  With a file name the meet's setup (what a   */
 /* template holds: events, divisions, teams, title, scoring, aliases; no      */
 /* competitors or scores) is written there as plain text.  With no name the   */
@@ -2412,6 +2512,14 @@ static int meet_file_cmd(char *line)
       (void)printf("No template is defined.\n");
       list_templates();
       }
+    return (1);
+    }
+  if (!strncmp(mtoken, "examples", MAX(strlen(mtoken), 3)))
+    {
+    if (!gettoken(line, mtoken, &j, 0) || !strcmp(mtoken, "-list"))
+      list_examples();
+    else
+      show_example(mtoken);
     return (1);
     }
   if (!strncmp(mtoken, "read", MAX(strlen(mtoken), 3)))
