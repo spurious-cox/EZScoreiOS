@@ -492,7 +492,7 @@ int insert_div_member(comp_ptr comp)
       /* printf("original: '%d' ", comp->comp_number); */
       if (comp->comp_number)
         { /* check existing number */
-        if ((comp->comp_number >= comp->div_info->td_range[TD_BASE]) &&
+        if ((comp->comp_number > comp->div_info->td_range[TD_BASE]) &&
             (comp->comp_number <= (comp->div_info->td_range[TD_LIMIT] + comp->div_info->td_range[TD_BASE])))
           { /* good number */
           }

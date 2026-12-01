@@ -272,7 +272,7 @@ int process_keyword(char *line)
           if (!tprintf(  " -----------------------------\n"))
             return(r_val);
           }
-        if (!tprintf("%d.%d [%03d - %03d] %s\n", udiv->td_number, udiv->td_subnumber, udiv->td_range[TD_BASE] , 
+        if (!tprintf("%d.%d [%03d - %03d] %s\n", udiv->td_number, udiv->td_subnumber, udiv->td_range[TD_BASE] + 1, 
                      (udiv->td_range[TD_BASE] + udiv->td_range[TD_LIMIT]), udiv->td_name))
           return(r_val);
         tvar++;
