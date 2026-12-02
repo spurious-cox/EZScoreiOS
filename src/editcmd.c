@@ -236,8 +236,25 @@ int editcmd(char *input)
             {
             comps_noted++;
             needs_to_update = 1;
-            (void)printf("NOTE: %s  [c %03d] [d %d.%d] [t %d] '%s'\n",
-                         (comp_action == 1) ? "Moved" : "Added", m, k, subk, l, comp_name);
+            { /* a competitor read with scores shows them in the NOTE */
+            char  sc[MAXEVENTS * 10 + 4];
+            int   e, any = 0;
+
+            sc[0] = '\0';
+            SETucomp(m);
+            if (IScomp(ucomp))
+              {
+              for (e = 0; e < eventcount; e++)
+                if (CSCORE(ucomp, e) != 0.0)
+                  any = 1;
+              if (any)
+                for (e = 0; e < eventcount; e++)
+                  (void)sprintf(sc + strlen(sc), "%s%.3f", (e) ? " " : "", CSCORE(ucomp, e));
+              }
+            (void)printf("NOTE: %s  [c %03d] [d %d.%d] [t %d] '%s'%s%s%s\n",
+                         (comp_action == 1) ? "Moved" : "Added", m, k, subk, l, comp_name,
+                         (any) ? "  scores: " : "", sc, "");
+            }
             }
           }
         else
