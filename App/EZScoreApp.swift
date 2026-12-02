@@ -16,15 +16,6 @@ struct EZScoreApp: App {
                     .allowsHitTesting(splashActive)
                     .zIndex(1)
             }
-            .task {
-                // screen saver: bring the splash back after a period of inactivity
-                try? await Task.sleep(nanoseconds: 500_000_000)
-                IdleMonitor.shared.install()
-                while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 1_000_000_000)
-                    if IdleMonitor.shared.idle > IdleMonitor.timeout { startScreenSaver() }
-                }
-            }
             .onReceive(NotificationCenter.default.publisher(for: .ezSleep)) { _ in startScreenSaver() }
         }
     }
@@ -38,7 +29,6 @@ struct EZScoreApp: App {
 
     private func dismissSplash() {
         guard splashActive else { return }
-        IdleMonitor.shared.touch()
         splashActive = false
         firstSplash = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {

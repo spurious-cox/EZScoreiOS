@@ -64,8 +64,6 @@ struct ContentView: View {
                 Button("Send") { submit() }.buttonStyle(.borderedProminent)
             }.padding(10)
         }
-        .onChange(of: line) { _, _ in IdleMonitor.shared.touch() }
-        .onChange(of: engine.output) { _, _ in IdleMonitor.shared.touch() }
         .onChange(of: engine.suggestion) { _, v in
             if !v.isEmpty { line = v; engine.suggestion = "" }
         }
