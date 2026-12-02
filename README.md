@@ -154,9 +154,10 @@ Try, inside the program:
 - `PRInt`, `AUTOhelp` and `BREak` with no argument switch on or off;
   `on` or `off` sets them. `BREak` chooses how ties are numbered (1,1,3 or
   1,1,2).
-- `HIStory` lists the commands you have typed (the last 100 are kept), each
-  with its number; `HIS 10` lists the last ten and `HIS label` those
-  containing "label". `% 12` puts command number 12 in the command field.
+- `HIStory` lists the commands you have typed (the last 100 are kept),
+  newest first and numbered from 1; `HIS 10` lists the ten newest and
+  `HIS label` those containing "label". `% 3` puts command number 3 in the
+  command field.
 - `LOWscore on` makes the lowest score win (events scored by time or
   penalty points): places, awards, labels and team totals rank the lowest
   score first. A score of 0 means the competitor did not compete in that
