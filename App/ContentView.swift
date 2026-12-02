@@ -99,8 +99,8 @@ struct ContentView: View {
         histPos = engine.history.count
     }
 
-    /// HIStory [n | text] lists the remembered commands, newest first, each with its number
-    /// (1 is the newest); % <n> puts that numbered command in the command field. Handled here because the history lives
+    /// HIStory [n | text] lists the remembered commands, the newest (number 1) last, each with its
+    /// number; % <n> puts that numbered command in the command field. Handled here because the history lives
     /// in the app; neither is remembered or sent to the engine.
     private func historyCommand(_ raw: String) -> Bool {
         let t = raw.trimmingCharacters(in: .whitespaces)
@@ -119,9 +119,9 @@ struct ContentView: View {
         let parts = t.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
         guard let w = parts.first?.lowercased(), w.count >= 3, "history".hasPrefix(w) else { return false }
         let rest = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
-        var idx = Array(h.indices.reversed())      // newest first
+        var idx = Array(h.indices)                 // oldest first: number 1 ends up at the bottom
         if let n = Int(rest) {
-            idx = Array(idx.prefix(max(0, n)))
+            idx = Array(idx.suffix(max(0, n)))
         } else if !rest.isEmpty {
             idx = idx.filter { h[$0].range(of: rest, options: .caseInsensitive) != nil }
         }

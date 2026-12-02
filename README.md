@@ -155,7 +155,7 @@ Try, inside the program:
   `on` or `off` sets them. `BREak` chooses how ties are numbered (1,1,3 or
   1,1,2).
 - `HIStory` lists the commands you have typed (the last 100 are kept),
-  newest first and numbered from 1; `HIS 10` lists the ten newest and
+  numbered from 1 for the newest, which is listed last; `HIS 10` lists the ten newest and
   `HIS label` those containing "label". `% 3` puts command number 3 in the
   command field.
 - `LOWscore on` makes the lowest score win (events scored by time or

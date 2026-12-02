@@ -371,10 +371,10 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  Several commands can be typed on one line separated by ';' (a ';'
  inside quotes is part of the text); each runs as if typed on its own.
 'HIStory'
- HIStory [n | text]   list the commands you have typed, newest first, each with
- its number: the newest is 1, and a new command makes every number one
- higher.  HIStory alone lists them all (the last 100 are kept); a
- number lists that many of the newest; any other text lists the
+ HIStory [n | text]   list the commands you have typed, each with its number.
+ The newest is 1 and is listed last, next to the prompt; a new command makes
+ every number one higher.  HIStory alone lists them all (the last 100 are
+ kept); a number lists that many of the newest; any other text lists the
  commands that contain it, ignoring case.  HIS is enough to type.
  Example:  HIS 10   the ten newest.   HIS label   those with 'label'.
 '%'
