@@ -163,7 +163,6 @@ struct CommandField: UIViewRepresentable {
         f.clearButtonMode = .whileEditing
         f.onStep = onStep
         f.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
-        DispatchQueue.main.async { f.becomeFirstResponder() }
         context.coordinator.focusObserver = NotificationCenter.default.addObserver(
             forName: .ezFocus, object: nil, queue: .main) { [weak f] _ in f?.becomeFirstResponder() }
         return f

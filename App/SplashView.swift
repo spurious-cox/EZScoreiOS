@@ -1,9 +1,12 @@
 import SwiftUI
 
-// Startup splash and screen saver: the artwork with the app name and version.
-// In landscape the artwork fills the screen under a dark gradient; in portrait
-// it is shown whole with the text below it. A tap or a key press dismisses it.
+// Startup splash and screen saver: the artwork with the app name, version and a
+// prompt. In landscape the artwork fills the screen under a dark gradient; in
+// portrait it is shown whole with the text below it. A tap or a key press
+// dismisses it (the app fades it out).
 struct SplashView: View {
+    var active: Bool
+    var first: Bool
     var onDismiss: () -> Void
 
     private var version: String {
@@ -17,6 +20,8 @@ struct SplashView: View {
             Text("EZScoring").font(.system(size: 54, weight: .bold))
             Text("Meet Competitions").font(.system(size: 28, weight: .medium))
             Text("Version \(version)").font(.system(size: 15)).opacity(0.8).padding(.top, 4)
+            Text(first ? "Touch the screen to begin" : "Touch the screen to continue")
+                .font(.system(size: 22, weight: .semibold)).padding(.top, 22)
         }
         .foregroundColor(.white).shadow(color: .black.opacity(0.8), radius: 6)
     }
@@ -35,7 +40,7 @@ struct SplashView: View {
                     LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
                     VStack { Spacer(); titles.padding(.bottom, 40) }
                 }
-                KeyCatcher(onKey: onDismiss).allowsHitTesting(false)
+                if active { KeyCatcher(onKey: onDismiss).allowsHitTesting(false) }
             }
         }
         .ignoresSafeArea()
