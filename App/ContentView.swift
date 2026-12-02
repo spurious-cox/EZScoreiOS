@@ -117,7 +117,7 @@ enum PrintHelper {
             guard let text = try? String(contentsOfFile: path, encoding: .isoLatin1) else { return }
             let info = UIPrintInfo(dictionary: nil)
             info.outputType = .general
-            info.jobName = "EZScore"
+            info.jobName = "EZScoring"
             let fmt = UISimpleTextPrintFormatter(text: text)
             fmt.font = UIFont.monospacedSystemFont(ofSize: 7.5, weight: .regular)
             fmt.perPageContentInsets = UIEdgeInsets(top: 30, left: 24, bottom: 30, right: 24)

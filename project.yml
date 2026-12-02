@@ -31,7 +31,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: EZScore
+        CFBundleDisplayName: EZScoring
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}

@@ -1,4 +1,4 @@
-# EZScore (iPad)
+# EZScoring: Meet Competitions (iPad)
 
 An iPad port of EZScore. The C scoring engine in `src/` runs inside the app (built with `-DEZ_IOS`) and the SwiftUI front end in `App/` supplies the command window.
 
