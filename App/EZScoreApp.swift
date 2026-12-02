@@ -22,14 +22,18 @@ struct EZScoreApp: App {
                 IdleMonitor.shared.install()
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
-                    if !splashActive && IdleMonitor.shared.idle > IdleMonitor.timeout {
-                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
-                                                        to: nil, from: nil, for: nil)
-                        splashActive = true
-                    }
+                    if IdleMonitor.shared.idle > IdleMonitor.timeout { startScreenSaver() }
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .ezSleep)) { _ in startScreenSaver() }
         }
+    }
+
+    private func startScreenSaver() {
+        guard !splashActive else { return }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                        to: nil, from: nil, for: nil)
+        splashActive = true
     }
 
     private func dismissSplash() {

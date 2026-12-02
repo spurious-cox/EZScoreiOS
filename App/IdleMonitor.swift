@@ -2,6 +2,7 @@ import UIKit
 
 extension Notification.Name {
     static let ezFocus = Notification.Name("EZFocusCommand")   // put the cursor back in the command field
+    static let ezSleep = Notification.Name("EZSleep")          // show the screen saver now
 }
 
 // Tracks the last time the user did anything, so the splash can return as a

@@ -89,6 +89,12 @@ struct ContentView: View {
 
     private func submit() {
         let s = line.trimmingCharacters(in: .newlines)
+        // unpublished command: bring up the screen saver now (not sent to the engine)
+        if s.trimmingCharacters(in: .whitespaces).lowercased() == "sleep" {
+            line = ""
+            NotificationCenter.default.post(name: .ezSleep, object: nil)
+            return
+        }
         engine.send(s)
         line = ""
         histPos = engine.history.count
