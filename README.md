@@ -157,7 +157,8 @@ Try, inside the program:
 - `HIStory` lists the commands you have typed (the last 100 are kept),
   numbered from 1 for the newest, which is listed last; `HIS 10` lists the ten newest and
   `HIS label` those containing "label". `% 3` puts command number 3 in the
-  command field.
+  command field. The up and down arrows step through the history one
+  command at a time.
 - `LOWscore on` makes the lowest score win (events scored by time or
   penalty points): places, awards, labels and team totals rank the lowest
   score first. A score of 0 means the competitor did not compete in that

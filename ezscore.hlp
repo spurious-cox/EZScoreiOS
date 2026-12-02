@@ -377,6 +377,9 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  kept); a number lists that many of the newest; any other text lists the
  commands that contain it, ignoring case.  HIS is enough to type.
  Example:  HIS 10   the ten newest.   HIS label   those with 'label'.
+ To step through the history one command at a time, press the up arrow (older)
+ or down arrow (newer) in the command field; on the iPad the up and down
+ buttons beside the field do the same.
 '%'
  % <n>   put history command number n in the command field to edit or run.
  The numbers are the ones HIStory shows.
