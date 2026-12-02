@@ -1,9 +1,11 @@
 import SwiftUI
 
-// Startup splash: the artwork with the app name and version. In landscape the
-// artwork fills the screen under a dark gradient; in portrait it is shown whole
-// with the text below it. It fades out after a few seconds or on a tap.
+// Startup splash and screen saver: the artwork with the app name and version.
+// In landscape the artwork fills the screen under a dark gradient; in portrait
+// it is shown whole with the text below it. A tap or a key press dismisses it.
 struct SplashView: View {
+    var onDismiss: () -> Void
+
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
@@ -33,8 +35,29 @@ struct SplashView: View {
                     LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
                     VStack { Spacer(); titles.padding(.bottom, 40) }
                 }
+                KeyCatcher(onKey: onDismiss).allowsHitTesting(false)
             }
         }
         .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .onTapGesture { onDismiss() }
     }
+}
+
+// An invisible view that takes keyboard focus so a hardware key press dismisses the splash.
+private struct KeyCatcher: UIViewRepresentable {
+    var onKey: () -> Void
+    final class V: UIView {
+        var onKey: (() -> Void)?
+        override var canBecomeFirstResponder: Bool { true }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { DispatchQueue.main.async { self.becomeFirstResponder() } }
+        }
+        override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+            onKey?()
+        }
+    }
+    func makeUIView(context: Context) -> V { let v = V(); v.onKey = onKey; return v }
+    func updateUIView(_ v: V, context: Context) { v.onKey = onKey }
 }

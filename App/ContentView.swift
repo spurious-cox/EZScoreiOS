@@ -64,6 +64,8 @@ struct ContentView: View {
                 Button("Send") { submit() }.buttonStyle(.borderedProminent)
             }.padding(10)
         }
+        .onChange(of: line) { _, _ in IdleMonitor.shared.touch() }
+        .onChange(of: engine.output) { _, _ in IdleMonitor.shared.touch() }
         .onChange(of: engine.suggestion) { _, v in
             if !v.isEmpty { line = v; engine.suggestion = "" }
         }
@@ -162,6 +164,8 @@ struct CommandField: UIViewRepresentable {
         f.onStep = onStep
         f.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         DispatchQueue.main.async { f.becomeFirstResponder() }
+        context.coordinator.focusObserver = NotificationCenter.default.addObserver(
+            forName: .ezFocus, object: nil, queue: .main) { [weak f] _ in f?.becomeFirstResponder() }
         return f
     }
 
@@ -175,7 +179,9 @@ struct CommandField: UIViewRepresentable {
 
     final class Coordinator: NSObject, UITextFieldDelegate {
         var parent: CommandField
+        var focusObserver: NSObjectProtocol?
         init(_ p: CommandField) { parent = p }
+        deinit { if let o = focusObserver { NotificationCenter.default.removeObserver(o) } }
         @objc func changed(_ f: UITextField) { parent.text = f.text ?? "" }
         func textFieldShouldReturn(_ f: UITextField) -> Bool {
             parent.onSubmit()

@@ -20,6 +20,7 @@
 		6A8CEC175B752195858E6F45 /* EZScoreMark.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 06E9A913861409741294C293 /* EZScoreMark.jpg */; };
 		AFD254F45BB4F408D9230027 /* countries.c in Sources */ = {isa = PBXBuildFile; fileRef = 7C11553F1540E34D1C0F59D8 /* countries.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		B37567051BCCC1B8742562E1 /* Splash.webp in Resources */ = {isa = PBXBuildFile; fileRef = 86A97D637A7AF4ABE9B199B0 /* Splash.webp */; };
+		B822E1FB864F73D539608552 /* IdleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B571F35BC356ADC51C480675 /* IdleMonitor.swift */; };
 		BA5BFF0CAFDD291B0187CB99 /* ezscore.hlp in Resources */ = {isa = PBXBuildFile; fileRef = CF19DF445104865246862101 /* ezscore.hlp */; };
 		C94843DDEFAB91E76D93BBFC /* cformat.c in Sources */ = {isa = PBXBuildFile; fileRef = AFCBF04E05D0E6A24DE70B41 /* cformat.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		D87986E7F88AA917FC14F5A3 /* sendhelp.c in Sources */ = {isa = PBXBuildFile; fileRef = 0C7CE0B5A6905BD62FB737FD /* sendhelp.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
@@ -48,6 +49,7 @@
 		AFCBF04E05D0E6A24DE70B41 /* cformat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = cformat.c; sourceTree = "<group>"; };
 		B11426312077D93926DDA4E1 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		B4C4557AB5C5ECD2B3F6DA9E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B571F35BC356ADC51C480675 /* IdleMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleMonitor.swift; sourceTree = "<group>"; };
 		C4AEBEB8D9E43D5A4AFD27DD /* keyword.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = keyword.c; sourceTree = "<group>"; };
 		CF19DF445104865246862101 /* ezscore.hlp */ = {isa = PBXFileReference; path = ezscore.hlp; sourceTree = "<group>"; };
 		E7433B8FE21246B931317CD2 /* ezstat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ezstat.c; sourceTree = "<group>"; };
@@ -74,6 +76,7 @@
 				98D042D83D92973B224E72A7 /* EZScore-Bridging-Header.h */,
 				9195B063F14394EE97A6F641 /* EZScoreApp.swift */,
 				06E9A913861409741294C293 /* EZScoreMark.jpg */,
+				B571F35BC356ADC51C480675 /* IdleMonitor.swift */,
 				B4C4557AB5C5ECD2B3F6DA9E /* Info.plist */,
 				86A97D637A7AF4ABE9B199B0 /* Splash.webp */,
 				5F2D5E8CCE14491C63565551 /* SplashView.swift */,
@@ -214,6 +217,7 @@
 				4E91E463117CAACE0952198A /* EZBridge.c in Sources */,
 				E118D840C76AE9C363B35712 /* EZScoreApp.swift in Sources */,
 				ED69D800B5AD7597C0727B5E /* Engine.swift in Sources */,
+				B822E1FB864F73D539608552 /* IdleMonitor.swift in Sources */,
 				469A4D3991D413C239E1E10E /* SplashView.swift in Sources */,
 				C94843DDEFAB91E76D93BBFC /* cformat.c in Sources */,
 				AFD254F45BB4F408D9230027 /* countries.c in Sources */,
