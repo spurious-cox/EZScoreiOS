@@ -1,0 +1,40 @@
+import SwiftUI
+
+// Startup splash: the artwork with the app name and version. In landscape the
+// artwork fills the screen under a dark gradient; in portrait it is shown whole
+// with the text below it. It fades out after a few seconds or on a tap.
+struct SplashView: View {
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+    private var art: UIImage {
+        UIImage(contentsOfFile: Bundle.main.path(forResource: "Splash", ofType: "webp") ?? "") ?? UIImage()
+    }
+    private var titles: some View {
+        VStack(spacing: 6) {
+            Text("EZScoring").font(.system(size: 54, weight: .bold))
+            Text("Meet Competitions").font(.system(size: 28, weight: .medium))
+            Text("Version \(version)").font(.system(size: 15)).opacity(0.8).padding(.top, 4)
+        }
+        .foregroundColor(.white).shadow(color: .black.opacity(0.8), radius: 6)
+    }
+    var body: some View {
+        GeometryReader { g in
+            ZStack {
+                Color.black
+                if g.size.height > g.size.width {
+                    VStack(spacing: 28) {
+                        Image(uiImage: art).resizable().scaledToFit()
+                        titles
+                    }
+                } else {
+                    Image(uiImage: art).resizable().scaledToFill()
+                        .frame(width: g.size.width, height: g.size.height).clipped()
+                    LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .center, endPoint: .bottom)
+                    VStack { Spacer(); titles.padding(.bottom, 40) }
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
