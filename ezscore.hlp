@@ -3,6 +3,9 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  ?                  list the single character edit commands.
 '#'
  # <text>           a comment line; it is echoed and otherwise ignored.
+'%'
+ % <n>   put history command number n in the command field to edit or run.
+ The numbers are the ones HIStory shows.
 '<'
  < <filename>       read a meet file (same rules as REAd).
 '>'
@@ -380,9 +383,6 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  To step through the history one command at a time, press the up arrow (older)
  or down arrow (newer) in the command field; on the iPad the up and down
  buttons beside the field do the same.
-'%'
- % <n>   put history command number n in the command field to edit or run.
- The numbers are the ones HIStory shows.
 'LOWscore'
  LOWscore [on|off]   when on, the lowest score wins; LOWscore alone switches it.
  Use it for events scored by time or by penalty points.  Standings, places,

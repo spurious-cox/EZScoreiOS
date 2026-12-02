@@ -252,6 +252,8 @@ int print_help_item(help_ptr helpitem)
 
 /* 2.0: sort key for 'help -all': alphabetical, but a command and its opposite  */
 /* (FOPen/FCLose, ALIAS/UNALIAS, LABEL/ALABEL) are kept side by side              */
+static int help_strict = 0;   /* 1: plain alphabetical, opposites are not kept together */
+
 static void help_key(help_ptr h, char *key)
   {
   static const char *pairs[][2] = { {"fclose", "fopen1"}, {"fopen", "fopen0"},
@@ -263,7 +265,7 @@ static void help_key(help_ptr h, char *key)
   key[63] = '\0';
   for (i = 0; key[i]; i++)
     key[i] = tolower((unsigned char) key[i]);
-  for (i = 0; i < 8; i++)
+  for (i = 0; i < 8 && !help_strict; i++)
     if (!strcmp(key, pairs[i][0]))
       {
       strcpy(key, pairs[i][1]);
@@ -279,68 +281,85 @@ static int help_cmp(const void *a, const void *b)
   return (strcmp(ka, kb));
   } /* help_cmp */
 
+/* 2.4: the help entries in alphabetical order; mode 0 = single character commands,  */
+/* 1 = keyword topics, 2 = both.  Section headers ('=') are left out.  The caller     */
+/* frees the array; *count gets the number of entries.                                */
+static help_ptr *sorted_help(int mode, int *count)
+  {
+  help_ptr *list;
+  help_ptr  h;
+  int       n = 0;
+  h = first_help;
+  do
+    {
+    n++;
+    h = h->next_help;
+    } while (h != first_help);
+  list = (help_ptr *) malloc((n + 1) * sizeof(help_ptr));
+  if (!list)
+    return (NULL);
+  n = 0;
+  h = first_help;
+  do
+    {
+    if ((h->kword[0] != '=') &&
+        ((mode == 2) || (mode == 0 && h->forlen == 0) || (mode == 1 && h->forlen > 0)))
+      list[n++] = h;
+    h = h->next_help;
+    } while (h != first_help);
+  help_strict = (mode != 1);
+  qsort(list, n, sizeof(help_ptr), help_cmp);
+  help_strict = 0;
+  *count = n;
+  return (list);
+  } /* sorted_help */
+
 /*****************************************************************************
 /*            P R I N T _ H E L P _ T O P I C S
 /*****************************************************************************/
 int print_help_topics(void)
   {
-  static int   j, k, l, c;
+  int          k, l, c = 0, q, n = 0;
   char        *kwd = (char *) malloc(long_keyword_len + 1);
-  help_ptr     this_help = first_help;
-  j = c = 0;
-  if (kwd)
+  help_ptr    *list = sorted_help(2, &n);
+  help_ptr     this_help;
+  if (kwd && list)
     {
     if (!tprintf("  The following help topics are available:\n"))
       {
       free(kwd);
+      free(list);
       return (0);
       }
-    while ((this_help != first_help) || (this_help == first_help && !j))
+    for (q = 0; q < n; q++)
       {
       paged_count = 0;
-      if (this_help->kword[0] == '=')
-        { /* 2.4-r7: a '=' entry is a section header on its own line */
-        if (c % 4)
-          if (!tprintf("\n"))
-            {
-            free(kwd);
-            return(0);
-            }
-        if (!tprintf("%s\n", this_help->kword))
-          {
-          free(kwd);
-          return(0);
-          }
-        c = 0;
-        }
-      else
+      this_help = list[q];
+      for (k = 0; k <= (l = strlen(this_help->kword)); k++)
         {
-        for (k = 0; k <= (l = strlen(this_help->kword)); k++)
-          {
-          if (k < this_help->forlen)
-            kwd[k] = toupper(this_help->kword[k]);
-          else
-            kwd[k] = this_help->kword[k];
-          }
-        if (!tprintf("  '%s'%s%s", kwd, sp1(long_keyword_len - l), ((c+1) % 4 == 0)  ? "\n" : "" ))
-          {
-          free(kwd);
-          return(0);
-          }
-        c++;
+        if (k < this_help->forlen)
+          kwd[k] = toupper(this_help->kword[k]);
+        else
+          kwd[k] = this_help->kword[k];
         }
-      this_help = this_help->next_help;
-      j++;
+      if (!tprintf("  '%s'%s%s", kwd, sp1(long_keyword_len - l), ((c+1) % 4 == 0)  ? "\n" : "" ))
+        {
+        free(kwd);
+        free(list);
+        return(0);
+        }
+      c++;
       }
     (void)tprintf("\n");
     (void)tprintf("  Enter 'help <topic>' for details on a topic, or 'help -all' for every topic.\n");
-    free(kwd);
     }
   else
     (void)eprintf("Could not allocate space for temporary keyword storage.\n");
-  if (!j)
+  free(kwd);
+  free(list);
+  if (!n)
     (void)eprintf("No keywords are defined.\n");
-  return (j);
+  return (n);
   } /* print_help_topics */
 
 /*****************************************************************************
@@ -426,14 +445,18 @@ int send_help(char *line)
         { /* 2.0: '?' lists every single character command */
         if (!tprintf("\n***** %s accepts these single character commands:\n\n", PGM))
           return(0);
-        for (helper = current_help = first_help, k = 0; k < 2 ;)
-          {
-          if (helper == first_help) k++;
-          if ((helper->forlen == 0) && (k) && (k < 2) && (helper->kword[0] != '='))
-            if (!print_help_item(helper))
-              return (0);
-          helper = helper->next_help;
-          }
+        { help_ptr *list = sorted_help(0, &k);
+        int q;
+        if (!list)
+          return (0);
+        for (q = 0; q < k; q++)
+          if (!print_help_item(list[q]))
+            {
+            free(list);
+            return (0);
+            }
+        free(list);
+        }
         return (1);
         }
       else if (!strcmp(htoken, "-all"))
@@ -446,17 +469,18 @@ int send_help(char *line)
         if (!tprintf("\n"))
           return(0);
     
-        for (helper = current_help = first_help, k = 0; k < 2 ;)
-          {
-          /* printf("helper->kword='%s' [%ld] len = %d \n", helper->kword, helper, helper->forlen); */
-          if (helper == first_help) k++;
-          /* 2.4-r7: '=' section headers are not commands; skip them.  */
-          /* k < 2 stops the wrap visit from reprinting the first item */
-          if ((helper->forlen == 0) && (k) && (k < 2) && (helper->kword[0] != '='))
-            if (!print_help_item(helper))
-              return (0);
-          helper = helper->next_help;
-          }
+        { help_ptr *list = sorted_help(0, &k);
+        int q;
+        if (!list)
+          return (0);
+        for (q = 0; q < k; q++)
+          if (!print_help_item(list[q]))
+            {
+            free(list);
+            return (0);
+            }
+        free(list);
+        }
     
         if (!tprintf("\n"))
           return(0);
