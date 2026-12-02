@@ -5,7 +5,7 @@ CFLAGS = -O2 -Wno-comment -Wno-deprecated-non-prototype -Wno-format \
 LDLIBS = -ledit -lsqlite3
 
 SRCS = src/ezscore.c src/editcmd.c src/keyword.c src/sendhelp.c \
-       src/ezstat.c src/srtprnt.c src/meetdb.c src/cformat.c src/countries.c
+       src/ezstat.c src/srtprnt.c src/meetdb.c src/cformat.c src/countries.c src/avery.c
 
 ezscore: $(SRCS) src/*.h src/ezscore.ext
 	$(CC) $(CFLAGS) -o ezscore $(SRCS) $(LDLIBS)

@@ -32,6 +32,7 @@
 #include "srtprnt.h"
 #include "meetdb.h"
 #include "cformat.h"
+#include "avery.h"
                    
 /*****************************************************************************
 /*
@@ -796,6 +797,74 @@ int printer_is_job(void)
   return (ISfile(printer) && printer_is_pipe);
   } /* printer_is_job */
 
+
+/*****************************************************************************
+/*            D E L I V E R _ P D F
+/*
+/*  Sends a finished PDF (label sheets) where print output goes: to the
+/*  system printer named by PRINTERNAME, to the iPad print sheet, or, when
+/*  PRINTERNAME is a file name, to that file with .pdf added.  1 on success.
+/*****************************************************************************/
+int deliver_pdf(const char *buf, long n)
+  {
+  char    queue_name[96], path[TLEN + 8], cmd[900];
+  FILE   *f;
+  int     fd, to_printer;
+  const char *td = getenv("TMPDIR");
+
+#ifdef EZ_IOS
+  to_printer = 1;
+#else
+  to_printer = (!strcmp(printer_name, "printer") || !strcmp(printer_name, "lpr") ||
+                (cups_resolve(printer_name, queue_name, 0) && !strcmp(queue_name, printer_name)));
+#endif
+  if (to_printer)
+    {
+    (void)snprintf(path, sizeof path, "%s/ezscore_label_XXXXXX", (td && *td) ? td : "/tmp");
+    fd = mkstemp(path);
+    if (fd < 0 || !(f = fdopen(fd, "w")))
+      {
+      (void)eprintf("Could not create the print file.\n");
+      return (0);
+      }
+    (void)fwrite(buf, 1, (size_t) n, f);
+    (void)fclose(f);
+#ifdef EZ_IOS
+    (void)printf("\001PRINT %s\n", path);
+    (void)fflush(stdout);
+    (void)printf("Label sheets sent to the print sheet.\n");
+#else
+    if (!strcmp(printer_name, "printer") || !strcmp(printer_name, "lpr"))
+      (void)snprintf(cmd, sizeof cmd, "lpr -o media=Letter -o print-scaling=none '%s'", path);
+    else
+      (void)snprintf(cmd, sizeof cmd, "lpr -P %s -o media=Letter -o print-scaling=none '%s'", queue_name, path);
+    (void)system(cmd);
+    (void)remove(path);
+    (void)printf("Label sheets sent to the printer %s.\n", printer_name);
+#endif
+    return (1);
+    }
+  if (!strcmp(printer_name, DEFAULT_PRINTER_NAME))
+    (void)strcpy(path, "labels.pdf");
+  else
+    {
+    (void)snprintf(path, sizeof path, "%s", printer_name);
+    if (strlen(path) < 4 || strcmp(path + strlen(path) - 4, ".pdf"))
+      (void)strcat(path, ".pdf");
+    }
+  if (!check_overwrite(path))
+    return (0);
+  if (!(f = fopen(path, "w")))
+    {
+    (void)eprintf("File failed to open. '%s'\n", path);
+    return (0);
+    }
+  (void)fwrite(buf, 1, (size_t) n, f);
+  (void)fclose(f);
+  (void)printf("Label sheets saved as %s.\n", path);
+  return (1);
+  } /* deliver_pdf */
+
 int open_append = 0;   /* 1 = FOPen -APPend: add to the file instead of replacing it */
 
 int open_printer(char *new_printer)
@@ -1352,10 +1421,72 @@ int print_alabel(comp_ptr tcomp, int event)
 
 
 /*****************************************************************************
+/*            P R I N T _ L A B E L _ S H E E T
+/*
+/*  LABELSHEet is on: queue one label for each place awarded in the event;
+/*  avery_flush draws and sends them when the command is done.
+/*****************************************************************************/
+static int print_label_sheet(int div, int subdiv, int places, int event)
+  {
+  int     k, l, m, n, total;
+  double  temp, last, next;
+  char    who[400], res[200];
+
+  (void)printf("Printing labels for [%d] %s.\n", event, e_names[event - 1]);
+  (void)set_div_positions(div, subdiv);
+  if (!presort_div_scores(div, subdiv, event))
+    {
+    (void)ez_wprintf("No competitors in division [%d.%d] [No labels printed].\n", div, subdiv);
+    return (0);
+    }
+  temp = next = (SRANK(0, event - 1));
+  if (!competed(sort_ptr[0], event - 1))
+    {
+    (void)ez_wprintf("The top score is 0.0 [No labels printed].\n");
+    return (0);
+    }
+  if (!avery_count() && skip > 0)
+    avery_skip(skip);                          /* spots already used on the first sheet */
+  for (k = l = m = 0, last = 0.0, n = 1;
+       ((((k < sort_ptr_len) && (m < places)) || ((temp == next) && (k < sort_ptr_len))) &&
+        (!lowscore || competed(sort_ptr[k], event - 1))); k++)
+    {
+    temp = SRANK(k, event - 1);
+    next = (k + 1 < sort_ptr_len) ? SRANK(k + 1, event - 1) : 0.0;
+    if (breakit)
+      {
+      if (temp == last)
+        n++;
+      else
+        {
+        l += n;
+        n = 1;
+        }
+      }
+    else
+      if (temp != last)
+        l++;
+    m++;
+    last = temp;
+    }
+  total = k;
+  for (k = 0; k < total; k++)
+    {
+    (void)sprintf(who, "%s of %s", sort_ptr[k]->name, sort_ptr[k]->team_info->td_name);
+    (void)sprintf(res, "%s: %s   %.3f", e_names[event - 1], SPOS(k, event - 1), SCSCORE(k, event - 1));
+    avery_add(ISchar(meet_title) ? meet_title : "", ISchar(host_location) ? host_location : "",
+              who, res, sort_ptr[k]->div_info->td_name);
+    }
+  return (total > 0);
+  } /* print_label_sheet */
+
+/*****************************************************************************
 /*            P R I N T _ L A B E L _ C O L U M N 
 /*****************************************************************************/
 int print_label_column(int div, int subdiv, int places, int event)
   {
+  if (avery_on)
+    return (print_label_sheet(div, subdiv, places, event));
   static int k, l, m, n, loop_cnt, loop_cnt2;
   double  temp, last, next;
   static char buff[TLEN];

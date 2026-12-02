@@ -40,9 +40,10 @@ VERify         HIDe           UNHIDe
 = files and printing =
 ALABEL         AWARD          BACKup         DELfile
 EXAmples       EXPort         FCLose         FINAL
-FOPen          LABEL          LABELSTYLE     LISt
-PRInt          PRINTERNAME    REAd           ROSter
-SAVe           SETup          SKIp           TEMplate
+FOPen          LABEL          LABELSHEet     LABELSTYLE
+LISt           PRInt          PRINTERNAME    REAd
+ROSter         SAVe           SETup          SKIp
+TEMplate
 = program =
 AUTOhelp       BREak          CREDits        CURRent
 HELP           LOWscore       MATches        MAXimum
@@ -158,6 +159,13 @@ Try, inside the program:
   event; it ranks last, earns no place, and counts as the high score in
   the all around and in team totals. Entered scores are never changed.
   The setting is saved with the meet and in templates.
+- `LABELSHEet 5395` (also `5160` and `5163`, or `custom` for any grid) makes
+  `LABel` fill Avery label sheets: each label is drawn at its place on a
+  Letter page and printed from the `PRINTERNAME` printer (a file name saves
+  a PDF; on the iPad the print sheet opens). `LABELSHEet -test` prints a
+  page of numbered outlines to check against a real sheet, `offset` nudges
+  the alignment, and `SKIp` counts spots already used. `LABELSHEet off`
+  returns to text lines.
 - An unchanged definition or setting (an identical event, division, team,
   title or setting typed again) is accepted without a message.
 

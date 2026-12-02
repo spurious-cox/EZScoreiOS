@@ -26,6 +26,7 @@
 #include "keyword.h"
 #include "sendhelp.h"
 #include "ezstat.h"
+#include "avery.h"
 #include "srtprnt.h"
 
 /*****************************************************************************
@@ -158,6 +159,7 @@ int process_keyword(char *line)
       (void)printf("  'host'        == '%s'\n", host_location);
       (void)printf("  'labelstyle'  == label_columns=%d, label_width=%d, label_indent=%d\n", 
          label_columns, label_width, label_indent);
+      (void)printf("  'labelsheet'  == %s\n", (avery_on) ? "on (LABELSHEet shows the sheet)" : "off");
       (void)printf("  'meet'        == '%s'\n", meet_title); 
       (void)printf("  'method'      == %s\n",
         (method == AMETHOD) ? "all around" :
@@ -615,9 +617,9 @@ int process_keyword(char *line)
           (void)eprintf("Requested division [%d.%d] is not defined.\n", loc, subloc) ;
           return (r_val);
           }
-        if (!open_printer(printer_name))
+        if (!avery_on && !open_printer(printer_name))
           return (r_val);
-        if (!sheet_feed)
+        if (!sheet_feed && !avery_on)
           {
           (void)printf("Align printer press enter key\n");
           if (!continue_y_n())
@@ -631,7 +633,10 @@ int process_keyword(char *line)
           }
         else if (print_labels(loc, subloc, plc))
           skip = 0;
-        (void)open_printer((char *) NULL);
+        if (avery_on)
+          (void)avery_flush();
+        else
+          (void)open_printer((char *) NULL);
         }
       else
         {
@@ -673,9 +678,9 @@ int process_keyword(char *line)
           return(r_val);
           }
         labels_printed = 0;
-        if (!open_printer(printer_name))
+        if (!avery_on && !open_printer(printer_name))
           return (r_val);
-        if (!sheet_feed)
+        if (!sheet_feed && !avery_on)
           {
           (void)printf("Align printer press enter key\n");
           if (!continue_y_n())
@@ -692,7 +697,10 @@ int process_keyword(char *line)
             if (print_label(tcomp->div_info->td_number, tcomp->div_info->td_subnumber, 1, j))
               skip = 0;
           }
-        (void)open_printer((char *) NULL);
+        if (avery_on)
+          (void)avery_flush();
+        else
+          (void)open_printer((char *) NULL);
         }
       else
         {
@@ -2012,6 +2020,52 @@ int process_keyword(char *line)
         }
       return (r_val);
       } /* break */
+
+    else if (++r_val && (!strncmp(lower, "labelsheet", MAX(strlen(lower), 7))))
+      { /* LABELSHEet <avery#> | custom ... | offset dx dy | -test | off */
+      if (!gettoken(line, token, &j, 0))
+        {
+        avery_info();
+        return (r_val);
+        }
+      (void)lowercase(token);
+      if (!strcmp(token, "off"))
+        {
+        avery_off();
+        (void)printf("NOTE: label sheets off; LABel prints text lines.\n");
+        }
+      else if (!strcmp(token, "-test") || !strcmp(token, "test"))
+        (void)avery_test();
+      else if (!strcmp(token, "offset"))
+        {
+        double  dx = 0.0, dy = 0.0;
+        if (gettoken(line, token, &j, 0))
+          dx = atof(token);
+        if (gettoken(line, token, &j, 0))
+          dy = atof(token);
+        avery_offset(dx, dy);
+        (void)printf("NOTE: label alignment offset = %.3f in right, %.3f in down.\n", dx, dy);
+        }
+      else if (!strcmp(token, "custom"))
+        {
+        double  v[8];
+        int     q = 0;
+        while (q < 8 && gettoken(line, token, &j, 0))
+          v[q++] = atof(token);
+        if (q == 8 && avery_custom((int) v[0], (int) v[1], v[2], v[3], v[4], v[5], v[6], v[7]))
+          avery_info();
+        else
+          (void)eprintf("LABELSHEet custom <across> <down> <width> <height> <left> <top> <across-spacing> <down-spacing>, in inches, all on a Letter page.\n");
+        }
+      else if (avery_select(token))
+        avery_info();
+      else
+        {
+        (void)eprintf("Unknown label sheet '%s'.\n", token);
+        avery_info();
+        }
+      return (r_val);
+      } /* labelsheet */
 
     else if (++r_val && (!strncmp(lower, "lowscore", MAX(strlen(lower), 3))))
       {

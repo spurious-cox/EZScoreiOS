@@ -18,6 +18,7 @@
 		469A4D3991D413C239E1E10E /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F2D5E8CCE14491C63565551 /* SplashView.swift */; };
 		4770EB88CFFA80EFA5527BEF /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = B11426312077D93926DDA4E1 /* libsqlite3.tbd */; };
 		4E91E463117CAACE0952198A /* EZBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 141C3B636081372BE53402C4 /* EZBridge.c */; };
+		622ABF53BCBF535F64517948 /* avery.c in Sources */ = {isa = PBXBuildFile; fileRef = 99E99C05506036C3EF5A2804 /* avery.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		6A8CEC175B752195858E6F45 /* EZScoreMark.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 06E9A913861409741294C293 /* EZScoreMark.jpg */; };
 		AFD254F45BB4F408D9230027 /* countries.c in Sources */ = {isa = PBXBuildFile; fileRef = 7C11553F1540E34D1C0F59D8 /* countries.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		B147C2B6B5AC9A0E48782DCE /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E1AFEE8E564748F5D386D1 /* Notifications.swift */; };
@@ -47,6 +48,7 @@
 		9195B063F14394EE97A6F641 /* EZScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EZScoreApp.swift; sourceTree = "<group>"; };
 		92E1AFEE8E564748F5D386D1 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		98D042D83D92973B224E72A7 /* EZScore-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "EZScore-Bridging-Header.h"; sourceTree = "<group>"; };
+		99E99C05506036C3EF5A2804 /* avery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = avery.c; sourceTree = "<group>"; };
 		9CB51AA675F62A4E44B2649E /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		A2A1E005DC83E1BC0EFE9A04 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AFCBF04E05D0E6A24DE70B41 /* cformat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = cformat.c; sourceTree = "<group>"; };
@@ -128,6 +130,7 @@
 		F601C11CC91BF61A54FD7CD3 /* src */ = {
 			isa = PBXGroup;
 			children = (
+				99E99C05506036C3EF5A2804 /* avery.c */,
 				AFCBF04E05D0E6A24DE70B41 /* cformat.c */,
 				7C11553F1540E34D1C0F59D8 /* countries.c */,
 				19DEE868C2C12D03493930B5 /* editcmd.c */,
@@ -223,6 +226,7 @@
 				ED69D800B5AD7597C0727B5E /* Engine.swift in Sources */,
 				B147C2B6B5AC9A0E48782DCE /* Notifications.swift in Sources */,
 				469A4D3991D413C239E1E10E /* SplashView.swift in Sources */,
+				622ABF53BCBF535F64517948 /* avery.c in Sources */,
 				C94843DDEFAB91E76D93BBFC /* cformat.c in Sources */,
 				AFD254F45BB4F408D9230027 /* countries.c in Sources */,
 				20866458CD95B978230AA5A3 /* editcmd.c in Sources */,

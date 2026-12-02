@@ -120,10 +120,18 @@ enum PrintHelper {
     /// Shows the system print sheet for a text report the engine produced.
     static func print(file path: String) {
         DispatchQueue.main.async {
-            guard let text = try? String(contentsOfFile: path, encoding: .isoLatin1) else { return }
             let info = UIPrintInfo(dictionary: nil)
             info.outputType = .general
             info.jobName = "EZScoring"
+            // label sheets arrive as a PDF: print it as is, at actual size
+            if let data = try? Data(contentsOf: URL(fileURLWithPath: path)), data.starts(with: Array("%PDF".utf8)) {
+                let pc = UIPrintInteractionController.shared
+                pc.printInfo = info
+                pc.printingItem = data
+                pc.present(animated: true) { _, _, _ in try? FileManager.default.removeItem(atPath: path) }
+                return
+            }
+            guard let text = try? String(contentsOfFile: path, encoding: .isoLatin1) else { return }
             let fmt = UISimpleTextPrintFormatter(text: text)
             fmt.font = UIFont.monospacedSystemFont(ofSize: 7.5, weight: .regular)
             fmt.perPageContentInsets = UIEdgeInsets(top: 30, left: 24, bottom: 30, right: 24)

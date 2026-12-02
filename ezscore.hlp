@@ -261,6 +261,20 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  page, the width of each label in characters, and how far in the first
  label starts.  A value of 0 leaves that setting as it is; with no
  values it shows the current layout.
+'LABELSHEET'
+ LABELSHEet [<avery#> | custom ... | offset <dx> <dy> | -test | off]
+ print LABel on Avery label sheets instead of text lines.  The labels are
+ drawn at their real positions on a Letter page and printed from the
+ PRINTERNAME printer (a file name saves a PDF).  Sheets built in: 5160
+ (30 address labels), 5163 (10 shipping labels), 5395 (8 name badge labels).
+ LABELSHEet alone shows the sheet in use.  custom takes the labels across
+ and down, the label width and height, the left and top margins, and the
+ spacing from one label to the next, all in inches.  offset moves the
+ printing right and down by the given inches to line it up.  -test prints a
+ page of numbered outlines: print it at 100% on plain paper and hold it
+ over a label sheet before printing on real labels.  SKIp counts spots
+ already used on the first sheet.  off returns to text lines.  The setting
+ lasts for the session.
 'LISt'
  LISt               list the meet files (.ez2 databases and old .ez text
  files) stored in ~/.EZScore that REAd and < can load.
@@ -345,7 +359,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 'CURRent'
  CURRent   display the current state of every setting, one per line:
  autohelp, break, console, format, defaultfile (the working file),
- helpfile, highscore, host, labelstyle, lowscore, meet, method, password (defined
+ helpfile, highscore, host, labelstyle, labelsheet, lowscore, meet, method, password (defined
  or not), print (on or off and the file), printername, rotate, seed,
  screen, setup, skip, update and alias.  Nothing is changed; use it to
  see what BREak, PRInt, AUTOhelp and the other settings are now.
