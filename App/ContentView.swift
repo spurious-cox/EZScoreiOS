@@ -24,6 +24,7 @@ struct ContentView: View {
                 }
                 .onChange(of: engine.output) { _, _ in proxy.scrollTo("end", anchor: .bottom) }
             }
+            .clipped()        // output stops at the status bar (time, date, battery) instead of scrolling under it
             Divider()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
