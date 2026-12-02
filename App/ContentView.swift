@@ -93,9 +93,44 @@ struct ContentView: View {
             NotificationCenter.default.post(name: .ezSleep, object: nil)
             return
         }
+        if historyCommand(s) { return }
         engine.send(s)
         line = ""
         histPos = engine.history.count
+    }
+
+    /// HIStory [n | text] lists the remembered commands, each with its number; % <n> puts
+    /// that numbered command in the command field. Handled here because the history lives
+    /// in the app; neither is remembered or sent to the engine.
+    private func historyCommand(_ raw: String) -> Bool {
+        let t = raw.trimmingCharacters(in: .whitespaces)
+        let h = engine.history
+        if t.hasPrefix("%") {
+            let arg = t.dropFirst().trimmingCharacters(in: .whitespaces)
+            if let n = Int(arg), n >= 1, n <= h.count {
+                line = h[n - 1]
+                histPos = h.count
+            } else {
+                engine.output += "\(t)\nNo history entry '\(arg)'. HIStory lists them.\n"
+                line = ""
+            }
+            return true
+        }
+        let parts = t.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
+        guard let w = parts.first?.lowercased(), w.count >= 3, "history".hasPrefix(w) else { return false }
+        let rest = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
+        var idx = Array(h.indices)
+        if let n = Int(rest) {
+            idx = Array(idx.suffix(max(0, n)))
+        } else if !rest.isEmpty {
+            idx = idx.filter { h[$0].range(of: rest, options: .caseInsensitive) != nil }
+        }
+        var out = "\(t)\n"
+        if idx.isEmpty { out += (rest.isEmpty || Int(rest) != nil) ? "History is empty.\n" : "No history entries match '\(rest)'.\n" }
+        for i in idx { out += String(format: "%4d  %@\n", i + 1, h[i]) }
+        engine.output += out
+        line = ""
+        return true
     }
 
     private func step(_ d: Int) {
