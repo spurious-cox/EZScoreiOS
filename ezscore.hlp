@@ -345,7 +345,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 'CURRent'
  CURRent   display the current state of every setting, one per line:
  autohelp, break, console, format, defaultfile (the working file),
- helpfile, highscore, host, labelstyle, meet, method, password (defined
+ helpfile, highscore, host, labelstyle, lowscore, meet, method, password (defined
  or not), print (on or off and the file), printername, rotate, seed,
  screen, setup, skip, update and alias.  Nothing is changed; use it to
  see what BREak, PRInt, AUTOhelp and the other settings are now.
@@ -353,6 +353,15 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  HELP [topic|-all]  display help topics.
  Several commands can be typed on one line separated by ';' (a ';'
  inside quotes is part of the text); each runs as if typed on its own.
+'LOWscore'
+ LOWscore [on|off]   when on, the lowest score wins; LOWscore alone switches it.
+ Use it for events scored by time or by penalty points.  Standings, places,
+ awards, labels and team totals all rank the lowest score first.  A score of
+ 0 means the competitor did not compete in that event: it ranks last, gets no
+ place and no award, and counts as the high score in the all around and in
+ team totals (a team with fewer scores than its count is filled out with the
+ high score).  The scores you entered are never changed.  Off (the default)
+ ranks the highest score first.  Saved with the meet and in templates.
 'MATches'
  MATches            list every saved meet in ~/.EZScore with the time it was
  last saved (yymmdd:hhmmss), its competitor count and title; the one you are working in is marked <- current.  Use

@@ -102,6 +102,7 @@ static int save_db(char *filename, int setup_only)
   meta_put(db, "template", setup_only ? "" : template_base_name());
   (void)sprintf(nbuf, "%g", highscore);         meta_put(db, "highscore", nbuf);
   meta_put(db, "break", breakit ? "on" : "off");
+  meta_put(db, "lowscore", lowscore ? "on" : "off");
 
   sqlite3_prepare_v2(db, "INSERT INTO events VALUES(?,?)", -1, &st, NULL);
   for (j = 0; j < eventcount && e_names[j]; j++)
@@ -267,7 +268,7 @@ int meetdb_load(char *filename)
   meetdb_template[0] = '\0';
   sqlite3_prepare_v2(db, "SELECT key, value FROM meta", -1, &st, NULL);
   {
-  char meet[ILEN] = "", host[ILEN] = "", meth[32] = "0", tsc[32] = "3", seed[32] = "0", hs[32] = "10", brk[8] = "on";
+  char meet[ILEN] = "", host[ILEN] = "", meth[32] = "0", tsc[32] = "3", seed[32] = "0", hs[32] = "10", brk[8] = "on", low[8] = "off";
   cformat_restore("");
   while (sqlite3_step(st) == SQLITE_ROW)
     {
@@ -282,9 +283,10 @@ int meetdb_load(char *filename)
     else if (!strcmp(k, "template")) (void)snprintf(meetdb_template, sizeof meetdb_template, "%s", v);
     else if (!strcmp(k, "highscore")) (void)snprintf(hs, sizeof hs, "%s", v);
     else if (!strcmp(k, "break")) (void)snprintf(brk, sizeof brk, "%s", v);
+    else if (!strcmp(k, "lowscore")) (void)snprintf(low, sizeof low, "%s", v);
     else if (!strcmp(k, "competitor_format")) (void)snprintf(cfmt, sizeof cfmt, "%s", v);
     }
-  (void)fprintf(f, "meet \"%s\"\nhost \"%s\"\nmethod %s %s\nseed %s\nhighscore %s\nbreak %s\n", meet, host, meth, tsc, seed, hs, brk);
+  (void)fprintf(f, "meet \"%s\"\nhost \"%s\"\nmethod %s %s\nseed %s\nhighscore %s\nbreak %s\nlowscore %s\n", meet, host, meth, tsc, seed, hs, brk, low);
   }
   sqlite3_finalize(st);
 

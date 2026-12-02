@@ -158,6 +158,7 @@ help_ptr            current_help   = HELPNIL;
 int                 autohelp       = 1;
 int                 blanks         = 0;
 int                 breakit        = 1;   /* 2.0: ties share a place and the next place is skipped (1, 1, 3) */
+int                 lowscore       = 0;   /* LOWscore on: the lowest score wins; a zero (did not compete) ranks last */
 int                 cnd_print      = 15;   /* Epson SI: condensed print */
 int                 cols           = 80;
 int                 label_width    = 40;
@@ -984,14 +985,55 @@ int set_score(comp_ptr comp, char *line)
 /*  highest first; ties fall back to competitor number.  compare_numbers
 /*  orders by competitor number, lowest first.
 /*****************************************************************************/
+/*  LOWscore on: the lowest score wins.  A zero score means the competitor  */
+/*  did not compete in that event; for ranking it counts as the high score, */
+/*  so it sorts last and never wins a place.  The recorded score is never   */
+/*  changed.  The all around ranks by the sum of the events, each zero      */
+/*  counted as the high score.                                              */
+int competed(comp_ptr c, int e)
+  {
+  return (CSCORE(c, e) != 0.0);
+  } /* competed */
+
+double rank_score(comp_ptr c, int e)
+  {
+  int     k;
+  double  t;
+
+  if (!lowscore)
+    return (CSCORE(c, e));
+  if (e < eventcount)
+    return ((CSCORE(c, e) != 0.0) ? CSCORE(c, e) : highscore);
+  if (CSCORE(c, e) == 0.0)
+    return (highscore * eventcount);        /* no event scored */
+  for (t = 0.0, k = 0; k < eventcount; k++)
+    t += (CSCORE(c, k) != 0.0) ? CSCORE(c, k) : highscore;
+  return (t);
+  } /* rank_score */
+
 int compare_scores(const void *j, const void *i)
   {
   comp_ptr  a = *(comp_ptr *) j;
   comp_ptr  b = *(comp_ptr *) i;
-  double    diff = CSCORE(b, (uevent - 1)) - CSCORE(a, (uevent - 1));
+  int       e = uevent - 1;
+  double    diff;
 
-  if (diff != 0.0)
-    return (COMPARE(diff));
+  if (lowscore)
+    {
+    double  ra = rank_score(a, e);
+    double  rb = rank_score(b, e);
+
+    if (ra != rb)
+      return ((ra > rb) ? 1 : -1);
+    if (competed(a, e) != competed(b, e))
+      return (competed(a, e) ? -1 : 1);       /* a real score beats a zero of equal rank */
+    }
+  else
+    {
+    diff = CSCORE(b, e) - CSCORE(a, e);
+    if (diff != 0.0)
+      return (COMPARE(diff));
+    }
   return ((a->comp_number > b->comp_number) ? 1 :
           (a->comp_number < b->comp_number) ? -1 : 0);
   } /* compare_scores */
@@ -1027,8 +1069,8 @@ int set_position(int div, int subdiv, int event)
   last = -1.0;
   for (k = 0; k < sort_ptr_len; k++)
     {
-    temp = SCSCORE(k, e);
-    next = ((k + 1) < sort_ptr_len) ? SCSCORE(k + 1, e) : -1.0;
+    temp = SRANK(k, e);
+    next = ((k + 1) < sort_ptr_len) ? SRANK(k + 1, e) : -1.0;
     if (breakit)
       {
       if (temp == last)
@@ -1043,7 +1085,10 @@ int set_position(int div, int subdiv, int event)
       if (temp != last)
         l++;
     tie = ((temp == last) || (temp == next));
-    if (temp == 0.0)
+    if (lowscore)                /* a zero is not a tie: it did not compete */
+      tie = (competed(sort_ptr[k], e) &&
+             ((temp == last) || (((k + 1) < sort_ptr_len) && competed(sort_ptr[k + 1], e) && (temp == next))));
+    if (!competed(sort_ptr[k], e))
       SETNILSTR(SPOS(k, e));
     else
       {
@@ -1093,6 +1138,13 @@ static int ts_dbl_desc(const void *a, const void *b)
   return (COMPARE(diff));
   }
 
+/* LOWscore: the lowest scores count, so they sort first */
+static int ts_dbl_asc(const void *a, const void *b)
+  {
+  double diff = (*(const double *) a) - (*(const double *) b);
+  return (COMPARE(diff));
+  }
+
 int compute_team_score(team_ptr team, int display)
   {
   int        j, k, e, used;
@@ -1138,7 +1190,8 @@ int compute_team_score(team_ptr team, int display)
       {
       int  best = j;
       for (k = j + 1; k < members; k++)
-        if (CSCORE(mlist[k], eventcount) > CSCORE(mlist[best], eventcount))
+        if (lowscore ? (rank_score(mlist[k], eventcount) < rank_score(mlist[best], eventcount))
+                     : (CSCORE(mlist[k], eventcount) > CSCORE(mlist[best], eventcount)))
           best = k;
       c = mlist[j];
       mlist[j] = mlist[best];
@@ -1150,11 +1203,13 @@ int compute_team_score(team_ptr team, int display)
   if (method == AMETHOD)
     {
     for (j = 0; j < members; j++)
-      aa[j] = CSCORE(mlist[j], eventcount);
-    qsort(aa, members, sizeof(double), ts_dbl_desc);
+      aa[j] = rank_score(mlist[j], eventcount);
+    qsort(aa, members, sizeof(double), lowscore ? ts_dbl_asc : ts_dbl_desc);
     used = (n < members) ? n : members;
     for (j = 0; j < used; j++)
       total += aa[j];
+    if (lowscore)                     /* a missing team member counts as the high score */
+      total += (n - used) * highscore * eventcount;
     if (display)
       (void)tprintf("Team [%d] %s: top %d all around scores total %7.3f\n",
                     team->td_number, team->td_name, used, total);
@@ -1164,12 +1219,14 @@ int compute_team_score(team_ptr team, int display)
     for (e = 0; e < eventcount; e++)
       {
       for (j = 0; j < members; j++)
-        evs[j] = CSCORE(mlist[j], e);
-      qsort(evs, members, sizeof(double), ts_dbl_desc);
+        evs[j] = rank_score(mlist[j], e);
+      qsort(evs, members, sizeof(double), lowscore ? ts_dbl_asc : ts_dbl_desc);
       used = (n < members) ? n : members;
       etotal = 0.0;
       for (j = 0; j < used; j++)
         etotal += evs[j];
+      if (lowscore)                   /* a missing team member counts as the high score */
+        etotal += (n - used) * highscore;
       total += etotal;
       if (display)
         (void)tprintf("Team [%d] %s: %-16s top %d total %7.3f\n",
@@ -2023,6 +2080,7 @@ static void new_meet_state(void)
   host_location = (char *) malloc(1);
   host_location[0] = '\0';
   highscore = 10.0;
+  lowscore = 0;
   while (alias_head)
     (void)unalias(alias_head->name);
   cformat_restore("");
@@ -2273,6 +2331,15 @@ static int compare_all_around(const void *j, const void *i)
   comp_ptr  b = *(comp_ptr *) i;
   double    diff = CSCORE(b, eventcount) - CSCORE(a, eventcount);
 
+  if (lowscore)
+    {
+    double  ra = rank_score(a, eventcount);
+    double  rb = rank_score(b, eventcount);
+
+    if (ra != rb)
+      return ((ra > rb) ? 1 : -1);
+    diff = 0.0;
+    }
   if (diff != 0.0)
     return ((diff > 0.0) ? 1 : -1);
   return ((a->comp_number > b->comp_number) ? 1 :

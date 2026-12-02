@@ -45,8 +45,8 @@ PRInt          PRINTERNAME    REAd           ROSter
 SAVe           SETup          SKIp           TEMplate
 = program =
 AUTOhelp       BREak          CREDits        CURRent
-HELP           MATches        MAXimum        PURGE
-QUIT           SCREen         TERMinal
+HELP           LOWscore       MATches        MAXimum
+PURGE          QUIT           SCREen         TERMinal
 ```
 
 Capital letters show the shortest spelling that works (`ROTAtion` can be
@@ -152,6 +152,12 @@ Try, inside the program:
 - `PRInt`, `AUTOhelp` and `BREak` with no argument switch on or off;
   `on` or `off` sets them. `BREak` chooses how ties are numbered (1,1,3 or
   1,1,2).
+- `LOWscore on` makes the lowest score win (events scored by time or
+  penalty points): places, awards, labels and team totals rank the lowest
+  score first. A score of 0 means the competitor did not compete in that
+  event; it ranks last, earns no place, and counts as the high score in
+  the all around and in team totals. Entered scores are never changed.
+  The setting is saved with the meet and in templates.
 - An unchanged definition or setting (an identical event, division, team,
   title or setting typed again) is accepted without a message.
 

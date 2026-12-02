@@ -149,6 +149,7 @@ int process_keyword(char *line)
       (void)printf("The current program states are:\n"); 
       (void)printf("  'autohelp'    == %s \n", (autohelp) ? "on" : "off");
       (void)printf("  'break   '    == %s\n",  (breakit)  ? "on" : "off"); 
+      (void)printf("  'lowscore'    == %s\n",  (lowscore) ? "on" : "off"); 
       (void)printf("  'format'      == %s\n",
         (outputformat == TEAM) ? "team" : (outputformat == DIV) ? "division" : "original"); 
       (void)printf("  'defaultfile' == '%s'\n", update_file);
@@ -2011,6 +2012,21 @@ int process_keyword(char *line)
         }
       return (r_val);
       } /* break */
+
+    else if (++r_val && (!strncmp(lower, "lowscore", MAX(strlen(lower), 3))))
+      {
+      if (gettoken(line, token, &j, 0))
+        {
+        k = lowscore;
+        lowscore = TURNONOFF(token, lowscore);
+        if (k == lowscore)
+          return (r_val);               /* unchanged: nothing to report */
+        }
+      else
+        lowscore = !lowscore;   /* LOWscore alone toggles */
+      (void)printf("NOTE: lowscore = %s\n", (lowscore) ? "on" : "off");
+      return (r_val);
+      } /* lowscore */
 
     /* I would like quit be last and it must be > 100 to exit */
     else if (++r_val && (!strncmp(lower, "quit", MAX(strlen(lower), 4))))

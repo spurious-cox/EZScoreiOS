@@ -104,6 +104,8 @@ EZScore (Gymnastics scoring for Personal Computers) Version 2.4
 /* combined sorted score */
 #define SCSCORE(s,e) ((sort_ptr[s]->scores[(e)*2]+sort_ptr[s]->scores[((e)*2)+1]))
 
+/* LOWscore: the value a sorted entry ranks by (a zero scores as the high score) */
+#define SRANK(s,e) rank_score(sort_ptr[s], (e))
 #define SPOS(s,j) (sort_ptr[s]->epos[j])
 #define CPOS(s,j) (s->epos[j])
 #define C_VISIBLE(c) (c->mark && c->team_info->td_mark && c->div_info->td_mark)
@@ -262,6 +264,8 @@ typedef struct aliasinfo
   int   print_roster         (char *roster_file, int columns, int together);
   int   process_input        (double stdata);
   int   recalc_aa            (comp_ptr comp);
+  int   competed             (comp_ptr c, int e);
+  double rank_score          (comp_ptr c, int e);
   int   search_for           (char *str);
   int   set_div_positions    (int div, int subdiv);
   int   process_keyword      (char *line);

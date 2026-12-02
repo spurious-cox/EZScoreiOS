@@ -1203,16 +1203,17 @@ int print_award(int div, int subdiv, int places, int event, int header)
         if (!tprintf("\nAward division: [%d.%d] %s\n", div, subdiv, dname->td_name))
           return(0);
         }
-      temp = next = (SCSCORE(0, event - 1));
-      if (temp > 0.0) 
+      temp = next = (SRANK(0, event - 1));
+      if (competed(sort_ptr[0], event - 1)) 
         {
         if (!tprintf("  %s\n", e_names[event - 1]))
           return(0);
         for (k = l = m = 0 ,last = 0.0, n = 1;
-             (((k < sort_ptr_len) && (m < places)) || ((temp == next) && (k < sort_ptr_len))) ; k++)
+             ((((k < sort_ptr_len) && (m < places)) || ((temp == next) && (k < sort_ptr_len))) &&
+              (!lowscore || competed(sort_ptr[k], event - 1))) ; k++)
           {
-          temp = SCSCORE(k, event - 1);
-          next = (k+1 < sort_ptr_len) ? SCSCORE(k+1, event - 1) : 0.0;
+          temp = SRANK(k, event - 1);
+          next = (k+1 < sort_ptr_len) ? SRANK(k+1, event - 1) : 0.0;
           if (breakit)
             {
             if (temp == last)
@@ -1231,7 +1232,7 @@ int print_award(int div, int subdiv, int places, int event, int header)
                        ((l % 10 == 1) && (l != 11)) ? "st Place" : ((l % 10 == 2) && (l != 12)) ? "nd Place" :
                        ((l % 10 == 3) && (l != 13)) ? "rd Place" : "th Place", /* place suffix */
                        ((last == temp) || (next == temp)) ? " (tie) " : " ", /* tie */
-                       temp, /* score */
+                       SCSCORE(k, event - 1), /* the recorded score (never the ranking value) */
                        sort_ptr[k]->name, /* gymnast */
                        sort_ptr[k]->team_info->td_name)) /* gym team */
             return(0);
@@ -1370,17 +1371,18 @@ int print_label_column(int div, int subdiv, int places, int event)
     (void)set_div_positions(div, subdiv);
     if (presort_div_scores(div, subdiv, event))
       {
-      temp = next = (SCSCORE(0, event - 1));
+      temp = next = (SRANK(0, event - 1));
       /* now use this loop to calculate how many to print */
       /* save columnar printing till we determine number  */
       /* labels we are to print */
-      if (temp > 0.0) 
+      if (competed(sort_ptr[0], event - 1)) 
         {
         for (k = l = m = 0 ,last = 0.0, n = 1;
-             (((k < sort_ptr_len) && (m < places)) || ((temp == next) && (k < sort_ptr_len))) ; k++)
+             ((((k < sort_ptr_len) && (m < places)) || ((temp == next) && (k < sort_ptr_len))) &&
+              (!lowscore || competed(sort_ptr[k], event - 1))) ; k++)
           {
-          temp = SCSCORE(k, event - 1);
-          next = (k+1 < sort_ptr_len) ? SCSCORE(k+1, event - 1) : 0.0;
+          temp = SRANK(k, event - 1);
+          next = (k+1 < sort_ptr_len) ? SRANK(k+1, event - 1) : 0.0;
           if (breakit)
             {
             if (temp == last)
@@ -2172,6 +2174,7 @@ static void write_setup_lines(FILE *f)
   (void)fprintf(f, "seed %d\n", seed_value);
   (void)fprintf(f, "highscore %g\n", highscore);
   (void)fprintf(f, "break %s\n", breakit ? "on" : "off");
+  (void)fprintf(f, "lowscore %s\n", lowscore ? "on" : "off");
   if (cformat_text()[0])
     (void)fprintf(f, "fields c %s\n", cformat_text());
   for (al = alias_head; al; al = al->next)
@@ -2295,6 +2298,7 @@ int update_output(char *filename)
     (void)fprintf(data,"method %d %d\n",method, team_scores_count);              
     (void)fprintf(data,"seed %d\n", seed_value);
     (void)fprintf(data,"break %s\n", breakit ? "on" : "off");
+    (void)fprintf(data,"lowscore %s\n", lowscore ? "on" : "off");
     alias = alias_head;
     while(alias)
       {

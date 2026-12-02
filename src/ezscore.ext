@@ -49,6 +49,7 @@ extern           help_ptr            current_help;
 extern           int                 autohelp;
 extern           int                 blanks;
 extern           int                 breakit;
+extern           int                 lowscore;
 extern           int                 cnd_print;
 extern           int                 cols;
 extern           int                 label_width;
