@@ -50,6 +50,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.timmccoy.EZScore
         TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_OBJC_BRIDGING_HEADER: App/EZScore-Bridging-Header.h
         HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engine", "$(SRCROOT)/src"]
         GENERATE_INFOPLIST_FILE: NO

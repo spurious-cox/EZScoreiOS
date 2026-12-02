@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		050F5E87CA2B1AF73AE4681C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2A1E005DC83E1BC0EFE9A04 /* Assets.xcassets */; };
 		08B5E914866F13DC91FCAC11 /* srtprnt.c in Sources */ = {isa = PBXBuildFile; fileRef = 0A18C30965EA6B9A5833374E /* srtprnt.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
 		08F157280D2630121155C175 /* Seed in Resources */ = {isa = PBXBuildFile; fileRef = 7D66F7FD642D4DAC5A7F4702 /* Seed */; };
 		0B65B7B706BDF5DA56659FD8 /* meetdb.c in Sources */ = {isa = PBXBuildFile; fileRef = 3BC2454A85572CF186B3E763 /* meetdb.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
@@ -47,6 +48,7 @@
 		92E1AFEE8E564748F5D386D1 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		98D042D83D92973B224E72A7 /* EZScore-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "EZScore-Bridging-Header.h"; sourceTree = "<group>"; };
 		9CB51AA675F62A4E44B2649E /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		A2A1E005DC83E1BC0EFE9A04 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AFCBF04E05D0E6A24DE70B41 /* cformat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = cformat.c; sourceTree = "<group>"; };
 		B11426312077D93926DDA4E1 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		B4C4557AB5C5ECD2B3F6DA9E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -71,6 +73,7 @@
 		04FF2F1104DD773CF41C4C4E /* App */ = {
 			isa = PBXGroup;
 			children = (
+				A2A1E005DC83E1BC0EFE9A04 /* Assets.xcassets */,
 				524C4F0433808345AF8F0D68 /* ContentView.swift */,
 				9CB51AA675F62A4E44B2649E /* Engine.swift */,
 				98D042D83D92973B224E72A7 /* EZScore-Bridging-Header.h */,
@@ -199,6 +202,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				050F5E87CA2B1AF73AE4681C /* Assets.xcassets in Resources */,
 				6A8CEC175B752195858E6F45 /* EZScoreMark.jpg in Resources */,
 				08F157280D2630121155C175 /* Seed in Resources */,
 				B37567051BCCC1B8742562E1 /* Splash.webp in Resources */,
