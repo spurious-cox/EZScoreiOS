@@ -42,6 +42,9 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  A text that is a partial command, or that can take added syntax, needs
  quotes, with the trailing space kept:
    ALIAS h "help "     'h' alone, or 'h alias' to run 'help alias'
+ An alias can hold several commands separated by ';', as on the command line;
+ put the text in quotes so the ';' is part of the alias:
+   ALIAS 5395t "labelsheet 5395 ; labelsheet -test"
  Saved with the meet.
 'UNALIAS'
  UNALIAS <name ...>   remove alias definitions.

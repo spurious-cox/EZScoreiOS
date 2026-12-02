@@ -452,7 +452,7 @@ int alias_set(char *alias_text)
     return (1);
     }
   /* strip optional surrounding quotes from the alias text */
-  if ((*rest == '"') && (rest[strlen(rest) - 1] == '"') && (strlen(rest) > 1))
+  if (((*rest == '"') || (*rest == '\'')) && (rest[strlen(rest) - 1] == *rest) && (strlen(rest) > 1))
     {
     rest[strlen(rest) - 1] = '\0';
     rest++;
@@ -2956,18 +2956,64 @@ static int dispatch(char *line)
 /*  the start of a word, as in gettoken), and every piece runs exactly as if
 /*  it had been typed on its own line.  Returns 1 when the program should end.
 /*****************************************************************************/
+static int run_typed_line(char *line);
+
+/* 1 when s holds a ';' outside quotes (the same rule run_typed_line splits by) */
+static int has_separator(const char *s)
+  {
+  char  q = '\0';
+  int   at_word = 1;
+
+  for (; *s; s++)
+    {
+    if (q)
+      {
+      if (*s == q)
+        q = '\0';
+      }
+    else if (at_word && (*s == '"' || *s == '\''))
+      q = *s;
+    else if (*s == ';')
+      return (1);
+    at_word = (!q && (*s == ' ' || *s == '\t'));
+    }
+  return (0);
+  } /* has_separator */
+
+static int alias_depth = 0;     /* an alias that expands into itself stops here */
+static int alias_abort = 0;     /* set when the depth limit stops a runaway alias */
+
 static int run_one_command(char *cmd)
   {
   char  *expanded;
   int    k;
 
+  if (!alias_depth)
+    alias_abort = 0;
+  else if (alias_abort)
+    return (0);
   lineptr = linestart = buffer;
   paged_count = 0;
   if (!cmd[0])
     return (0);
   expanded = alias_expand(cmd);
   if (expanded != cmd)
+    {
     (void)strcpy(cmd, expanded);
+    if (has_separator(cmd))
+      { /* an alias holding several commands runs them in turn, as typed */
+      if (alias_depth >= 8)
+        {
+        (void)eprintf("Aliases nested too deeply.\n");
+        alias_abort = 1;
+        return (0);
+        }
+      alias_depth++;
+      k = run_typed_line(cmd);
+      alias_depth--;
+      return (k);
+      }
+    }
   if (meet_file_cmd(cmd))           /* SAVe and REAd come first */
     return (0);
   k = process_keyword(cmd);
@@ -2983,7 +3029,7 @@ static int run_one_command(char *cmd)
 
 static int run_typed_line(char *line)
   {
-  static char  all[TLEN];
+  char         all[TLEN];     /* not static: an alias may run a line inside a line */
   char        *seg, *c;
   char         q = '\0';
   int          at_word = 1;
