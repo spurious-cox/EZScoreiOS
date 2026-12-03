@@ -7,6 +7,7 @@ import SwiftUI
 struct SplashView: View {
     var active: Bool
     var first: Bool
+    var quitting = false            // shown after 'quit': tells the user to swipe up to exit
     var onDismiss: () -> Void
 
     private var version: String {
@@ -20,8 +21,12 @@ struct SplashView: View {
             Text("EZScoring").font(.system(size: 54, weight: .bold))
             Text("Meet Competitions").font(.system(size: 28, weight: .medium))
             Text("Version \(version)").font(.system(size: 15)).opacity(0.8).padding(.top, 4)
-            Text(first ? "Touch the screen to begin" : "Touch the screen to continue")
+            Text(quitting || first ? "Touch the screen to begin" : "Touch the screen to continue")
                 .font(.system(size: 22, weight: .semibold)).padding(.top, 22)
+            if quitting {
+                Text("Swipe up from the bottom to close")
+                    .font(.system(size: 22, weight: .semibold)).padding(.top, 4)
+            }
         }
         .foregroundColor(.white).shadow(color: .black.opacity(0.8), radius: 6)
     }
