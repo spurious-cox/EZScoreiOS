@@ -1623,7 +1623,7 @@ static char *resolve_meet_path(char *name, int forsave)
   else
     {
     home = getenv("HOME");
-    (void)sprintf(dbuf, "%s/.EZScore", (ISchar(home)) ? home : ".");
+    (void)sprintf(dbuf, "%s/Meets", (ISchar(home)) ? home : ".");
     if (forsave)
       (void)mkdir(dbuf, 0755);
     (void)sprintf(rbuf, "%s/%s", dbuf, name);
@@ -1754,7 +1754,7 @@ static int list_meet_files(void)
   struct tm      *tmv;
   char            when[24];
 
-  (void)sprintf(dbuf, "%s/.EZScore", (ISchar(home)) ? home : ".");
+  (void)sprintf(dbuf, "%s/Meets", (ISchar(home)) ? home : ".");
   n = scandir(dbuf, &names, NULL, alphasort);
   if (n < 0)
     {
@@ -1823,7 +1823,7 @@ static void list_templates(void)
   char   dir[TLEN], *home = getenv("HOME"), *names[512];
   int    n, j;
 
-  (void)sprintf(dir, "%s/.EZScore/templates", (ISchar(home)) ? home : ".");
+  (void)sprintf(dir, "%s/Meets/templates", (ISchar(home)) ? home : ".");
   n = sorted_names(dir, names, 512);
   for (j = 0; j < n; j++)
     {
@@ -1854,7 +1854,7 @@ static int save_template_file(char *name)
   char   path[TLEN * 2], dir[TLEN], *home = getenv("HOME");
   FILE  *f;
 
-  (void)sprintf(dir, "%s/.EZScore/templates", (ISchar(home)) ? home : ".");
+  (void)sprintf(dir, "%s/Meets/templates", (ISchar(home)) ? home : ".");
   if (ISchar(name))
     {
     if (ISchar(strchr(name, '/')))
@@ -1950,7 +1950,7 @@ static void show_template(void)
 static void examples_dir(char *dir)
   {
   char  *home = getenv("HOME");
-  (void)sprintf(dir, "%s/.EZScore/examples", (ISchar(home)) ? home : ".");
+  (void)sprintf(dir, "%s/Meets/examples", (ISchar(home)) ? home : ".");
   } /* examples_dir */
 
 static void list_examples(void)
@@ -2139,7 +2139,7 @@ static void list_matches(void)
   struct dirent  *e;
   int             n = 0, i, ncomp, sql;
 
-  (void)sprintf(dir, "%s/.EZScore", (ISchar(home)) ? home : ".");
+  (void)sprintf(dir, "%s/Meets", (ISchar(home)) ? home : ".");
   d = opendir(dir);
   if (d)
     {
@@ -2204,7 +2204,7 @@ static int find_template(char *name, char *path)
     return (0);
   for (e = 0; e < 3; e++)
     {
-    (void)sprintf(path, "%s/.EZScore/templates/%s%s", (ISchar(home)) ? home : ".", name, ext[e]);
+    (void)sprintf(path, "%s/Meets/templates/%s%s", (ISchar(home)) ? home : ".", name, ext[e]);
     (void)f;
     if (path_fix_case(path))
       return (1);
@@ -2291,7 +2291,7 @@ static int read_meet_file(char *name)
     {
     home = getenv("HOME");
     slash = strrchr(path, (int) '/');
-    (void)sprintf(dbp, "%s/.EZScore", (ISchar(home)) ? home : ".");
+    (void)sprintf(dbp, "%s/Meets", (ISchar(home)) ? home : ".");
     (void)mkdir(dbp, 0755);
     (void)sprintf(dbp + strlen(dbp), "/%s", (slash) ? slash + 1 : path);
     dot = strrchr(dbp, (int) '.');

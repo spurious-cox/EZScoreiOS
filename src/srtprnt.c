@@ -692,7 +692,7 @@ static char *printer_pref_path(void)
   {
   static char  path[TLEN];
   char        *home = getenv("HOME");
-  (void)sprintf(path, "%s/.EZScore/.printername", (ISchar(home)) ? home : ".");
+  (void)sprintf(path, "%s/Meets/.printername", (ISchar(home)) ? home : ".");
   return (path);
   } /* printer_pref_path */
 
@@ -700,7 +700,7 @@ void save_printer_name(void)
   {
   char   dir[TLEN], *home = getenv("HOME");
   FILE  *f;
-  (void)sprintf(dir, "%s/.EZScore", (ISchar(home)) ? home : ".");
+  (void)sprintf(dir, "%s/Meets", (ISchar(home)) ? home : ".");
   (void)mkdir(dir, 0755);
   f = fopen(printer_pref_path(), "w");
   if (f)

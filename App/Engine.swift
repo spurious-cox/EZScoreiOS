@@ -31,7 +31,12 @@ final class Engine: ObservableObject {
            !FileManager.default.fileExists(atPath: newData.path) {
             try? FileManager.default.moveItem(at: oldData, to: newData)
         }
-        let data = workDir.appendingPathComponent(".EZScore", isDirectory: true)
+        // the data folder is now the visible "Meets" folder (the Files app hides dot folders): move it across once
+        let data = workDir.appendingPathComponent("Meets", isDirectory: true)
+        if FileManager.default.fileExists(atPath: newData.path),
+           !FileManager.default.fileExists(atPath: data.path) {
+            try? FileManager.default.moveItem(at: newData, to: data)
+        }
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
         // leftovers from before the rename to EZScore
         for old in [workDir, data] {
@@ -56,7 +61,7 @@ final class Engine: ObservableObject {
         guard let seed = Bundle.main.url(forResource: "Seed", withExtension: nil) else { return }
         for sub in ["templates", "examples"] {
             let from = seed.appendingPathComponent(sub)
-            let to = workDir.appendingPathComponent(".EZScore/\(sub)")
+            let to = workDir.appendingPathComponent("Meets/\(sub)")
             try? fm.createDirectory(at: to, withIntermediateDirectories: true)
             for f in (try? fm.contentsOfDirectory(atPath: from.path)) ?? [] {
                 let dst = to.appendingPathComponent(f)
@@ -67,7 +72,7 @@ final class Engine: ObservableObject {
         }
     }
 
-    private var historyURL: URL { workDir.appendingPathComponent(".EZScore/.history") }
+    private var historyURL: URL { workDir.appendingPathComponent("Meets/.history") }
 
     func start() {
         guard !running else { return }
@@ -133,13 +138,14 @@ final class Engine: ObservableObject {
             if history.count > 100 { history.removeFirst(history.count - 100) }
             try? history.joined(separator: "\n").write(to: historyURL, atomically: true, encoding: .utf8)
         }
+        NotificationCenter.default.post(name: .ezFollow, object: nil)
         output += "\(line)\n"
         inPipe.fileHandleForWriting.write(Data((line + "\n").utf8))
     }
 
     func clear() { output = "" }
 
-    private var dataDir: URL { workDir.appendingPathComponent(".EZScore") }
+    private var dataDir: URL { workDir.appendingPathComponent("Meets") }
     private var templateDir: URL { dataDir.appendingPathComponent("templates") }
 
     private func files(in dir: URL) -> [URL] {

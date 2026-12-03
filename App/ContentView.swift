@@ -13,18 +13,9 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    Text(engine.output)
-                        .font(.system(size: 15, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(10)
-                    Color.clear.frame(height: 1).id("end")
-                }
-                .onChange(of: engine.output) { _, _ in proxy.scrollTo("end", anchor: .bottom) }
-            }
-            .clipped()        // output stops at the status bar (time, date, battery) instead of scrolling under it
+            OutputView(text: engine.output)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)   // fill the space and scroll inside it, not grow to the text's height
+                .clipped()        // output stops at the status bar (time, date, battery) instead of scrolling under it
             Divider()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
@@ -139,6 +130,64 @@ struct ContentView: View {
         guard !h.isEmpty else { return }
         histPos = max(0, min(h.count, histPos + d))
         line = histPos < h.count ? h[histPos] : ""
+    }
+}
+
+/// The scrolling output as a read-only UIKit text view, so a long press selects words and lines
+/// (drag the handles, then Copy), unlike SwiftUI's Text, which can only copy the whole block.
+struct OutputView: UIViewRepresentable {
+    let text: String
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var following = true            // true while the view shows the end of the output
+        var force = false               // a command was just sent: show the end whatever the scroll position
+        var moving = false              // we are scrolling it ourselves: ignore the scroll callbacks
+        var observer: NSObjectProtocol?
+        deinit { if let o = observer { NotificationCenter.default.removeObserver(o) } }
+        func scrollViewDidScroll(_ s: UIScrollView) {
+            if moving { return }
+            following = s.contentOffset.y >= s.contentSize.height - s.bounds.height - 60
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView()
+        v.isEditable = false
+        v.isSelectable = true
+        v.alwaysBounceVertical = true
+        v.backgroundColor = .clear
+        v.font = UIFont.monospacedSystemFont(ofSize: 15, weight: .regular)
+        v.textColor = .label
+        v.textContainerInset = UIEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
+        v.delegate = context.coordinator
+        v.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        v.setContentHuggingPriority(.defaultLow, for: .vertical)
+        let c = context.coordinator
+        c.observer = NotificationCenter.default.addObserver(forName: .ezFollow, object: nil, queue: .main) { _ in
+            c.force = true              // sending a command always brings the end into view
+        }
+        return v
+    }
+
+    func updateUIView(_ v: UITextView, context: Context) {
+        guard v.text != text else { return }
+        let c = context.coordinator
+        let follow = c.following || c.force      // decided before the new text changes the scroll position
+        c.force = false
+        c.moving = true
+        v.text = text
+        guard follow else { c.moving = false; return }
+        // measure after the new text is laid out, then go to the end
+        DispatchQueue.main.async {
+            v.layoutManager.ensureLayout(for: v.textContainer)
+            let end = max(-v.adjustedContentInset.top,
+                          v.contentSize.height - v.bounds.height + v.adjustedContentInset.bottom)
+            v.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+            c.following = true
+            c.moving = false
+        }
     }
 }
 
