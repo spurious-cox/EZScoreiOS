@@ -3,7 +3,8 @@
 An iPad port of EZScore. The C scoring engine in `src/` runs inside the app (built with `-DEZ_IOS`) and the SwiftUI front end in `App/` supplies the command window.
 
 - Build: `xcodegen generate`, then build the `EZScore` scheme in Xcode (iPadOS 26).
-- Meets are kept in the app's `EZScore/.EZScore` folder; use Import and Export in the app to move meet files.
+- Meets are kept in the app's `Meets` folder, which the Files app shows under On My iPad > EZScoring > EZScore > Meets. Meet files (`.ez`, `.ez2`) can be dragged in and out of it, or moved with Import and Export in the app.
+- Backing up: deleting the app deletes its meets, templates and command history. Keep a copy first, using Export in the app or by dragging the files out of the Meets folder in Files. To restore, drag them back into that folder, or use Import and choose Meet (or Template). A device backup also restores them.
 - The templates and examples are bundled in the app (`Seed/`) and copied into the data folder at launch; a file already there is never overwritten.
 - Reports sent to the printer open the system print sheet.
 - The Mac sources are in `mac/`; the Mac Makefile still builds the command-line engine.
