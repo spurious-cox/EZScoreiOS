@@ -282,7 +282,7 @@ static int help_cmp(const void *a, const void *b)
   } /* help_cmp */
 
 /* 2.4: the help entries in alphabetical order; mode 0 = single character commands,  */
-/* 1 = keyword topics, 2 = both.  Section headers ('=') are left out.  The caller     */
+/* 1 = keyword topics (opposites together), 3 = keyword topics (strict A-Z), 2 = both.  Section headers ('=') are left out.  The caller     */
 /* frees the array; *count gets the number of entries.                                */
 static help_ptr *sorted_help(int mode, int *count)
   {
@@ -303,7 +303,7 @@ static help_ptr *sorted_help(int mode, int *count)
   do
     {
     if ((h->kword[0] != '=') &&
-        ((mode == 2) || (mode == 0 && h->forlen == 0) || (mode == 1 && h->forlen > 0)))
+        ((mode == 2) || (mode == 0 && h->forlen == 0) || ((mode == 1 || mode == 3) && h->forlen > 0)))
       list[n++] = h;
     h = h->next_help;
     } while (h != first_help);
@@ -321,8 +321,19 @@ int print_help_topics(void)
   {
   int          k, l, c = 0, q, n = 0;
   char        *kwd = (char *) malloc(long_keyword_len + 1);
-  help_ptr    *list = sorted_help(2, &n);
+  int          ns = 0, nk = 0;
+  help_ptr    *singles = sorted_help(0, &ns);
+  help_ptr    *words = sorted_help(3, &nk);
+  help_ptr    *list = (singles && words) ? (help_ptr *) malloc((ns + nk + 1) * sizeof(help_ptr)) : NULL;
   help_ptr     this_help;
+  if (list)
+    {
+    memcpy(list, singles, ns * sizeof(help_ptr));       /* single characters first, */
+    memcpy(list + ns, words, nk * sizeof(help_ptr));    /* then the keywords, each A-Z */
+    n = ns + nk;
+    }
+  free(singles);
+  free(words);
   if (kwd && list)
     {
     if (!tprintf("  The following help topics are available:\n"))
