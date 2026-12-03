@@ -2934,6 +2934,13 @@ static int dispatch(char *line)
         (void)sprintf(ebuf, "e %s", b + j);
         (void)editcmd(ebuf);
         }
+      else if (!strncmp(utoken, "comp", MAX(strlen(utoken), 4)) ||
+               !strncmp(utoken, "scratch", MAX(strlen(utoken), 3)))
+        { /* 2.4: COMP is the word form of 'c' and SCRatch of 'x' */
+        static char wbuf[TLEN];
+        (void)sprintf(wbuf, "%c %s", (utoken[0] == 'c') ? 'c' : 'x', b + j);
+        (void)editcmd(wbuf);
+        }
       else if ((strlen(utoken) > 1) && (utoken[0] != '#') && (utoken[0] != '?') &&
                !(strlen(utoken) >= 4 && !strncmp("fields", utoken, strlen(utoken))))
         {

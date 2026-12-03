@@ -21,35 +21,29 @@ At the prompt, backspace, arrow keys and command history (up/down, the last
 ## Commands
 
 Type `help` for the topics, `help <topic>` for one, and `help -all` for
-everything. The topics are:
+everything. The topics are, single character commands first; a command with both a long
+and a single character form shows the single character in parentheses:
 
 ```
-?              #              <              >
-/              c              d              e
-t              x
-= meet setup =
-ALIAS          UNALIAS        DEFAULTfile    FORMat
-HELPFile       HIGHscore      HOST           MEET
-METHod         PASSword       UPDAte
-= organizing the meet =
-INFOrmation    MANual         RANGe          ROTATE
-ROTAtion       SEED           CUStom
-= scores and standings =
-ABout          COACh          DIVision       MOVe
-NONZeros       SCORE          STATistics     TEAM
-VERify         HIDe           UNHIDe
-= files and printing =
-ALABEL         AWARD          BACKup         DELfile
-EXAmples       EXPort         FCLose         FINAL
-FOPen          LABEL          LABELSHEet     LABELSTYLE
-LISt           PRInt          PRINTERNAME    REAd
-ROSter         SAVe           SETup          SKIp
-TEMplate
-= program =
-AUTOhelp       BREak          CREDits        CURRent
-HELP           HIStory        LOWscore       MATches
-MAXimum        PURGE          QUIT           SCREen
-TERMinal       %
+'#'                '%'                '/'                '?'
+'ABout'            'ALABEL'           'ALIAS'            'AUTOhelp'
+'AWARD'            'BACKup'           'BREak'            'COACh'
+'COMP' ('c')       'CREDits'          'CURRent'          'CUStom'
+'DEFAULTfile'      'DELfile'          'DIVision' ('d')   'EVent' ('e')
+'EXAmples'         'EXPort'           'FCLose'           'FINAL'
+'FOPen'            'FORMat'           'HELP'             'HELPFile'
+'HIDe'             'HIGHscore'        'HIStory'          'HOST'
+'INFOrmation'      'LABEL'            'LABELSHEET'       'LABELSTYLE'
+'LISt'             'LOWscore'         'MANual'           'MATches'
+'MAXimum'          'MEET'             'METHod'           'MOVe'
+'NONZeros'         'PASSword'         'PRInt'            'PRINTERNAME'
+'PURGE'            'QUIT'             'RANGe'            'REAd' ('<')
+'ROSter'           'ROTATE'           'ROTAtion'         'SAVe' ('>')
+'SCORE'            'SCRatch' ('x')    'SCREen'           'SEED'
+'SETup'            'SKIp'             'STATistics'       'TEAM' ('t')
+'TEMplate'         'TERMinal'         'UNALIAS'          'UNHIDe'
+'UPDAte'           'VERify'
+Enter 'help <topic>' for details on a topic, or 'help -all' for every topic.
 ```
 
 Capital letters show the shortest spelling that works (`ROTAtion` can be
@@ -128,10 +122,10 @@ Try, inside the program:
 
 - Setup: `e <#> "title"` defines events, `d <#.sub> "title" [range]`
   divisions, `t <#> "title" ["coach"]` teams; `c <custom> <div> <team>
-  "name" [comp#] [scores]` adds a competitor. A name already in the meet is
-  re-filed (`Moved`) when its division or team differs and ignored when it
-  does not. `x <comp#>` scratches a competitor and `MOVe <comp#> <div>`
-  changes a division.
+  "name" [comp#] [scores]` (or `COMP`) adds a competitor. A name already in
+  the meet is re-filed (`Moved`) when its division or team differs and
+  ignored when it does not. `x <comp#>` (or `SCRatch`) scratches a
+  competitor and `MOVe <comp#> <div>` changes a division.
 - Scores: `<comp#> <score> [score ...]`; each score goes to the
   competitor's next event. `VERify` and `NONZeros` check that scores are
   complete, and `UPDAte <n>` saves the working file automatically every n

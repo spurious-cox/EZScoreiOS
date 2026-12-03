@@ -319,54 +319,99 @@ static help_ptr *sorted_help(int mode, int *count)
 /*****************************************************************************/
 int print_help_topics(void)
   {
-  int          k, l, c = 0, q, n = 0;
-  char        *kwd = (char *) malloc(long_keyword_len + 1);
+  /* a single character command that has a long name is shown beside it:  TEAM ('t')  */
+  static const char *twin[][2] = { {"t", "team"}, {"d", "division"}, {"e", "event"},
+                                   {"<", "read"}, {">", "save"},
+                                   {"c", "comp"}, {"x", "scratch"} };
+  int          k, l, c = 0, q, n = 0, w, ntw = (int) (sizeof twin / sizeof twin[0]), t;
   int          ns = 0, nk = 0;
   help_ptr    *singles = sorted_help(0, &ns);
   help_ptr    *words = sorted_help(3, &nk);
   help_ptr    *list = (singles && words) ? (help_ptr *) malloc((ns + nk + 1) * sizeof(help_ptr)) : NULL;
+  char       **label = NULL, lk[64];
   help_ptr     this_help;
   if (list)
     {
-    memcpy(list, singles, ns * sizeof(help_ptr));       /* single characters first, */
-    memcpy(list + ns, words, nk * sizeof(help_ptr));    /* then the keywords, each A-Z */
-    n = ns + nk;
+    for (q = 0; q < ns; q++)
+      { /* keep only the single characters that have no long name listed */
+      help_key(singles[q], lk);
+      for (t = 0; t < ntw; t++)
+        if (!strcmp(lk, twin[t][0]))
+          {
+          for (k = 0; k < nk; k++)
+            {
+            char  wk[64];
+            help_key(words[k], wk);
+            if (!strcmp(wk, twin[t][1]))
+              break;
+            }
+          if (k < nk)
+            singles[q] = NULL;
+          break;
+          }
+      }
+    for (q = 0; q < ns; q++)
+      if (singles[q])
+        list[n++] = singles[q];
+    for (q = 0; q < nk; q++)
+      list[n++] = words[q];
+    label = (char **) calloc(n + 1, sizeof(char *));
     }
   free(singles);
   free(words);
-  if (kwd && list)
+  if (list && label)
     {
-    if (!tprintf("  The following help topics are available:\n"))
-      {
-      free(kwd);
-      free(list);
-      return (0);
-      }
+    w = 0;
     for (q = 0; q < n; q++)
       {
-      paged_count = 0;
       this_help = list[q];
-      for (k = 0; k <= (l = strlen(this_help->kword)); k++)
+      label[q] = (char *) malloc(strlen(this_help->kword) + 16);
+      if (!label[q])
         {
-        if (k < this_help->forlen)
-          kwd[k] = toupper(this_help->kword[k]);
-        else
-          kwd[k] = this_help->kword[k];
+        n = q;
+        break;
         }
-      if (!tprintf("  '%s'%s%s", kwd, sp1(long_keyword_len - l), ((c+1) % 4 == 0)  ? "\n" : "" ))
+      for (k = 0; k <= (l = (int) strlen(this_help->kword)); k++)
+        label[q][k] = (k < this_help->forlen) ? toupper(this_help->kword[k]) : this_help->kword[k];
+      help_key(this_help, lk);
+      for (t = 0; t < ntw && this_help->forlen > 0; t++)
+        if (!strcmp(lk, twin[t][1]))
+          {
+          (void)sprintf(label[q] + l + 1 - 1, "' ('%s", twin[t][0]);
+          break;
+          }
+      if ((int) strlen(label[q]) + 2 > w)
+        w = (int) strlen(label[q]) + 2;
+      }
+    if (!tprintf("  The following help topics are available:\n"))
+      n = -1;
+    for (q = 0; q >= 0 && q < n; q++)
+      {
+      paged_count = 0;
+      /* the closing quote follows the label; a twin is shown as  'TEAM' ('t')  */
+      if (strstr(label[q], "' ('"))
         {
-        free(kwd);
-        free(list);
-        return(0);
+        if (!tprintf("  '%s')%s%s", label[q], sp1(w - (int) strlen(label[q]) - 2 + 1), ((c+1) % 4 == 0) ? "\n" : ""))
+          { n = -1; break; }
         }
+      else if (!tprintf("  '%s'%s%s", label[q], sp1(w - (int) strlen(label[q]) - 2 + 2), ((c+1) % 4 == 0) ? "\n" : ""))
+        { n = -1; break; }
       c++;
       }
-    (void)tprintf("\n");
-    (void)tprintf("  Enter 'help <topic>' for details on a topic, or 'help -all' for every topic.\n");
+    if (n >= 0)
+      {
+      (void)tprintf("\n");
+      (void)tprintf("  Enter 'help <topic>' for details on a topic, or 'help -all' for every topic.\n");
+      }
     }
   else
     (void)eprintf("Could not allocate space for temporary keyword storage.\n");
-  free(kwd);
+  if (label)
+    {
+    for (q = 0; q < ns + nk + 1; q++)
+      free(label[q]);
+    free(label);
+    }
   free(list);
   if (!n)
     (void)eprintf("No keywords are defined.\n");

@@ -1,41 +1,121 @@
 EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 '?'
- ?                  list the single character edit commands.
+ ?   list the single character commands, each with its full usage:
+ # % / < > ? c d e t x.  Some of them are short forms of a long command:
+ d is DIVision, e is EVent, t is TEAM, < is REAd and > is SAVe.  The
+ others stand alone: % recalls a command that HIStory lists, and ?
+ lists only these commands, where HELP lists every topic and
+ HELP <topic> describes one.
+ Example:  ?
 '#'
- # <text>           a comment line; it is echoed and otherwise ignored.
+ # <text>   a comment line.  It is echoed and otherwise ignored, so it
+ can label a block of commands in a file or note something in a session.
+ Example:  # Saturday session, Level 1 events
 '%'
- % <n>   put history command number n in the command field to edit or run.
- The numbers are the ones HIStory shows.
+ % <n>   recall command number n from the history into the command
+ field, ready to edit or run.  The numbers are the ones HIStory shows:
+ 1 is the newest command and each new command makes every number one
+ higher.  The recalled text is not run until you press Return.
+ HIStory lists the commands; the up and down arrows step through them
+ one at a time.
+ Example:  % 3     bring back the third newest command
 '<'
- < <filename>       read a meet file (same rules as REAd).
+ < <filename>   read a meet file; the same as REAd.  Without a path
+ the file is found in the meet folder; without an extension .ez2 (a
+ SQLite meet) is tried, then .ez (an old text meet).  A text meet is
+ saved at once as a .ez2 of the same name, and that database becomes the
+ file SAVe, '>' and the quit prompt save into.
+ Examples:  < fullmeet     < gymnastics_women
 '>'
- > [filename]       save meet data (same rules as SAVe, including
- saving to the working file when no name is given).
+ > [filename]   save the meet; the same as SAVe.  With a name the meet
+ is written to that file and, for a .ez2 database, that file becomes the
+ one later saves go to.  With no name the working file (the .ez2 last
+ read or saved) is saved; if there is none you are asked for a name.
+ Without a path the file goes in the meet folder; without an extension
+ .ez2 is appended.  A name ending .ez writes the old text format.
+ Examples:  >     > saturday
 '/'
  [/] <text|comp#>   search competitor names.  The / is optional: text
  that is not a command is searched for.  The text must be at least two
  letters.  Lists every competitor whose name contains the text, showing
- the competitor number, name, team, and division.  A number alone is looked up as a competitor number first;
- names are searched only if no competitor has it.  Reports 'No
- competitor name contains ...' when nothing matches.
+ the competitor number, name, team and division.  A number alone is
+ looked up as a competitor number first; names are searched only if no
+ competitor has it.  Reports 'No competitor name contains ...' when
+ nothing matches.  The number shown is the one x, MOVe and score entry
+ want.
  Examples:  / smith     smith     104
 'c'
  c <custom#> <div#> <team#> <"name"> [comp#] [scores]   add a competitor.
+   custom#   a custom ID of up to 6 letters and digits (see CUStom)
+   div#      an existing division, such as 1 or 2.1
+   team#     an existing team
+   "name"    the competitor's name, in quotes
+   comp#     the competitor number; leave it out and the next free number
+             in the division's range is used (RANGe shows the ranges)
+   scores    optional event scores, entered from event 1 on
+ Define the events, divisions and teams first.  A name already in the
+ meet is not added twice: if its division or team differs it is re-filed
+ (reported as Moved), otherwise it is ignored.
+ Examples:  c ab1 1 1 "Ann Lee"
+            c ab2 1 1 "Bo Ray" 150 9.5 8.0
+'COMP'
+ COMP <custom#> <div#> <team#> <"name"> [comp#] [scores]   add a competitor; the same as the single
+ character command 'c'.
+   custom#   a custom ID of up to 6 letters and digits (see CUStom)
+   div#      an existing division, such as 1 or 2.1
+   team#     an existing team
+   "name"    the competitor's name, in quotes
+   comp#     the competitor number; leave it out and the next free number
+             in the division's range is used (RANGe shows the ranges)
+   scores    optional event scores, entered from event 1 on
+ Define the events, divisions and teams first.  A name already in the
+ meet is not added twice: if its division or team differs it is re-filed
+ (reported as Moved), otherwise it is ignored.
+ Examples:  comp ab1 1 1 "Ann Lee"
+            comp ab2 1 1 "Bo Ray" 150 9.5 8.0
 'd'
  d [<div#>[.sub] <"title"> [limit [base]]]   define or list divisions.
+ d alone lists the divisions.  d <div#> (or part of a title) lists that
+ division's competitors in place order.  With a title it defines the
+ division: the number may carry a sub-division (2.1), limit is how many
+ competitor numbers the division holds and base is the number before the
+ first (so 100 100 gives 101 to 200).  A later division with no base
+ continues after the previous one; RANGe shows the result.
+ Examples:  d 1 "Level 1" 100 100     d 2 "Level 2" 100 200     d 1
 'e'
- e [<event#> <"title">]   define or list events.  Define events first.
- EVent and EVents are accepted in place of 'e'.
+ e [<event#> <"title">]   define or list events.  e alone lists the
+ events; with a number and a title it defines that event.  Define the
+ events first: scores are entered against them in order, so event 1
+ gets a competitor's first score, event 2 the second, and so on.
+ EVent and EVents are accepted in place of e.
+ Examples:  e 1 "Floor"     e 2 "Vault"     e
+'EVent'
+ EVent [<event#> <"title">]   define or list events; the same as the single
+ character command 'e'.  EVents is accepted too.
 't'
- t [<team#> <"title"> ["info"]]   define or list teams; "t <#|name|code>" shows its members by division, then all around.
- The info is the coach's name, optionally followed by an email address in angle brackets, all inside the quotes.  It is shown in the team list and saved with the meet.
- Example:  t 1 "Skyline Gymnastics" "Dana Whitaker <dana@example.com>"
+ t [<team#> <"title"> ["info"]]   define or list teams.  t alone lists
+ the teams with their coaches; t <#|name|code> shows that team's members
+ by division, then all around; with a number and a title it defines the
+ team.  The info is the coach's name, optionally followed by an email
+ address in angle brackets, all inside the quotes.  It is shown in the
+ team list and saved with the meet.
+ Examples:  t 1 "Skyline Gymnastics" "Dana Whitaker <dana@example.com>"
+            t 1     t
 'x'
  x <comp#>   scratch a competitor: remove the competitor and all of
  their scores from the meet.  Use the competitor number shown by / or
  the division listing.  There is no confirmation and no undo; if you
  scratch the wrong one, REAd the meet again (provided it has not been
- saved since).
+ saved since).  MOVe changes a competitor's division instead of removing.
+ Example:  x 150
+'SCRatch'
+ SCRatch <comp#>   scratch a competitor (the same as the single
+ character command 'x'): remove the competitor and all of
+ their scores from the meet.  Use the competitor number shown by / or
+ the division listing.  There is no confirmation and no undo; if you
+ scratch the wrong one, REAd the meet again (provided it has not been
+ saved since).  MOVe changes a competitor's division instead of removing.
+ Example:  scratch 150
 '= meet setup ='
 'ALIAS'
  ALIAS [name [text]]   a short name for a command: with no arguments
