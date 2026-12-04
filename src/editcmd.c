@@ -4,7 +4,7 @@
 /*
 /*       COPYRIGHT (c) 1993 Tim McCoy,  All rights reserved.
 /*
-/*   EZScore (Gymnastics scoring for Personal Computers) Version 2.3.x
+/*   EZScoring (Gymnastics scoring for Personal Computers) Version 2.3.x
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111 
 /*
@@ -25,7 +25,7 @@
 /*            E X T E R N A L   F U N C T I O N S 
 /*
 /*****************************************************************************/
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "editcmd.h"
 #include "cformat.h"
 #include <ctype.h>
@@ -41,7 +41,7 @@
 /*
 /*****************************************************************************/
 
-#include "ezscore.ext"
+#include "ezscoring.ext"
 
 /*****************************************************************************
 /*            E D I T C M D

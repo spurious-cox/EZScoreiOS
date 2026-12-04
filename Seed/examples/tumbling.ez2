@@ -1,4 +1,4 @@
-# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # tumbling: two passes per gymnast; each score is the pass total
 e 1 "Pass 1"
 e 2 "Pass 2"

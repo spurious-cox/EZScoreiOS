@@ -1,4 +1,4 @@
-/* cformat.h -- EZScore 2.0 per-meet competitor input format */
+/* cformat.h -- EZScoring 2.0 per-meet competitor input format */
 char *cformat_text      (void);
 void  cformat_suspend   (int on);
 int   cformat_active    (void);

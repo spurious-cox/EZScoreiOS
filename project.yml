@@ -1,7 +1,7 @@
-# XcodeGen spec for EZScore (iPad) -- v0.1
+# XcodeGen spec for EZScoring (iPad) -- v0.1
 # The C scoring engine (src/) runs inside the app on a background thread;
-# SwiftUI provides the window. Regenerate: cd ~/My_Applications/EZScore && xcodegen generate
-name: EZScore
+# SwiftUI provides the window. Regenerate: cd ~/My_Applications/EZScoring && xcodegen generate
+name: EZScoring
 options:
   bundleIdPrefix: com.timmccoy
   deploymentTarget:
@@ -14,12 +14,12 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
 targets:
-  EZScore:
+  EZScoring:
     type: application
     platform: iOS
     sources:
       - App
-      - path: ezscore.hlp
+      - path: ezscoring.hlp
       - path: Seed
         type: folder
       - path: Engine
@@ -48,9 +48,9 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.timmccoy.EZScore
+        PRODUCT_BUNDLE_IDENTIFIER: com.timmccoy.EZScoring
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SWIFT_OBJC_BRIDGING_HEADER: App/EZScore-Bridging-Header.h
+        SWIFT_OBJC_BRIDGING_HEADER: App/EZScoring-Bridging-Header.h
         HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engine", "$(SRCROOT)/src"]
         GENERATE_INFOPLIST_FILE: NO

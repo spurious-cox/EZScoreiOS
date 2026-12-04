@@ -1,5 +1,5 @@
 /*****************************************************************************
-/*   cformat.c -- EZScore 2.0: per-meet competitor input format.
+/*   cformat.c -- EZScoring 2.0: per-meet competitor input format.
 /*
 /*   FIELds c <field> <field> ...     sets what the 'c' command expects
 /*   FIELds c default                 back to the classic order
@@ -19,12 +19,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "editcmd.h"
 #include "keyword.h"
 #include "srtprnt.h"
 #include "cformat.h"
-#include "ezscore.ext"
+#include "ezscoring.ext"
 
 enum { F_CUSTOM, F_DIV, F_TEAM, F_NAME, F_COMP, F_SCORES, F_COUNT };
 static const char *fname[F_COUNT] = { "custom", "div", "team", "name", "comp", "scores" };

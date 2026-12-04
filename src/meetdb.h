@@ -1,4 +1,4 @@
-/* meetdb.h -- EZScore 2.0 SQLite meet files */
+/* meetdb.h -- EZScoring 2.0 SQLite meet files */
 int meetdb_is_db_name (char *name);
 int meetdb_save       (char *filename);
 int meetdb_load       (char *filename);

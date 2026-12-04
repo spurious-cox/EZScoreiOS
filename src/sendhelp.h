@@ -1,7 +1,7 @@
 /*
       COPYRIGHT © 1993 Tim McCoy,  All rights reserved.
 
-EZScore (Gymnastics scoring for Personal Computers) Version 2.3.0
+EZScoring (Gymnastics scoring for Personal Computers) Version 2.3.0
   Program concept and original AMIGA Code by
     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111 
   Macintosh/PC compatibility, cleanup, coding and debugging by
@@ -16,4 +16,5 @@ EZScore (Gymnastics scoring for Personal Computers) Version 2.3.0
   int print_help_topics(void);
   int clearhelp(void);
   int send_help(char *line);
+  extern int help_short;            /* 2.4-r42: 1 = first sentence only */
 #endif

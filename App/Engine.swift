@@ -6,6 +6,7 @@ import UIKit
 final class Engine: ObservableObject {
     @Published var output = ""
     @Published var running = false
+    @Published var endedCount = 0      // counts engine sessions that have ended ('quit'), even a restart that ends at once
     @Published var history: [String] = []
     @Published var suggestion = ""          // a corrected command offered for resubmitting
     var pendingPrint: [String] = []          // text files waiting for the print sheet
@@ -21,12 +22,12 @@ final class Engine: ObservableObject {
 
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        workDir = docs.appendingPathComponent("EZScore", isDirectory: true)
+        workDir = docs.appendingPathComponent("EZScoring", isDirectory: true)
         homeDir = workDir
         try? FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
         // the data folder used to be called .EZScore2: move it across once
         let oldData = workDir.appendingPathComponent(".EZScore2", isDirectory: true)
-        let newData = workDir.appendingPathComponent(".EZScore", isDirectory: true)
+        let newData = workDir.appendingPathComponent(".EZScoring", isDirectory: true)
         if FileManager.default.fileExists(atPath: oldData.path),
            !FileManager.default.fileExists(atPath: newData.path) {
             try? FileManager.default.moveItem(at: oldData, to: newData)
@@ -38,13 +39,13 @@ final class Engine: ObservableObject {
             try? FileManager.default.moveItem(at: newData, to: data)
         }
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
-        // leftovers from before the rename to EZScore
+        // leftovers from before the rename to EZScoring
         for old in [workDir, data] {
-            try? FileManager.default.removeItem(at: old.appendingPathComponent("ezscore2.hlp"))
+            try? FileManager.default.removeItem(at: old.appendingPathComponent("ezscoring2.hlp"))
         }
         // the help text must sit in the working directory
-        if let src = Bundle.main.url(forResource: "ezscore", withExtension: "hlp") {
-            let dst = workDir.appendingPathComponent("ezscore.hlp")
+        if let src = Bundle.main.url(forResource: "ezscoring", withExtension: "hlp") {
+            let dst = workDir.appendingPathComponent("ezscoring.hlp")
             try? FileManager.default.removeItem(at: dst)
             try? FileManager.default.copyItem(at: src, to: dst)
         }
@@ -94,10 +95,11 @@ final class Engine: ObservableObject {
             DispatchQueue.main.async {
                 self?.outPipe.fileHandleForReading.readabilityHandler = nil
                 self?.running = false
+                self?.endedCount += 1
             }
         }
         t.stackSize = 16 * 1024 * 1024
-        t.name = "EZScore engine"
+        t.name = "EZScoring engine"
         t.start()
     }
 
@@ -122,9 +124,9 @@ final class Engine: ObservableObject {
             text = kept.joined(separator: "\n")
         }
         // drop the system's own log lines that share stderr in a debugger session
-        if text.contains(" EZScore[") {
+        if text.contains(" EZScoring[") {
             text = text.split(separator: "\n", omittingEmptySubsequences: false)
-                .filter { !$0.contains(" EZScore[") && !$0.hasPrefix("CTFont") }
+                .filter { !$0.contains(" EZScoring[") && !$0.hasPrefix("CTFont") }
                 .joined(separator: "\n")
         }
         output += text

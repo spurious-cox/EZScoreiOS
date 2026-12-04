@@ -1,22 +1,22 @@
 /*
       COPYRIGHT © 1993 Tim McCoy,  All rights reserved.
 
-EZScore (Gymnastics scoring for Personal Computers) Version 2.4
+EZScoring (Gymnastics scoring for Personal Computers) Version 2.4
   Program concept and original AMIGA Code by
     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111 
   Macintosh/PC compatibility, cleanup, coding and debugging by
     Charlie Kahle, Escondido, Ca.
 */
 
-#ifndef EZSCORED 
-#define EZSCORED 
+#ifndef EZSCORINGD 
+#define EZSCORINGD 
 
 /*****************************************************************************/
-/*  ezscore.h, header file, for ezscore.c
+/*  ezscoring.h, header file, for ezscoring.c
 /*  Gymnastics scoring program for Amiga, Mac and PC computers.  
 /*  Tested, except for label printing, on Apollo H/W running Unix System 5.3 OS
 /*  To maintain portability, several compiler directives must be
-/*  correctly (via define or undef in ezscore.h file).  These include: 
+/*  correctly (via define or undef in ezscoring.h file).  These include: 
 /*  MAC          : set for compilation on Mac's
 /*	AMIGA        : set for compilation on Amiga's
 /*  PC           : set for compilation on PC's (and APOLLO) 
@@ -24,7 +24,7 @@ EZScore (Gymnastics scoring for Personal Computers) Version 2.4
 
 #define DEFAULT_PRINTER_NAME   "lpt1"
 
-#define PGM            "EZScore"
+#define PGM            "EZScoring"
 #define VERSION        "2.0"      /* TAM 06/18/94 */
 
 #define AMOUNT         "$20.00"

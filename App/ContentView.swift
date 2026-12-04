@@ -43,7 +43,7 @@ struct ContentView: View {
             }
             HStack {
                 HStack(spacing: 8) {
-                    Image(uiImage: UIImage(contentsOfFile: Bundle.main.path(forResource: "EZScoreMark", ofType: "jpg") ?? "") ?? UIImage())
+                    Image(uiImage: UIImage(contentsOfFile: Bundle.main.path(forResource: "EZScoringMark", ofType: "jpg") ?? "") ?? UIImage())
                         .resizable().scaledToFit().frame(width: 24, height: 24)
                     CommandField(text: $line, onSubmit: submit, onStep: step)
                 }

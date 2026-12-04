@@ -1,4 +1,4 @@
-# EZScore2 meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
+# EZScoring meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
 # example: setup, competitors and scores. Scores are one value per event, in event order.
 e 1 "Floor"
 e 2 "Pommel Horse"

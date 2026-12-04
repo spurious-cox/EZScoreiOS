@@ -5,7 +5,7 @@
 /*
 /*       COPYRIGHT (c) 1993 Tim McCoy,  All rights reserved.
 /*
-/*   EZScore (Gymnastics scoring for Personal Computers) Version 2.3.x
+/*   EZScoring (Gymnastics scoring for Personal Computers) Version 2.3.x
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111 
 /*
@@ -17,11 +17,12 @@
 /*
 /*****************************************************************************/
 
+#include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h> 
 #include <string.h>         
 
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "editcmd.h"
 #include "keyword.h"
 #include "sendhelp.h"
@@ -38,7 +39,7 @@
 session_ptr tm   = (session_ptr) NULL;
 session_ptr evnt = (session_ptr) NULL;
 
-#include "ezscore.ext"
+#include "ezscoring.ext"
 
 /*****************************************************************************
 /*            P R O C E S S _ K E Y W O R D 
@@ -1326,8 +1327,17 @@ int process_keyword(char *line)
         tvar++;
         }
 
-      if (!tprintf("\n%s rotation: %s %s\n", PGM, line, (name) ? "-name" : ""))
+      { /* 2.4-r33: show the arguments, not the typed keyword again */
+      char  *rargs = line;
+      while (*rargs && isspace((unsigned char) *rargs))
+        rargs++;
+      while (*rargs && !isspace((unsigned char) *rargs))
+        rargs++;
+      while (*rargs && isspace((unsigned char) *rargs))
+        rargs++;
+      if (!tprintf("\n%s rotation: %s %s\n", PGM, rargs, (name) ? "-name" : ""))
         return(r_val);
+      }
 
       if (roto)
         free(hold_roto);
@@ -1381,9 +1391,12 @@ int process_keyword(char *line)
       for (; (roto <= roto1) ; roto+=2, roto1-=2) 
         {
         /* printf("swap : %s\nwith : %s\n", roto->line, roto1->line); */
-        (void)strcpy(swap.line, roto->line);
-        (void)strcpy(roto->line, roto1->line);
-        (void)strcpy(roto1->line, swap.line);
+        if (roto != roto1)          /* 2.4-r31: odd count, middle entry has no partner */
+          {
+          (void)strcpy(swap.line, roto->line);
+          (void)strcpy(roto->line, roto1->line);
+          (void)strcpy(roto1->line, swap.line);
+          }
         }                     
 
       roto  = hold_roto;
@@ -1394,9 +1407,12 @@ int process_keyword(char *line)
         {
         j = (k > 0) ? (rand() % k) : 0;   /* 2.0: a value from 0 to k-1 (the 1993 loop waited for rand() < k and never ended on modern rand()) */
         /* printf("swap : %s [%d]\nwith : %s [%d]\n", roto->line, ((roto) - hold_roto), (hold_roto + j)->line, j); */
-        (void)strcpy(swap.line, roto->line);
-        (void)strcpy(roto->line, (hold_roto + j)->line);
-        (void)strcpy((hold_roto + j)->line, swap.line);
+        if ((hold_roto + j) != roto)   /* 2.4-r32: never copy an entry onto itself */
+          {
+          (void)strcpy(swap.line, roto->line);
+          (void)strcpy(roto->line, (hold_roto + j)->line);
+          (void)strcpy((hold_roto + j)->line, swap.line);
+          }
         }
 
       roto = hold_roto;
@@ -1457,8 +1473,8 @@ int process_keyword(char *line)
       }
 
     else if (++r_val && (!strncmp(lower, "terminal", MAX(strlen(lower), 4))))
-      { /* 2.0: the EZScore window handles TERMinal itself; here there is no window */
-      (void)printf("TERMinal moves the command field of the EZScore window; it has no effect here.\n");
+      { /* 2.0: the EZScoring window handles TERMinal itself; here there is no window */
+      (void)printf("TERMinal moves the command field of the EZScoring window; it has no effect here.\n");
       return (r_val);
       } /* terminal */
 
@@ -1704,7 +1720,7 @@ int process_keyword(char *line)
           if (!tvar)
             (void)tprintf("   %s\n   %s\n", meet_title, host_location); 
           tvar++;
-          (void)tprintf("   EZScore: Division: [%d.%d] %s\n", udiv->td_number, udiv->td_subnumber, udiv->td_name);
+          (void)tprintf("   EZScoring: Division: [%d.%d] %s\n", udiv->td_number, udiv->td_subnumber, udiv->td_name);
           (void)tprintf("||=%s===+======+", repeat(full_name_len, '=') ); 
           for ( l = 0; l < eventcount; l++)
             (void)tprintf("=%s=+", repeat(strlen(e_names[l]), '=') );

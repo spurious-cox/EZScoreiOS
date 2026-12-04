@@ -4,7 +4,7 @@
 /*
 /*       COPYRIGHT (c) 1993 Tim McCoy,  All rights reserved.
 /*
-/*   EZScore (Gymnastics scoring for Personal Computers) Version 2.3.x
+/*   EZScoring (Gymnastics scoring for Personal Computers) Version 2.3.x
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111 
 /*
@@ -24,7 +24,7 @@
 /*            E X T E R N A L   F U N C T I O N S 
 /*
 /*****************************************************************************/
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "editcmd.h"
 #include "sendhelp.h"
 #include "keyword.h"
@@ -46,7 +46,7 @@ static       char labelline[256];
 static       int  printer_is_pipe = 0;  /* 2.4-r5: set when printer is a */
                                         /* pipe to the lpr spooler       */
 
-#include "ezscore.ext"
+#include "ezscoring.ext"
 
 /*****************************************************************************
 /*
@@ -54,7 +54,7 @@ static       int  printer_is_pipe = 0;  /* 2.4-r5: set when printer is a */
 /*
 /*****************************************************************************/
 
-/* 2.4-r21: report columns are sized by the event name (EZScore scores */
+/* 2.4-r21: report columns are sized by the event name (EZScoring scores */
 /* any event based competition, so names set the natural width) with a */
 /* floor of the widest possible data, plus a two space separator.      */
 /* 2.4-r23: the data floor follows the highscore setting; the all      */
@@ -687,7 +687,7 @@ int cups_resolve(char *name, char *queue, int say)
   return (1);
   } /* cups_resolve */
 
-/* 2.0: the printer name is remembered between sessions in ~/.EZScore/.printername */
+/* 2.0: the printer name is remembered between sessions in ~/.EZScoring/.printername */
 static char *printer_pref_path(void)
   {
   static char  path[TLEN];
@@ -754,7 +754,7 @@ static FILE *open_print_job(const char *cmd)
   FILE  *f;
   {
   char *td = getenv("TMPDIR");
-  (void)snprintf(print_tmp, sizeof print_tmp, "%s/ezscore_print_XXXXXX", (td && *td) ? td : "/tmp");
+  (void)snprintf(print_tmp, sizeof print_tmp, "%s/ezscoring_print_XXXXXX", (td && *td) ? td : "/tmp");
   }
   fd = mkstemp(print_tmp);
   if (fd < 0 || !(f = fdopen(fd, "w")))
@@ -820,7 +820,7 @@ int deliver_pdf(const char *buf, long n)
 #endif
   if (to_printer)
     {
-    (void)snprintf(path, sizeof path, "%s/ezscore_label_XXXXXX", (td && *td) ? td : "/tmp");
+    (void)snprintf(path, sizeof path, "%s/ezscoring_label_XXXXXX", (td && *td) ? td : "/tmp");
     fd = mkstemp(path);
     if (fd < 0 || !(f = fdopen(fd, "w")))
       {
@@ -2134,7 +2134,7 @@ int sort_team(int team, int subteam, int event, int all, int stat)
         { /* 2.0: say which divisions the places below refer to */
         div_ptr  ld;
         int      first_ld = 1;
-        (void)tprintf("Places are within each competitor's division (div):");
+        (void)tprintf("Places per comp divisions (div):");
         for (ld = first_div; ISdiv(ld); ld = ld->td_next)
           {
           int  q, present = 0;
@@ -2149,14 +2149,33 @@ int sort_team(int team, int subteam, int event, int all, int stat)
           }
         (void)tprintf("\n");
         }
-        (void)sprintf(outmsg, "%-8s %s%s%-6s%-5s\0",
-                      "custom#", 
+        { /* 2.4-r34: compact columns sized by the data actually shown */
+        int  dw[MAXEVENTS + 1], pw[MAXEVENTS + 1], cw[MAXEVENTS + 1];
+        char  cell[64];
+        for (k = 0; k <= eventcount; k++)
+          {
+          dw[k] = 5;
+          pw[k] = 1;
+          for (j = 0; j < sort_ptr_len; j++)
+            {
+            (void)sprintf(cell, "%.3lf", SCSCORE(j, k));
+            if ((int) strlen(cell) > dw[k])
+              dw[k] = (int) strlen(cell);
+            if ((int) strlen(SPOS(j, k)) > pw[k])
+              pw[k] = (int) strlen(SPOS(j, k));
+            }
+          cw[k] = dw[k] + 1 + pw[k];
+          if (cw[k] < (int) strlen(e_names[k]))
+            cw[k] = (int) strlen(e_names[k]);
+          }
+        (void)sprintf(outmsg, "%-7s %s%s%-4s%-4s",
+                      "custom#",
                       "competitor",
-                      sp2(full_name_len-strlen("competitor") + 2),
+                      sp2(full_name_len-strlen("competitor") + 1),
                       "#", "div");
         for (j = 0; j <= eventcount; j++)
           {
-          (void)sprintf(token, "%-*s%c\0", colw(j, 1), e_names[j], (j == eventcount) ? '\0' : ' ');
+          (void)sprintf(token, "%-*s%c", cw[j], e_names[j], (j == eventcount) ? '\0' : ' ');
           (void)strcat(outmsg, token);
           }
         if (!tprintf("%s\n", outmsg))
@@ -2166,18 +2185,18 @@ int sort_team(int team, int subteam, int event, int all, int stat)
           if (team_div_aa && j > 0 && sort_ptr[j]->div_info != sort_ptr[j - 1]->div_info)
             if (!tprintf("\n"))
               return(0);
-          (void)sprintf(outmsg, "%-8s %s%s%03d   %d.%-3d\0",
+          (void)sprintf(outmsg, "%-7s %s%s%03d %d.%-2d ",
                         sort_ptr[j]->customno,
                         SNAME(j),
-                        sp2(full_name_len - strlen(SNAME(j)) + 2), 
+                        sp2(full_name_len - strlen(SNAME(j)) + 1), 
                         sort_ptr[j]->comp_number,
                         sort_ptr[j]->div_info->td_number, sort_ptr[j]->div_info->td_subnumber);
           for (k = 0; k <= eventcount; k++)
             {
             (void)sprintf(token,"%*.3lf %-*s%c",
-                          data_width(k),
+                          dw[k],
                           SCSCORE(j, k),
-                          place_width(k),
+                          cw[k] - dw[k] - 1,
                           SPOS(j, k),
                           (k == eventcount) ? '\0' : ' ');
             (void)strcat(outmsg, token);
@@ -2185,6 +2204,7 @@ int sort_team(int team, int subteam, int event, int all, int stat)
           if (!tprintf("%s\n", outmsg))
             return(0);
           }
+        }
         } /* all */
       }
     if (stat && (!all))
@@ -2321,7 +2341,7 @@ int write_template_text(char *filename)
     (void)eprintf("File failed to open. '%s'\n", filename);
     return (0);
     }
-  (void)fprintf(f, "# EZScore template: plain text, edit freely.  Read it with TEMplate <name>.\n");
+  (void)fprintf(f, "# EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.\n");
   (void)fprintf(f, "# e <n> \"event\"   d <n.s> \"division\" <limit> <base>   t <n> \"team\" \"info\"\n");
   write_setup_lines(f);
   (void)fclose(f);
@@ -2361,7 +2381,7 @@ int export_meet_text(char *filename, int setup, int scores)
     (void)eprintf("File failed to open. '%s'\n", filename);
     return (0);
     }
-  (void)fprintf(f, "# EZScore meet text: plain text, edit freely, give it the .ez2 extension.\n");
+  (void)fprintf(f, "# EZScoring meet text: plain text, edit freely, give it the .ez2 extension.\n");
   (void)fprintf(f, "# %s%s%s\n", setup ? "setup, " : "", "competitors",
                 scores ? ", scores" : " (no scores)");
   if (setup)

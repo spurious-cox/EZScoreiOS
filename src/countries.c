@@ -1,5 +1,5 @@
 /*****************************************************************************
-/*   countries.c -- EZScore 2.0: team lookup by number, name or country code
+/*   countries.c -- EZScoring 2.0: team lookup by number, name or country code
 /*
 /*   team_find("usa" | "us" | "brazil" | "br" | "3") returns the team number.
 /*   country_code(team name) returns the 2 character code for a team that
@@ -9,9 +9,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "countries.h"
-#include "ezscore.ext"
+#include "ezscoring.ext"
 
 typedef struct { const char *a2, *a3, *alt, *name; } country;
 static const country tab[] = {

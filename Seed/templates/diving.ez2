@@ -1,4 +1,4 @@
-# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.
+# EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
 # diving: each score is the total of the dive list for that board
 e 1 "1m Board"
 e 2 "3m Board"

@@ -1,4 +1,4 @@
-EZScore 2.4 help file (reconstructed June 2026; the original was lost).
+EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
 '?'
  ?   list the single character commands, each with its full usage:
  # % / < > ? c d e t x.  Some of them are short forms of a long command:
@@ -25,7 +25,9 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  SQLite meet) is tried, then .ez (an old text meet).  A text meet is
  saved at once as a .ez2 of the same name, and that database becomes the
  file SAVe, '>' and the quit prompt save into.
- Examples:  < fullmeet     < gymnastics_women
+ With no name, < offers the last meet that was read or saved: it shows
+ Did you mean "< name" and puts that on the entry line; press Return to read it.
+ Examples:  < fullmeet     < gymnastics_women     <
 '>'
  > [filename]   save the meet; the same as SAVe.  With a name the meet
  is written to that file and, for a .ez2 database, that file becomes the
@@ -144,7 +146,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 'HELPFile'
  HELPFile [filename]   choose the file HELP reads its topics from.
  With no name it shows the current help file.  Use it to try an
- edited copy of ezscore.hlp without replacing the original.
+ edited copy of ezscoring.hlp without replacing the original.
 'HIGHscore'
  HIGHscore [value]  set the maximum valid score.
 'HOST'
@@ -176,7 +178,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  UPDAte [n]   save the working file automatically after every n score
  entries (default 20).  With no number it shows the current setting.
  The save goes to the file that SAVe would use; before any file has
- been read or saved it goes to ezscore.dat in the current directory.
+ been read or saved it goes to ezscoring.dat in the current directory.
 '= organizing the meet ='
 'INFOrmation'
  INFOrmation [div ...|-all]   planning aid for a meet.  Prints a table of
@@ -237,6 +239,13 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  -statistics adds the division's statistics.
 'MOVe'
  MOVe <comp#> <div#>[.sub]   move a competitor to another division.
+'ZEROscores'
+ ZEROscores [d <div#>...|t <team#>...|<comp#>...]   set every event score
+ (and the all around) to zero.  With nothing after it, everyone in the
+ meet; otherwise only the divisions, teams or competitors named.  It
+ shows how many competitors it will change and asks first.  The meet's
+ competitors, teams and divisions stay.  Minimum syntax ZERO.
+ Examples:  ZERO     ZERO d 1.0 2.0     ZERO t 3     ZERO 104 105
 'NONZeros'
  NONZeros <n>   check that scores are complete: list each visible
  competitor who does not have exactly n non-zero event scores, with the
@@ -246,6 +255,10 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  <comp#> <score> [score ...]   enter scores for a competitor.  Each
  score goes to the competitor's next event.  This is a data line, not
  a keyword: type the competitor number followed by the score(s).
+ <comp#> [ <judge> <judge> ... ]   square brackets collect several
+ judges' scores; their average (to three decimals) is the event score.
+ Example:  104 [ 8.5 8.7 ]  enters 8.600.  A competitor number alone
+ shows that competitor's information instead.
 'STATistics'
  STATistics d <div#>[.sub] [event#]   division statistics.
  STATistics t <team#> [event#]        team statistics.
@@ -263,6 +276,11 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  whose most recent score entry was for that event, with their scores,
  so you can proof-read a batch of entries against the score sheets.
  -initialize resets the markers so the next entries start a fresh list.
+'HELPMode'
+ HELPMode [short|long]   choose how much help a topic prints.  Short
+ shows only the first sentence of each topic; long (the default) shows
+ the full text.  With no word it toggles.  The choice is remembered.
+ Examples:  HELPM     HELPM short     HELPM long
 'HIDe'
  HIDe ?|-all|d <div#>...|t <team#>...|<comp#>...   hide competitors,
  teams or divisions from reports and listings, for example to print one
@@ -286,16 +304,16 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  Example:  AWARD 2 3   top 3 in every event of division 2.
 'BACKup'
  BACKup [file]      write a copy of the meet to a .bak file.  The working
- file does not change.  Without a path the file is written to ~/.EZScore;
+ file does not change.  Without a path the file is written to ~/.EZScoring;
  without an extension .bak is appended.  With no name the working file's
  name is used with .bak.  To restore, rename the .bak to .ez2.
 'DELfile'
- DELfile <file>     delete a file from ~/.EZScore.  You are asked to
+ DELfile <file>     delete a file from ~/.EZScoring.  You are asked to
  confirm before anything is removed.
 'EXAmples'
  EXAmples [name|-list]
  Examples are ready-made meets (a template's setup and competitors with
- scores added), kept as plain text in ~/.EZScore/examples.
+ scores added), kept as plain text in ~/.EZScoring/examples.
  EXAmples           list the examples.
  EXAmples <name>    show an example's events, divisions, teams and settings
                     and how many competitors it has and how many have scores.
@@ -363,7 +381,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  lasts for the session.
 'LISt'
  LISt               list the meet files (.ez2 databases and old .ez text
- files) stored in ~/.EZScore that REAd and < can load.
+ files) stored in ~/.EZScoring that REAd and < can load.
 'PRInt'
  PRInt [on|off [filename]]   toggle print echoing.  With no
  argument PRInt switches it: off becomes on, on becomes off.
@@ -379,7 +397,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  then COACh, AWARD, LABEL, FINAL or ROSter as usual, then PRInt off.
 'REAd'
  REAd <file>        load a meet.  Without a path the file is found in
- ~/.EZScore; without an extension .ez2 (a SQLite meet) is tried, then
+ ~/.EZScoring; without an extension .ez2 (a SQLite meet) is tried, then
  .ez (an old text meet).  A text meet is saved at once as a .ez2 of the
  same name, and that database becomes the file SAVe, '>' and the quit
  prompt save into.
@@ -400,7 +418,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  that file and, for a .ez2 database, that file becomes the one later
  saves go to.  With no name the working file (the .ez2 last read or
  saved) is saved; if there is none you are asked for a name.  Without a
- path the file is written to ~/.EZScore; without an extension .ez2 is
+ path the file is written to ~/.EZScoring; without an extension .ez2 is
  appended.  A name ending .ez writes the old text format.
 'SETup'
  SETup [type margin lines page cols cond std]   printer page setup.
@@ -409,7 +427,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 'TEMplate'
  TEMplate [name|-list|-show|-forget|-save [name]|-delete <name>]
  A template is a meet's setup (events, divisions, teams, title, scoring,
- aliases) with no competitors, kept as plain text in ~/.EZScore/templates.
+ aliases) with no competitors, kept as plain text in ~/.EZScoring/templates.
  TEMplate <name>    start a new meet from a template.
  TEMplate           show the template in use, or say none is defined and
                     list the ones available.
@@ -439,7 +457,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  Saved with the meet and in templates.
 'CREDits'
  CREDits            display the program credits:
- EZScore (Competition event scoring on macOS, iOS) Version 2.0
+ EZScoring (Competition event scoring on macOS, iOS) Version 2.0
  Tim McCoy, Mission Viejo, CA
  Copyright (c) 1993, 2026 Tim McCoy.  All rights reserved.
 'CURRent'
@@ -473,7 +491,7 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
  high score).  The scores you entered are never changed.  Off (the default)
  ranks the highest score first.  Saved with the meet and in templates.
 'MATches'
- MATches            list every saved meet in ~/.EZScore with the time it was
+ MATches            list every saved meet in ~/.EZScoring with the time it was
  last saved (yymmdd:hhmmss), its competitor count and title; the one you are working in is marked <- current.  Use
  REAd <name> to open one.
 'MAXimum'
@@ -484,12 +502,12 @@ EZScore 2.4 help file (reconstructed June 2026; the original was lost).
 'PURGE'
  PURGE              release all meet data (offers to save first).
 'QUIT'
- QUIT               leave EZScore (offers to save first).
+ QUIT               leave EZScoring (offers to save first).
 'SCREen'
  SCREen [rows]      rows shown before pausing.  Default 999 (no pause);
  'screen 24' restores the 1993 screenful-at-a-time behavior.
 'TERMinal'
- TERMinal [TOP|BOTtom|DETach]   (EZScore window only) where the command
+ TERMinal [TOP|BOTtom|DETach]   (EZScoring window only) where the command
  field sits.  TOP (the default) puts it above the output, BOTtom below it,
  and DETach makes it a separate floating window that stays in front.  It
  opens as wide as the output window; move it anywhere and change its width.

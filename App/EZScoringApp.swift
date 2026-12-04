@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct EZScoreApp: App {
+struct EZScoringApp: App {
     @StateObject private var engine = Engine()
     @State private var splashActive = true    // the splash is up and takes the touch
     @State private var firstSplash = true     // startup splash (not yet dismissed once)
@@ -18,8 +18,8 @@ struct EZScoreApp: App {
                     .zIndex(1)
             }
             .onReceive(NotificationCenter.default.publisher(for: .ezSleep)) { _ in startScreenSaver() }
-            .onChange(of: engine.running) { _, now in
-                if !now { quitSplash = true; startScreenSaver() }   // 'quit' ended the engine: show the splash at once
+            .onChange(of: engine.endedCount) { _, _ in
+                quitSplash = true; startScreenSaver()   // 'quit' ended the engine: show the splash at once (also when typed again after a resume)
             }
         }
     }

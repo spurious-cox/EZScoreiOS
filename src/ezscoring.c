@@ -4,32 +4,32 @@
 /*
 /*       COPYRIGHT (c) 1993 Tim McCoy,  All rights reserved.
 /*
-/*   EZScore (Gymnastics scoring for Personal Computers) Version 2.4
+/*   EZScoring (Gymnastics scoring for Personal Computers) Version 2.4
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r28, June 2026):
+/*   RECONSTRUCTION (Version 2.4-r42, December 2026):
 /*   r9: fixed a 1993 crash on single word competitor names (strrchr
 /*       NULL dereference in editcmd.c and keyword.c).
 /*   r10: screen paging is off by default (screensize 999); terminals
 /*        scroll now.  'screen 24' restores the 1993 pause behavior.
-/*   r11: EZScore.app bundle (make install): Terminal launcher, help
-/*        file found beside the executable, data in ~/Documents/EZScore.
-/*   r12: native GUI app (app/EZScoreGUI.m) replaces the Terminal
+/*   r11: EZScoring.app bundle (make install): Terminal launcher, help
+/*        file found beside the executable, data in ~/Documents/EZScoring.
+/*   r12: native GUI app (app/EZScoringGUI.m) replaces the Terminal
 /*        launcher; stdout is line buffered when piped so the window
 /*        sees output immediately.
 /*   r13: standard menu bar in the GUI; the Help menu is built from
-/*        ezscore.hlp and topics print their instruction details.
+/*        ezscoring.hlp and topics print their instruction details.
 /*   r14: help loads quietly (no file banner); 'help credits' details
 /*        the credits, and the menu CREDits item runs the command.
 /*   r15: score entry help topic moved from the single character
 /*        group to scores and standings, listed as SCORE.
 /*   r16: credits modernized: copyright now 1993, 2026; shareware
 /*        registration text and mailing address removed.
-/*   r17: no 'EZScore> ' prompt when input is piped; the GUI window
+/*   r17: no 'EZScoring> ' prompt when input is piped; the GUI window
 /*        provides its own command field.
 /*   r20: SAVe and REAd commands; they and > and < resolve names in
-/*        ~/.EZScore with a default .ez extension (SAVe with no name
+/*        ~/.EZScoring with a default .ez extension (SAVe with no name
 /*        prompts).  The print spooler name is now 'printer' and jobs
 /*        are formatted for 8.5 x 11 portrait pages.
 /*   r21: report columns are sized by the event name (plus two spaces)
@@ -45,18 +45,38 @@
 /*        commands are gone, files save one score per event (legacy
 /*        pair files load with each pair summed), and -3/-4 final
 /*        reports collapse to the two line style.  New LISt command
-/*        shows the files stored in ~/.EZScore.
+/*        shows the files stored in ~/.EZScoring.
 /*   r25: CATfile <file> shows a stored file's contents and DELfile
 /*        <file> removes one (after asking); both use the LISt names
 /*        (minimum syntax CAT and DEL; renamed in r26).
 /*   r27: ABout c|t|d <#> displays everything about one competitor,
 /*        team, or division: identity, members, scores, visibility.
-/*   r28: a second EZScore started in the same directory is warned
-/*        that the data file is in use (flock on .ezscore.lock).
+/*   r28: a second EZScoring started in the same directory is warned
+/*        that the data file is in use (flock on .ezscoring.lock).
+/*   r29: score entry accepts a bracketed group of judges' scores,
+/*        '<comp#> [ 8.5 8.7 ]', entered as their average.
+/*   r30: trailing blanks on an interactive line are ignored.
+/*   r31: rotation shuffle no longer copies the middle entry onto itself
+/*        (odd counts aborted the iPad build).
+/*   r32: the random rotation shuffle skips a swap with itself as well.
+/*   r33: the rotation heading no longer repeats the typed keyword.
+/*   r34: the coach list (team -all) sizes its columns by the data
+/*        shown, so it is about 20 characters narrower.
+/*   r35: coach list note shortened to "Places per comp divisions (div):".
+/*   r36: the last meet read or saved is remembered in .lastmeet; a bare
+/*        "<" reloads it.
+/*   r37: a bare "<" no longer reads; it offers "< <meet>" on the entry
+/*        line (Did you mean ...) for Return to confirm.
+/*   r38: file messages show the leaf name only; iPad: .lastmeet lives in
+/*        the Meets folder.
+/*   r42: HELPMode [short|long] toggles one-sentence help (remembered).
+/*   r41: ZEROscores [d|t|comp#...] sets scores to zero after asking.
+/*   r40: bare '<' shows a meet in the meet folder by name on the iPad too.
+/*   r39: renamed EZScoring everywhere (program, files, bundle).
 /*
 /*   r2: fixed stcompare() in ezstat.c (compared pointers, not values).
-/*   r3: restored the STATistics command (stat_help in ezscore.h showed
-/*       the lost ezscore.c had one; it was missed in r1).
+/*   r3: restored the STATistics command (stat_help in ezscoring.h showed
+/*       the lost ezscoring.c had one; it was missed in r1).
 /*   r4: interactive prompt now uses libedit so backspace, arrow keys
 /*       and command history work at the terminal.
 /*   r5: printer name 'lpr' pipes print output to the system printer
@@ -68,22 +88,23 @@
 /*   r8: the word forms EVent/EVents are accepted for the 'e' command
 /*       ('event 1 ...' previously failed parsing 'vent' as number 0).
 /*
-/*   The original ezscore.c was lost with the Trinity volume.  This file
+/*   The original ezscoring.c was lost with the Trinity volume.  This file
 /*   was reconstructed from the surviving modules (editcmd.c, keyword.c,
-/*   sendhelp.c, ezstat.c, srtprnt.c), the master header ezscore.h (which
-/*   preserved every function signature), and ezscore.ext (which preserved
+/*   sendhelp.c, ezstat.c, srtprnt.c), the master header ezscoring.h (which
+/*   preserved every function signature), and ezscoring.ext (which preserved
 /*   the exact type of every global variable).  Behavior was inferred from
 /*   the call sites in the surviving code; where the original behavior was
 /*   not recoverable it is documented at the function involved.
 /*
 /*****************************************************************************/
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 #include <unistd.h>
-#include <sys/stat.h>            /* mkdir for the ~/.EZScore data dir  */
+#include <sys/stat.h>            /* mkdir for the ~/.EZScoring data dir  */
 #include <sys/file.h>            /* flock for the instance check       */
 #include <fcntl.h>
 #include <dirent.h>              /* scandir for the LISt command       */
@@ -95,7 +116,7 @@
 #include <mach-o/dyld.h>         /* _NSGetExecutablePath, for the help */
 #endif                           /* file fallback when run as an app   */
 
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "countries.h"
 #include "meetdb.h"
 #include "cformat.h"
@@ -105,11 +126,20 @@
 #include "ezstat.h"
 #include "srtprnt.h"
 
+static void load_help_mode(void);      /* 2.4-r42 */
+
+/* 2.4-r38: messages name a file by its leaf (newmeet.ez2), never its path */
+static const char *leaf(const char *p)
+  {
+  const char  *s = strrchr(p, (int) '/');
+  return ((s) ? s + 1 : p);
+  } /* leaf */
+
 /*****************************************************************************
 /*
 /*            G L O B A L    D E F I N I T I O N S
 /*
-/*  These are the definitions for every global declared in ezscore.ext,
+/*  These are the definitions for every global declared in ezscoring.ext,
 /*  except those owned by other modules: data, printer (srtprnt.c),
 /*  tm, evnt (keyword.c) and long_keyword_len (sendhelp.c).
 /*
@@ -186,7 +216,7 @@ int                 num_errors     = 0;
 int                 num_warnings   = 0;
 int                 optional       = 0;     /* fixed: optional scoring  */
                                              /* was retired in 2.4-r24;  */
-                                             /* kept for ezscore.ext     */
+                                             /* kept for ezscoring.ext     */
 int                 outputformat   = ORIG;
 int                 page           = 10;
 int                 paged_count    = 0;
@@ -734,7 +764,7 @@ int check_for_duplicates(comp_ptr cmp)
 /*  which is ignored here and recalculated.  Files saved before 2.4-r24
 /*  carried compulsory/optional pairs; those are detected by their
 /*  length and each pair is summed (optional scoring was retired from
-/*  gymnastics and from EZScore).
+/*  gymnastics and from EZScoring).
 /*****************************************************************************/
 int accept_scores(comp_ptr comp, char *etc)
   {
@@ -924,48 +954,119 @@ int recalc_aa(comp_ptr comp)
 /*            S E T _ S C O R E
 /*
 /*  Process a hand entered score line: '<comp#> <score> [score ...]'.
-/*  The competitor was already located by the caller.  Each score is
-/*  applied to the competitor's next event (last_event + 1).  After
-/*  update_limit changes the data is written to the default file.
+/*  The competitor was already located by the caller.  A score is either
+/*  one number or a bracketed group of judges' scores, '[ 8.5 8.7 ]',
+/*  which is entered as their average (rounded to three decimals).  Each
+/*  entry is applied to the competitor's next event (last_event + 1).
+/*  After update_limit changes the data is written to the default file.
+/*  (2.4-r29: bracket groups.)
 /*****************************************************************************/
+static int next_score_item(char **pp, double *val, int *judges)
+  { /* 1 = item parsed, 0 = end of line, -1 = error (message printed) */
+  char   *p = *pp;
+  char   *e;
+  double  v, sum = 0.0;
+  int     n = 0;
+
+  while (*p && isspace((unsigned char) *p))
+    p++;
+  if (!*p)
+    {
+    *pp = p;
+    return (0);
+    }
+  if (*p == '[')
+    {
+    p++;
+    for (;;)
+      {
+      while (*p && isspace((unsigned char) *p))
+        p++;
+      if (*p == ']')
+        {
+        p++;
+        break;
+        }
+      if ((!isdigit((unsigned char) *p)) && (*p != '.'))
+        {
+        (void)eprintf("Judges' scores need a closing ']' and numbers only.\n");
+        *pp = p + strlen(p);
+        return (-1);
+        }
+      v = strtod(p, &e);
+      if ((v < 0.0) || (v > highscore))
+        {
+        (void)ez_wprintf("Score exceeds the high score limit of %6.3f. (not entered)\n",
+                      highscore);
+        *pp = p + strlen(p);
+        return (-1);
+        }
+      sum += v;
+      n++;
+      p = e;
+      }
+    if (!n)
+      {
+      (void)eprintf("Empty judges' scores '[ ]'.\n");
+      *pp = p;
+      return (-1);
+      }
+    *val = floor((sum / n) * 1000.0 + 0.5) / 1000.0;
+    *judges = n;
+    *pp = p;
+    return (1);
+    }
+  if ((!isdigit((unsigned char) *p)) && (*p != '.'))
+    {
+    (void)eprintf("Invalid score '%.12s'.\n", p);
+    *pp = p + strlen(p);
+    return (-1);
+    }
+  v = strtod(p, &e);
+  if ((v < 0.0) || (v > highscore))
+    {
+    (void)ez_wprintf("Score exceeds the high score limit of %6.3f. (not entered)\n",
+                  highscore);
+    *pp = e;
+    return (-1);
+    }
+  *val = v;
+  *judges = 1;
+  *pp = e;
+  return (1);
+  } /* next_score_item */
+
 int set_score(comp_ptr comp, char *line)
   {
-  int     j = 0;
   int     entered = 0;
-  int     ev;
+  int     ev, r, judges;
   double  cval;
-  static char stoken[ILEN];
+  char   *p = line;
 
-  while (gettoken(line, stoken, &j, 0))
+  for (;;)
     {
-    if ((!isdigit((unsigned char) stoken[0])) && (stoken[0] != '.'))
-      {
-      (void)eprintf("Invalid score '%s' for competitor %03d.\n",
-                    stoken, comp->comp_number);
-      break;
-      }
     if (comp->last_event >= eventcount)
       {
-      (void)eprintf("All %d events are scored for  %03d '%s'. ('verify -init' resets)\n",
-                    eventcount, comp->comp_number, comp->name);
+      while (*p && isspace((unsigned char) *p))
+        p++;
+      if (*p)
+        (void)eprintf("All %d events are scored for  %03d '%s'. ('verify -init' resets)\n",
+                      eventcount, comp->comp_number, comp->name);
       break;
       }
-    cval = atof(stoken);
-    if ((cval < 0.0) || (cval > highscore))
-      {
-      (void)ez_wprintf("Score exceeds the high score limit of %6.3f. (not entered)\n",
-                    highscore);
-      continue;
-      }
+    r = next_score_item(&p, &cval, &judges);
+    if (r <= 0)
+      break;
     ev = comp->last_event;            /* zero based index of next event */
     DSCORE(comp, ev) = cval;
     comp->last_event++;
     entered++;
     needs_to_update = 1;
     update_count++;
-    (void)printf(" %03d %s  %s = %6.3f%s\n",
+    (void)printf(" %03d %s  %s = %6.3f%s%s\n",
                  comp->comp_number, comp->name, e_names[ev],
                  CSCORE(comp, ev),
+                 (judges > 1) ? "  (judges' average)" : "",
                  (comp->last_event >= eventcount) ? "  [all events scored]" : "");
     }
   (void)recalc_aa(comp);
@@ -1300,8 +1401,8 @@ int scan_for_non_zeros(int non_zeros)
 /*****************************************************************************
 /*            S T A T I S T I C S
 /*
-/*  The STATistics keyword lived in the lost ezscore.c (stat_help is
-/*  declared in ezscore.h but no surviving module defines or calls it).
+/*  The STATistics keyword lived in the lost ezscoring.c (stat_help is
+/*  declared in ezscoring.h but no surviving module defines or calls it).
 /*  Reconstructed syntax:
 /*      STATistics d <div#>[.sub] [event#]     division statistics
 /*      STATistics t <team#>      [event#]     team statistics
@@ -1387,7 +1488,7 @@ int check_overwrite(char *filename)
   if (!ISfile(f))
     return (1);
   (void)fclose(f);
-  (void)printf("File '%s' already exists.  Overwrite it?\n", filename);
+  (void)printf("File '%s' already exists.  Overwrite it?\n", leaf(filename));
   return (continue_y_n());
   } /* check_overwrite */
 
@@ -1500,10 +1601,10 @@ static int initialize(int argc, char *argv[])
 
   /* string settings are malloc'd because the keyword handlers free()  */
   /* them when the user changes them                                   */
-  update_file = (char *) malloc(strlen("ezscore.dat") + 1);
-  (void)strcpy(update_file, "ezscore.dat");
-  help_filename = (char *) malloc(strlen("ezscore.hlp") + 1);
-  (void)strcpy(help_filename, "ezscore.hlp");
+  update_file = (char *) malloc(strlen("ezscoring.dat") + 1);
+  (void)strcpy(update_file, "ezscoring.dat");
+  help_filename = (char *) malloc(strlen("ezscoring.hlp") + 1);
+  (void)strcpy(help_filename, "ezscoring.hlp");
   host_location = (char *) malloc(1);
   host_location[0] = '\0';
   meet_title = (char *) malloc(1);
@@ -1511,6 +1612,7 @@ static int initialize(int argc, char *argv[])
 
   (void)strcpy(printer_name, DEFAULT_PRINTER_NAME);
   load_printer_name();                  /* 2.0: the printer chosen last time */
+  load_help_mode();                     /* 2.4-r42: short or long help */
   p_fname[0]  = '\0';
   password[0] = '\0';
   buffer[0]   = '\0';
@@ -1532,7 +1634,7 @@ static int initialize(int argc, char *argv[])
     }
 
 #if defined(__APPLE__) && !defined(EZ_IOS)
-  /* 2.4-r11: when there is no ezscore.hlp in the working directory    */
+  /* 2.4-r11: when there is no ezscoring.hlp in the working directory    */
   /* fall back to the copy that lives beside the executable, so the    */
   /* /Applications bundle finds its help no matter where it is run     */
   {
@@ -1548,7 +1650,7 @@ static int initialize(int argc, char *argv[])
     if (ISchar(slash))
       {
       *slash = '\0';
-      (void)strcat(exe, "/ezscore.hlp");
+      (void)strcat(exe, "/ezscoring.hlp");
       hf = fopen(exe, "r");
       if (ISfile(hf))
         {
@@ -1570,7 +1672,7 @@ static int initialize(int argc, char *argv[])
 /*
 /*  SAVe / > and REAd / < resolve their file names the same way:
 /*    - a name containing '/' is used exactly as given;
-/*    - otherwise the file lives in ~/.EZScore (created when saving);
+/*    - otherwise the file lives in ~/.EZScoring (created when saving);
 /*    - saving: no extension means .ez is appended; .ez stays .ez;
 /*      any other extension is kept as typed;
 /*    - reading: the name is tried as given, then with .ez appended.
@@ -1652,17 +1754,57 @@ static char *resolve_meet_path(char *name, int forsave)
   return (rbuf);
   } /* resolve_meet_path */
 
+/* 2.4-r36: the last meet read or saved is remembered in               */
+/* ~/.EZScoring/.lastmeet (like .printername); '<' alone reloads it.      */
+static char *last_meet_path(void)
+  {
+  static char  path[TLEN];
+  char        *home = getenv("HOME");
+  (void)sprintf(path, "%s/Meets/.lastmeet", (ISchar(home)) ? home : ".");
+  return (path);
+  } /* last_meet_path */
+
+static void remember_last_meet(char *meet)
+  {
+  FILE  *f;
+  if (!meetdb_is_db_name(meet))
+    return;
+  f = fopen(last_meet_path(), "w");
+  if (f)
+    {
+    (void)fprintf(f, "%s\n", meet);
+    (void)fclose(f);
+    }
+  } /* remember_last_meet */
+
+static int last_meet_name(char *out, size_t len)
+  {
+  FILE  *f = fopen(last_meet_path(), "r");
+  int    ok = 0;
+  if (f)
+    {
+    if (fgets(out, (int) len, f))
+      {
+      out[strcspn(out, "\r\n")] = '\0';
+      ok = (out[0] != '\0');
+      }
+    (void)fclose(f);
+    }
+  return (ok);
+  } /* last_meet_name */
+
 static int save_meet_file(char *name)
   {
   char  *path = resolve_meet_path(name, 1);
   if (update_output(path))
     {
-    (void)printf("file '%s' update successful.\n", path);
+    (void)printf("file '%s' update successful.\n", leaf(path));
     if (meetdb_is_db_name(path))
       { /* 2.0: a saved database becomes the file later saves go to */
       free(update_file);
       update_file = (char *) malloc(strlen(path) + 1);
       (void)strcpy(update_file, path);
+      remember_last_meet(path);
       }
     return (1);
     }
@@ -1670,7 +1812,7 @@ static int save_meet_file(char *name)
   } /* save_meet_file */
 
 /* BACKup [file]: write a copy of the meet (SQLite) without changing the   */
-/* working file.  A bare name goes to ~/.EZScore; no extension gets .bak.  */
+/* working file.  A bare name goes to ~/.EZScoring; no extension gets .bak.  */
 /* With no name the working file's name is used with .bak in place of .ez2. */
 static int backup_meet_file(char *name)
   {
@@ -1689,7 +1831,7 @@ static int backup_meet_file(char *name)
     }
   else
     {
-    if (!strcmp(update_file, "ezscore.dat"))
+    if (!strcmp(update_file, "ezscoring.dat"))
       {
       (void)eprintf("No working file yet; give a name: BACKup <name>.\n");
       return (0);
@@ -1707,10 +1849,10 @@ static int backup_meet_file(char *name)
     return (0);
   if (meetdb_save(path))
     {
-    (void)printf("backup '%s' written.\n", path);
+    (void)printf("backup '%s' written.\n", leaf(path));
     return (1);
     }
-  (void)eprintf("backup '%s' failed.\n", path);
+  (void)eprintf("backup '%s' failed.\n", leaf(path));
   return (0);
   } /* backup_meet_file */
 
@@ -1723,11 +1865,11 @@ static int save_to_working_file(void)
   static char  stoken[ILEN];
   int          k = 0;
 
-  if (strcmp(update_file, "ezscore.dat"))
+  if (strcmp(update_file, "ezscoring.dat"))
     {
     if (update_output(update_file))
       {
-      (void)printf("file '%s' update successful.\n", update_file);
+      (void)printf("file '%s' update successful.\n", leaf(update_file));
       return (1);
       }
     return (0);
@@ -1794,7 +1936,7 @@ static int list_meet_files(void)
   } /* list_meet_files */
 
 
-/* 2.0: TEMplate -list shows the templates in ~/.EZScore/templates */
+/* 2.0: TEMplate -list shows the templates in ~/.EZScoring/templates */
 static int name_cmp(const void *a, const void *b)
   {
   return (strcasecmp(*(char * const *) a, *(char * const *) b));
@@ -1886,7 +2028,7 @@ static int save_template_file(char *name)
   if (ISfile(f))
     {
     (void)fclose(f);
-    (void)printf("Template '%s' exists.  Replace it with this meet's setup?\n", path);
+    (void)printf("Template '%s' exists.  Replace it with this meet's setup?\n", leaf(path));
     if (!continue_y_n())
       {
       (void)printf("Template not saved.\n");
@@ -1925,13 +2067,13 @@ static void show_template(void)
   if (meetdb_is_db_name(tpath) && meetdb_is_sqlite(tpath))
     {
     if (!meetdb_describe(tpath))
-      (void)eprintf("Template '%s' could not be read.\n", tpath);
+      (void)eprintf("Template '%s' could not be read.\n", leaf(tpath));
     return;
     }
   f = fopen(tpath, "r");
   if (!ISfile(f))
     {
-    (void)eprintf("Template '%s' could not be read.\n", tpath);
+    (void)eprintf("Template '%s' could not be read.\n", leaf(tpath));
     return;
     }
   while (ISchar(fget_data(f, line)))   /* the setup lines, not the competitors */
@@ -1944,7 +2086,7 @@ static void show_template(void)
   (void)fclose(f);
   } /* show_template */
 
-/* EXAmples [name]: the ready-made example meets in ~/.EZScore/examples.     */
+/* EXAmples [name]: the ready-made example meets in ~/.EZScoring/examples.     */
 /* With no name (or -list) it lists them; with a name it shows that example's */
 /* setup and counts.  Nothing is loaded and no meet is changed.               */
 static void examples_dir(char *dir)
@@ -2000,13 +2142,13 @@ static void show_example(char *name)
   if (meetdb_is_db_name(path) && meetdb_is_sqlite(path))
     {
     if (!meetdb_describe(path))
-      (void)eprintf("Example '%s' could not be read.\n", path);
+      (void)eprintf("Example '%s' could not be read.\n", leaf(path));
     return;
     }
   f = fopen(path, "r");
   if (!ISfile(f))
     {
-    (void)eprintf("Example '%s' could not be read.\n", path);
+    (void)eprintf("Example '%s' could not be read.\n", leaf(path));
     return;
     }
   while (ISchar(fget_data(f, line)))   /* the setup lines, then a count of the competitors */
@@ -2085,15 +2227,15 @@ static void new_meet_state(void)
     (void)unalias(alias_head->name);
   cformat_restore("");
   free(update_file);
-  update_file = (char *) malloc(strlen("ezscore.dat") + 1);
-  (void)strcpy(update_file, "ezscore.dat");
+  update_file = (char *) malloc(strlen("ezscoring.dat") + 1);
+  (void)strcpy(update_file, "ezscoring.dat");
   needs_to_update = 0;
   } /* new_meet_state */
 
 /* 2.0: TEMplate <file> starts a new meet from a template file.  The      */
 /* template is any meet file (.ez2 or .ez), normally saved without         */
 /* competitors; it is read into an empty meet and is never changed.       */
-/* 2.0: a bare template name is looked for in ~/.EZScore/templates      */
+/* 2.0: a bare template name is looked for in ~/.EZScoring/templates      */
 /* (.ez2, then .ez, then exactly as typed); returns 1 and the path if found */
 /* 2.0: TEMplate -delete <name> removes a template file (never a meet) */
 static int delete_template_file(char *name)
@@ -2107,7 +2249,7 @@ static int delete_template_file(char *name)
       (ISchar(strchr(current_template, '/')) ? !strcmp(current_template, path)
        : (find_template(current_template, cpath) && !strcmp(cpath, path))))
     in_use = 1;
-  (void)printf("Delete template '%s'%s?  This cannot be undone.\n", path,
+  (void)printf("Delete template '%s'%s?  This cannot be undone.\n", leaf(path),
                in_use ? " (the template this meet uses)" : "");
   if (!continue_y_n())
     {
@@ -2115,7 +2257,7 @@ static int delete_template_file(char *name)
     return (0);
     }
   if (unlink(path))
-    return (eprintf("Could not delete '%s'.\n", path));
+    return (eprintf("Could not delete '%s'.\n", leaf(path)));
   if (in_use)
     {
     current_template[0] = '\0';
@@ -2125,7 +2267,7 @@ static int delete_template_file(char *name)
   return (1);
   } /* delete_template_file */
 
-/* 2.0: MATches lists every saved meet in ~/.EZScore, the current one marked */
+/* 2.0: MATches lists every saved meet in ~/.EZScoring, the current one marked */
 static int compare_names(const void *a, const void *b)
   {
   return (strcmp(*(char * const *) a, *(char * const *) b));
@@ -2165,7 +2307,7 @@ static void list_matches(void)
     int   current = 0;
 
     (void)sprintf(path, "%s/%s", dir, names[i]);
-    if (ISchar(update_file) && strcmp(update_file, "ezscore.dat"))
+    if (ISchar(update_file) && strcmp(update_file, "ezscoring.dat"))
       {
       char *base = strrchr(update_file, (int) '/');
       current = !strcmp(base ? base + 1 : update_file, names[i]);
@@ -2244,17 +2386,17 @@ static int template_meet_file(char *name)
   if (!process_file(qbuf))
     return (0);
   free(update_file);                    /* the template itself is never the working file */
-  update_file = (char *) malloc(strlen("ezscore.dat") + 1);
-  (void)strcpy(update_file, "ezscore.dat");
+  update_file = (char *) malloc(strlen("ezscoring.dat") + 1);
+  (void)strcpy(update_file, "ezscoring.dat");
   needs_to_update = 0;                  /* nothing to save until the meet is changed */
   (void)strcpy(current_template, path);
-  (void)printf("New meet started from template '%s'.  SAVe <name> to keep it.\n", path);
+  (void)printf("New meet started from template '%s'.  SAVe <name> to keep it.\n", leaf(path));
   return (1);
   } /* template_meet_file */
 
 /* 2.0: after REAd the meet's database is the working file.  A .ez2 is    */
 /* already one; a text meet (.ez) is saved at once as a .ez2 of the same   */
-/* name in ~/.EZScore.  update_file then names the database, so SAVe,    */
+/* name in ~/.EZScoring.  update_file then names the database, so SAVe,    */
 /* '>', purge and the quit prompt all save into it.                        */
 static int read_meet_file(char *name)
   {
@@ -2279,7 +2421,7 @@ static int read_meet_file(char *name)
   current_template[0] = '\0';
   if (meetdb_is_db_name(path) && !meetdb_is_sqlite(path))
     { /* a text .ez2 (a template or a hand-written meet): read, but never made the working file */
-    (void)printf("'%s' is a text file; it was read but is not the working file.  SAVe <name> to save this meet.\n", path);
+    (void)printf("'%s' is a text file; it was read but is not the working file.  SAVe <name> to save this meet.\n", leaf(path));
     needs_to_update = 1;
     return (rc);
     }
@@ -2302,7 +2444,7 @@ static int read_meet_file(char *name)
     if (ISfile(f))
       {
       (void)fclose(f);
-      (void)printf("'%s' already exists.  Replace it with this meet?\n", dbp);
+      (void)printf("'%s' already exists.  Replace it with this meet?\n", leaf(dbp));
       if (!continue_y_n())
         {
         (void)printf("Not saved; the meet was read but the database is unchanged.\n");
@@ -2316,11 +2458,153 @@ static int read_meet_file(char *name)
   if (!meetdb_is_db_name(path))
     {
     if (update_output(dbp))
-      (void)printf("meet saved to database '%s'.\n", dbp);
+      (void)printf("meet saved to database '%s'.\n", leaf(dbp));
     }
   needs_to_update = 0;
+  remember_last_meet(update_file);
   return (rc);
   } /* read_meet_file */
+
+/* 2.4-r42: HELPMode [short|long]: short help prints only the first         */
+/* sentence of a topic; the choice is remembered in Meets/.helpmode.        */
+static char *help_mode_path(void)
+  {
+  static char  path[TLEN];
+  char        *home = getenv("HOME");
+  (void)sprintf(path, "%s/Meets/.helpmode", (ISchar(home)) ? home : ".");
+  return (path);
+  } /* help_mode_path */
+
+static void load_help_mode(void)
+  {
+  FILE  *f = fopen(help_mode_path(), "r");
+  char   w[16];
+  if (f)
+    {
+    if (fgets(w, sizeof w, f))
+      help_short = (!strncmp(w, "short", 5));
+    (void)fclose(f);
+    }
+  } /* load_help_mode */
+
+static int help_mode_cmd(char *line, int j)
+  {
+  static char  mtok[ILEN];
+  FILE        *f;
+  if (gettoken(line, mtok, &j, 0))
+    {
+    (void)lowercase(mtok);
+    if (!strncmp(mtok, "short", MAX(strlen(mtok), 1)))
+      help_short = 1;
+    else if (!strncmp(mtok, "long", MAX(strlen(mtok), 1)))
+      help_short = 0;
+    else
+      {
+      (void)eprintf("HELPMode short or long expected, not '%s'.\n", mtok);
+      return (0);
+      }
+    }
+  else
+    help_short = !help_short;              /* no word: toggle */
+  f = fopen(help_mode_path(), "w");
+  if (f)
+    {
+    (void)fprintf(f, "%s\n", (help_short) ? "short" : "long");
+    (void)fclose(f);
+    }
+  (void)printf("Help is now %s.%s\n", (help_short) ? "short (first sentence of each topic)" : "long (full text)",
+               (help_short) ? "  HELPMode long shows everything." : "");
+  return (1);
+  } /* help_mode_cmd */
+
+/* 2.4-r41: ZEROscores [d <div#>...|t <team#>...|<comp#>...] sets the event   */
+/* scores (and the all around) to zero.  With nothing after it, everyone in    */
+/* the meet.  It asks first; the competitors, teams and divisions are kept.    */
+static int zero_scores_cmd(char *line, int j)
+  {
+  static char  ztok[ILEN];
+  comp_ptr     c;
+  int          n = 0, k, ev, i, sub, mode = 0;    /* 0 all, 1 divisions, 2 teams, 3 competitors */
+  int          sel[64], selsub[64], nsel = 0, any = 0;
+
+  while (gettoken(line, ztok, &j, 0))
+    {
+    (void)lowercase(ztok);
+    if (!strcmp(ztok, "d") || !strcmp(ztok, "t"))
+      {
+      if (mode)
+        {
+        (void)eprintf("Give divisions, teams or competitors, not a mix.\n");
+        return (0);
+        }
+      mode = (ztok[0] == 'd') ? 1 : 2;
+      continue;
+      }
+    if (!mode)
+      mode = 3;
+    if (nsel >= 64)
+      break;
+    (void)capture_sub(ztok, &i, &sub);
+    if (!i)
+      {
+      (void)eprintf("Invalid request in '%s'. (ignored)\n", ztok);
+      return (0);
+      }
+    sel[nsel] = i;
+    selsub[nsel++] = sub;
+    }
+  if (mode && !nsel)
+    {
+    (void)eprintf("A division, team or competitor number is expected after '%s'.\n", line);
+    return (0);
+    }
+  for (c = first_comp; IScomp(c); c = c->next_comp)
+    {
+    any = (!mode);
+    for (k = 0; k < nsel; k++)
+      if ((mode == 1 && c->div_info->td_number == sel[k] &&
+           (!selsub[k] || c->div_info->td_subnumber == selsub[k])) ||
+          (mode == 2 && c->team_info->td_number == sel[k]) ||
+          (mode == 3 && c->comp_number == sel[k]))
+        any = 1;
+    if (any)
+      n++;
+    }
+  if (!n)
+    {
+    (void)eprintf("No competitors matched.\n");
+    return (0);
+    }
+  (void)printf("Set all event scores of %d competitor%s to zero?  This cannot be undone.\n",
+               n, (n == 1) ? "" : "s");
+  if (!continue_y_n())
+    {
+    (void)printf("Scores unchanged.\n");
+    return (0);
+    }
+  for (c = first_comp; IScomp(c); c = c->next_comp)
+    {
+    any = (!mode);
+    for (k = 0; k < nsel; k++)
+      if ((mode == 1 && c->div_info->td_number == sel[k] &&
+           (!selsub[k] || c->div_info->td_subnumber == selsub[k])) ||
+          (mode == 2 && c->team_info->td_number == sel[k]) ||
+          (mode == 3 && c->comp_number == sel[k]))
+        any = 1;
+    if (!any)
+      continue;
+    for (ev = 0; ev <= eventcount; ev++)
+      {
+      DSCORE(c, ev) = 0.0;
+      OSCORE(c, ev) = 0.0;
+      }
+    c->last_event = 0;
+    }
+  needs_to_update = 1;
+  update_count++;
+  (void)printf("NOTE: %d competitor%s set to zero.\n", n, (n == 1) ? "" : "s");
+  return (n);
+  } /* zero_scores_cmd */
 
 /* 2.4-r27: ABout c|t|d <#> displays everything known about one      */
 /* competitor, team, or division                                      */
@@ -2523,11 +2807,11 @@ static int del_meet_file(char *name)
 
   if (!ISfile(f))
     {
-    (void)eprintf("File '%s' not found.\n", path);
+    (void)eprintf("File '%s' not found.\n", leaf(path));
     return (0);
     }
   (void)fclose(f);
-  (void)printf("Delete '%s'?\n", path);
+  (void)printf("Delete '%s'?\n", leaf(path));
   if (!continue_y_n())
     {
     (void)printf("Not deleted.\n");
@@ -2535,10 +2819,10 @@ static int del_meet_file(char *name)
     }
   if (remove(path))
     {
-    (void)eprintf("Could not delete '%s'.\n", path);
+    (void)eprintf("Could not delete '%s'.\n", leaf(path));
     return (0);
     }
-  (void)printf("'%s' deleted.\n", path);
+  (void)printf("'%s' deleted.\n", leaf(path));
   return (1);
   } /* del_meet_file */
 
@@ -2645,9 +2929,9 @@ static int meet_file_cmd(char *line)
 /*****************************************************************************
 /*            I N S T A N C E   L O C K   ( 2 . 4 - r 2 8 )
 /*
-/*  Two copies of EZScore working in the same directory would both
+/*  Two copies of EZScoring working in the same directory would both
 /*  auto save to the same data file and silently overwrite each other.
-/*  A kernel lock on .ezscore.lock detects this; the lock is released
+/*  A kernel lock on .ezscoring.lock detects this; the lock is released
 /*  automatically when the process ends, however it ends.
 /*****************************************************************************/
 static int lock_fd = -1;
@@ -2659,12 +2943,12 @@ static void acquire_instance_lock(void)
 #else
   char  pbuf[32];
 
-  lock_fd = open(".ezscore.lock", O_CREAT | O_RDWR, 0644);
+  lock_fd = open(".ezscoring.lock", O_CREAT | O_RDWR, 0644);
   if (lock_fd < 0)
     return;                    /* unwritable directory: skip the check */
   if (flock(lock_fd, LOCK_EX | LOCK_NB))
     {
-    (void)printf("Another EZScore is already running in this directory;\n");
+    (void)printf("Another EZScoring is already running in this directory;\n");
     (void)printf("both would save to the same data file.  Run anyway?\n");
     if (!continue_y_n())
       {
@@ -2857,7 +3141,7 @@ static void suggest_command(char *line, char *word, int rest_offset)
 /*    <file        read commands from a file        >[file]  save data
 /*    /string      find a competitor by name        ?        help
 /*    #            comment                          c d e t x  editcmd
-/*    <comp#> <score> [score ...]                   score entry
+/*    <comp#> <score>|[ judge ...] ...              score entry
 /*****************************************************************************/
 static int dispatch(char *line)
   {
@@ -2869,14 +3153,41 @@ static int dispatch(char *line)
     }
   if (!*b)
     return (1);
+  { /* 2.4-r30: trailing blanks never matter ('233 ' is the search '233') */
+  size_t  n = strlen(b);
+  while (n && isspace((unsigned char) b[n - 1]))
+    b[--n] = '\0';
+  }
   switch (*b)
     {
   case '<' :
     j = 0;
     if (gettoken(b + 1, utoken, &j, 0))
       (void)read_meet_file(utoken);     /* same path rules as REAd */
+    else if (last_meet_name(utoken, sizeof utoken))
+      { /* 2.4-r37: '<' alone offers the last meet read or saved; Return reads it */
+      static char  sbuf[TLEN * 2 + 4];
+      char        *nm = utoken, *dot;
+      { /* 2.4-r40: a meet inside the meet folder shows by name; match the folder by */
+        /* its name (the path may be spelled /private/var... or /var...)             */
+        char  *m = strstr(nm, "/Meets/");
+        if (!m)
+          m = strstr(nm, "/.EZScoring/");
+        if (m)
+          nm = strchr(m + 1, '/') + 1;
+      }
+      dot = strrchr(nm, (int) '.');
+      if (ISchar(dot) && !strcmp(dot, ".ez2") && nm == utoken + (nm - utoken) && !strchr(nm, '/'))
+        *dot = '\0';
+      (void)printf("Did you mean \"< %s\"?\n", nm);
+      (void)sprintf(sbuf, "< %s", nm);
+      if (!isatty(fileno(stdout)))
+        (void)printf("\001EDIT %s\n", sbuf);
+      else
+        (void)strncpy(pending_edit, sbuf, TLEN - 1);
+      }
     else
-      (void)eprintf("File name required.\n");
+      (void)eprintf("File name required (no last meet is remembered yet).\n");
     break;
   case '>' :
     j = 0;
@@ -2927,6 +3238,10 @@ static int dispatch(char *line)
         }
       else if (!strncmp(utoken, "about", MAX(strlen(utoken), 2)))
         (void)about_cmd(b, j);
+      else if (!strncmp(utoken, "helpmode", MAX(strlen(utoken), 5)))
+        (void)help_mode_cmd(b, j);          /* 2.4-r42 */
+      else if (!strncmp(utoken, "zeroscores", MAX(strlen(utoken), 4)))
+        (void)zero_scores_cmd(b, j);        /* 2.4-r41 */
       else if (!strncmp(utoken, "events", MAX(strlen(utoken), 2)))
         { /* 2.4-r8: EVent(s) is accepted as the word form of 'e';     */
           /* editcmd alone would read the 'vent' as event number 0     */
@@ -3092,8 +3407,8 @@ int main(int argc, char *argv[])
     (void)setvbuf(stdout, (char *) NULL, _IOLBF, 0);
 
   (void)initialize(argc, argv);
-  /* 2.0: 'ezscore -import old.ez [name]' converts a text meet to a SQLite  */
-  /* meet in ~/.EZScore (default name: the file's base name) and exits     */
+  /* 2.0: 'ezscoring -import old.ez [name]' converts a text meet to a SQLite  */
+  /* meet in ~/.EZScoring (default name: the file's base name) and exits     */
   if (argc >= 3 && !strcmp(argv[1], "-import"))
     {
     char  base[TLEN], *sl, *dt;

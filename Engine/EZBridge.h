@@ -1,4 +1,4 @@
-// EZBridge.h -- runs the EZScore command engine inside the app
+// EZBridge.h -- runs the EZScoring command engine inside the app
 #ifndef EZBRIDGE_H
 #define EZBRIDGE_H
 // Runs the engine until it quits. Reads commands from inFd, writes output to

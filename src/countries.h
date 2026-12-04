@@ -1,4 +1,4 @@
-/* countries.h -- EZScore 2.0 team lookup and country codes */
+/* countries.h -- EZScoring 2.0 team lookup and country codes */
 char *country_code (const char *teamname);
 int   team_find    (const char *word);
 int   show_team_members (int teamno);

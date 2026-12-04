@@ -5,7 +5,7 @@
 /*
 /*       COPYRIGHT (c) 1993 Tim McCoy,  All rights reserved.
 /*
-/*   EZScore (Gymnastics scoring for Personal Computers) Version 2.3.x
+/*   EZScoring (Gymnastics scoring for Personal Computers) Version 2.3.x
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111 
 /*
@@ -23,7 +23,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "editcmd.h"
 #include "sendhelp.h"
 #include "keyword.h"
@@ -36,7 +36,7 @@
 /*
 /*****************************************************************************/
 
-#include "ezscore.ext"
+#include "ezscoring.ext"
              
 int                 long_keyword_len;
 
@@ -231,6 +231,19 @@ help_ptr find_help_item(char *helpkey)
 /*****************************************************************************
 /*            P R I N T _ H E L P _ I T E M
 /*****************************************************************************/
+int help_short = 0;       /* 2.4-r42: HELPMode short prints only the first sentence */
+
+/* index just past the first sentence end in a help line, or -1: a period   */
+/* followed by a space or the end of the line, not part of '..' or '1.0'    */
+static int sentence_end(const char *t)
+  {
+  int  k;
+  for (k = 0; t[k]; k++)
+    if (t[k] == '.' && (k == 0 || t[k - 1] != '.') && (t[k + 1] == '\0' || t[k + 1] == ' '))
+      return (k + 1);
+  return (-1);
+  } /* sentence_end */
+
 int print_help_item(help_ptr helpitem)
   {
   static text_ptr     this_text = TEXTNIL;
@@ -240,6 +253,16 @@ int print_help_item(help_ptr helpitem)
     this_text = helpitem->first_line;
     while (this_text)
       {
+      if (help_short)
+        {
+        int  e = sentence_end(this_text->lot);
+        if (e >= 0)
+          {
+          if (!tprintf("%.*s\n", e, this_text->lot))
+            return (0);
+          break;                      /* first sentence done */
+          }
+        }
       if (!tprintf("%s\n", this_text->lot))
         return (0);
       this_text = this_text->next_text;

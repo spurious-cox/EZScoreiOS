@@ -1,0 +1,440 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		012E2C72650B9F70359D81E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A5A498C18BA38DDAD829845 /* Assets.xcassets */; };
+		09D3ECC7A26E2FA0CCDDD992 /* EZScoringApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E79E070C553F5A46686B7431 /* EZScoringApp.swift */; };
+		0CCF6AD3B522BDF34B0D2C02 /* ezstat.c in Sources */ = {isa = PBXBuildFile; fileRef = 9F02A7C703EB8872E79D2F1E /* ezstat.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		1110F29A404DD2052393C5FC /* editcmd.c in Sources */ = {isa = PBXBuildFile; fileRef = D9B95B82B1AAA4CE27197DEB /* editcmd.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		185C3D8AEADEF35D9535B6CD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7C2CCC4BAA4C39CA63A6F4 /* ContentView.swift */; };
+		1D0F2369D742BDD3464FAC2F /* cformat.c in Sources */ = {isa = PBXBuildFile; fileRef = F33E3442138557F10E80B423 /* cformat.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		203039A6F3F3B49224A1B3CB /* Splash.webp in Resources */ = {isa = PBXBuildFile; fileRef = 71801BBE78CEBF944176AC5E /* Splash.webp */; };
+		38D3ED1C767B16035DA4C4E7 /* Seed in Resources */ = {isa = PBXBuildFile; fileRef = 59C2A21CC4523B7711BD13C3 /* Seed */; };
+		397659B4485EC019BA7D5C8F /* countries.c in Sources */ = {isa = PBXBuildFile; fileRef = 577828554FFAAACB4796E289 /* countries.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		3FB9ED3E294A97D3D6AE94A7 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83671D711363E933ADD52065 /* Notifications.swift */; };
+		51975BA086F886E23C546AB6 /* keyword.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BCD178EB59A15CEF942CF4A /* keyword.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		527FCD4B6BAA63B18B712C56 /* ezscoring.hlp in Resources */ = {isa = PBXBuildFile; fileRef = C8B31DAFCFB3C8A145D95001 /* ezscoring.hlp */; };
+		5A436E83695B55DA99455944 /* srtprnt.c in Sources */ = {isa = PBXBuildFile; fileRef = 0BD70DABA48B4FA2346E8943 /* srtprnt.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		6197B1D07735D41365FF7F17 /* avery.c in Sources */ = {isa = PBXBuildFile; fileRef = 148819ED458028223BF56A9E /* avery.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		64E2B879D71F066D4E874CCD /* meetdb.c in Sources */ = {isa = PBXBuildFile; fileRef = 9BE232FC340111A9EE9E7947 /* meetdb.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		814F3D032BC13C69477B9D89 /* sendhelp.c in Sources */ = {isa = PBXBuildFile; fileRef = A689865D9F483CD65BCED57B /* sendhelp.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		CACC75149C1059645F4B898C /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = B6EB927D349B695642859717 /* libsqlite3.tbd */; };
+		DF53FADC4732E54EFC8C53BC /* EZBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 3E133CD9AF38835B4B089775 /* EZBridge.c */; };
+		E42BA0A02C50839142A11724 /* ezscoring.c in Sources */ = {isa = PBXBuildFile; fileRef = 066B0FA8548C2946040C5DD3 /* ezscoring.c */; settings = {COMPILER_FLAGS = "-DEZ_IOS -Wno-comment -Wno-deprecated-non-prototype -Wno-format -Wno-incompatible-library-redeclaration -Wno-parentheses -Wno-implicit-function-declaration"; }; };
+		E89308CB07857B4CEE868DB3 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 673E8A109B81CDADB759D697 /* Engine.swift */; };
+		E8938A1A2887B350BA5B43FA /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88370F261EE0810401381AF2 /* SplashView.swift */; };
+		F61E3F97B096168C31BA39F2 /* EZScoringMark.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A4229427A156BE73B313F694 /* EZScoringMark.jpg */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		066B0FA8548C2946040C5DD3 /* ezscoring.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ezscoring.c; sourceTree = "<group>"; };
+		0BD70DABA48B4FA2346E8943 /* srtprnt.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = srtprnt.c; sourceTree = "<group>"; };
+		148819ED458028223BF56A9E /* avery.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = avery.c; sourceTree = "<group>"; };
+		3E133CD9AF38835B4B089775 /* EZBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = EZBridge.c; sourceTree = "<group>"; };
+		4BCD178EB59A15CEF942CF4A /* keyword.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = keyword.c; sourceTree = "<group>"; };
+		5134BE56DE0633B56CA584BC /* EZScoring.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EZScoring.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		577828554FFAAACB4796E289 /* countries.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = countries.c; sourceTree = "<group>"; };
+		59C2A21CC4523B7711BD13C3 /* Seed */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Seed; sourceTree = SOURCE_ROOT; };
+		673E8A109B81CDADB759D697 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		71801BBE78CEBF944176AC5E /* Splash.webp */ = {isa = PBXFileReference; path = Splash.webp; sourceTree = "<group>"; };
+		7CD7381C20D7367FAE8DCDD4 /* EZBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EZBridge.h; sourceTree = "<group>"; };
+		7E7C2CCC4BAA4C39CA63A6F4 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		83671D711363E933ADD52065 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
+		88370F261EE0810401381AF2 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		8A5A498C18BA38DDAD829845 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9BE232FC340111A9EE9E7947 /* meetdb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = meetdb.c; sourceTree = "<group>"; };
+		9F02A7C703EB8872E79D2F1E /* ezstat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ezstat.c; sourceTree = "<group>"; };
+		A2679EAD90E1639CADDE3D8B /* EZScoring-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "EZScoring-Bridging-Header.h"; sourceTree = "<group>"; };
+		A4229427A156BE73B313F694 /* EZScoringMark.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = EZScoringMark.jpg; sourceTree = "<group>"; };
+		A689865D9F483CD65BCED57B /* sendhelp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sendhelp.c; sourceTree = "<group>"; };
+		B6EB927D349B695642859717 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
+		C8B31DAFCFB3C8A145D95001 /* ezscoring.hlp */ = {isa = PBXFileReference; path = ezscoring.hlp; sourceTree = "<group>"; };
+		D9B95B82B1AAA4CE27197DEB /* editcmd.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = editcmd.c; sourceTree = "<group>"; };
+		E79E070C553F5A46686B7431 /* EZScoringApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EZScoringApp.swift; sourceTree = "<group>"; };
+		EE1D61C3993ED21AE04A035F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F33E3442138557F10E80B423 /* cformat.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = cformat.c; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B4BE91D0A25C7FAFA747DFB9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CACC75149C1059645F4B898C /* libsqlite3.tbd in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		059885A77D1A95A2F2F1111C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5134BE56DE0633B56CA584BC /* EZScoring.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		165CE2DBB65C5E0CA07F92ED = {
+			isa = PBXGroup;
+			children = (
+				C8B31DAFCFB3C8A145D95001 /* ezscoring.hlp */,
+				59C2A21CC4523B7711BD13C3 /* Seed */,
+				FD457A69175672E602893BA7 /* App */,
+				A93C5842D99D12E908B2A4C3 /* Engine */,
+				9A97800F895B0B7FE226F206 /* src */,
+				77325B73F5FB2063070E895A /* Frameworks */,
+				059885A77D1A95A2F2F1111C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		77325B73F5FB2063070E895A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B6EB927D349B695642859717 /* libsqlite3.tbd */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		9A97800F895B0B7FE226F206 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				148819ED458028223BF56A9E /* avery.c */,
+				F33E3442138557F10E80B423 /* cformat.c */,
+				577828554FFAAACB4796E289 /* countries.c */,
+				D9B95B82B1AAA4CE27197DEB /* editcmd.c */,
+				066B0FA8548C2946040C5DD3 /* ezscoring.c */,
+				9F02A7C703EB8872E79D2F1E /* ezstat.c */,
+				4BCD178EB59A15CEF942CF4A /* keyword.c */,
+				9BE232FC340111A9EE9E7947 /* meetdb.c */,
+				A689865D9F483CD65BCED57B /* sendhelp.c */,
+				0BD70DABA48B4FA2346E8943 /* srtprnt.c */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		A93C5842D99D12E908B2A4C3 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				3E133CD9AF38835B4B089775 /* EZBridge.c */,
+				7CD7381C20D7367FAE8DCDD4 /* EZBridge.h */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		FD457A69175672E602893BA7 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				8A5A498C18BA38DDAD829845 /* Assets.xcassets */,
+				7E7C2CCC4BAA4C39CA63A6F4 /* ContentView.swift */,
+				673E8A109B81CDADB759D697 /* Engine.swift */,
+				A2679EAD90E1639CADDE3D8B /* EZScoring-Bridging-Header.h */,
+				E79E070C553F5A46686B7431 /* EZScoringApp.swift */,
+				A4229427A156BE73B313F694 /* EZScoringMark.jpg */,
+				EE1D61C3993ED21AE04A035F /* Info.plist */,
+				83671D711363E933ADD52065 /* Notifications.swift */,
+				71801BBE78CEBF944176AC5E /* Splash.webp */,
+				88370F261EE0810401381AF2 /* SplashView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FF00CD98B09C268F00CCA57D /* EZScoring */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 318D9A0FDA6D96C28A05F6BA /* Build configuration list for PBXNativeTarget "EZScoring" */;
+			buildPhases = (
+				9302177CF8750C22F003D64A /* Sources */,
+				58D92F130950C6768E352248 /* Resources */,
+				B4BE91D0A25C7FAFA747DFB9 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EZScoring;
+			packageProductDependencies = (
+			);
+			productName = EZScoring;
+			productReference = 5134BE56DE0633B56CA584BC /* EZScoring.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AD9E2BC59A7E9477635C33CE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					FF00CD98B09C268F00CCA57D = {
+						DevelopmentTeam = RUDN8D7ZN9;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 132E25F7E58E1BC5516A304F /* Build configuration list for PBXProject "EZScoring" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 165CE2DBB65C5E0CA07F92ED;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 059885A77D1A95A2F2F1111C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FF00CD98B09C268F00CCA57D /* EZScoring */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		58D92F130950C6768E352248 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				012E2C72650B9F70359D81E6 /* Assets.xcassets in Resources */,
+				F61E3F97B096168C31BA39F2 /* EZScoringMark.jpg in Resources */,
+				38D3ED1C767B16035DA4C4E7 /* Seed in Resources */,
+				203039A6F3F3B49224A1B3CB /* Splash.webp in Resources */,
+				527FCD4B6BAA63B18B712C56 /* ezscoring.hlp in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9302177CF8750C22F003D64A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				185C3D8AEADEF35D9535B6CD /* ContentView.swift in Sources */,
+				DF53FADC4732E54EFC8C53BC /* EZBridge.c in Sources */,
+				09D3ECC7A26E2FA0CCDDD992 /* EZScoringApp.swift in Sources */,
+				E89308CB07857B4CEE868DB3 /* Engine.swift in Sources */,
+				3FB9ED3E294A97D3D6AE94A7 /* Notifications.swift in Sources */,
+				E8938A1A2887B350BA5B43FA /* SplashView.swift in Sources */,
+				6197B1D07735D41365FF7F17 /* avery.c in Sources */,
+				1D0F2369D742BDD3464FAC2F /* cformat.c in Sources */,
+				397659B4485EC019BA7D5C8F /* countries.c in Sources */,
+				1110F29A404DD2052393C5FC /* editcmd.c in Sources */,
+				E42BA0A02C50839142A11724 /* ezscoring.c in Sources */,
+				0CCF6AD3B522BDF34B0D2C02 /* ezstat.c in Sources */,
+				51975BA086F886E23C546AB6 /* keyword.c in Sources */,
+				64E2B879D71F066D4E874CCD /* meetdb.c in Sources */,
+				814F3D032BC13C69477B9D89 /* sendhelp.c in Sources */,
+				5A436E83695B55DA99455944 /* srtprnt.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4442F5B99E9DFA1DE7CAE2D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = RUDN8D7ZN9;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		607B9D65660EA5473F4AB7FF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Engine",
+					"$(SRCROOT)/src",
+				);
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.timmccoy.EZScoring;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/EZScoring-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA81C6F6992311236C55B363 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = RUDN8D7ZN9;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		D6018E3837CB72F6DC9FE553 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Engine",
+					"$(SRCROOT)/src",
+				);
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.timmccoy.EZScoring;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/EZScoring-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		132E25F7E58E1BC5516A304F /* Build configuration list for PBXProject "EZScoring" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4442F5B99E9DFA1DE7CAE2D8 /* Debug */,
+				AA81C6F6992311236C55B363 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		318D9A0FDA6D96C28A05F6BA /* Build configuration list for PBXNativeTarget "EZScoring" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				607B9D65660EA5473F4AB7FF /* Debug */,
+				D6018E3837CB72F6DC9FE553 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AD9E2BC59A7E9477635C33CE /* Project object */;
+}

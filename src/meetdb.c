@@ -1,5 +1,5 @@
 /*****************************************************************************
-/*   meetdb.c -- EZScore 2.0: a meet is a SQLite database.
+/*   meetdb.c -- EZScoring 2.0: a meet is a SQLite database.
 /*
 /*   meetdb_save() writes the engine's meet (events, divisions, teams,
 /*   competitors, scores, meet settings, aliases) into one SQLite file.
@@ -14,7 +14,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sqlite3.h>
-#include "ezscore.h"
+#include "ezscoring.h"
 #include "editcmd.h"
 #include "sendhelp.h"
 #include "keyword.h"
@@ -22,7 +22,7 @@
 #include "srtprnt.h"
 #include "meetdb.h"
 #include "cformat.h"
-#include "ezscore.ext"
+#include "ezscoring.ext"
 
 #define SCHEMA_VERSION "1"
 
@@ -229,14 +229,14 @@ int meetdb_load(char *filename)
       sqlite3_prepare_v2(db, "SELECT value FROM meta WHERE key='schema_version'", -1, &st, NULL) != SQLITE_OK ||
       sqlite3_step(st) != SQLITE_ROW)
     {
-    (void)eprintf("'%s' is not an EZScore meet file.\n", filename);
+    (void)eprintf("'%s' is not an EZScoring meet file.\n", filename);
     sqlite3_close(db);
     return (0);
     }
   sqlite3_finalize(st);
   {
   char *td = getenv("TMPDIR");
-  (void)snprintf(script, sizeof script, "%s/ezscore_load_XXXXXX", (td && *td) ? td : "/tmp");
+  (void)snprintf(script, sizeof script, "%s/ezscoring_load_XXXXXX", (td && *td) ? td : "/tmp");
   }
   fd = mkstemp(script);
   if (fd < 0 || !(f = fdopen(fd, "w")))

@@ -1,4 +1,4 @@
-# EZScore2 template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # archery: one 70 m round shot as two halves of 36 arrows (top score 360 each); compound shoots 50 m
 e 1 "Half 1"
 e 2 "Half 2"
