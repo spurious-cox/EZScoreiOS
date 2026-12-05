@@ -535,23 +535,17 @@ int process_keyword(char *line)
       return (r_val);
       }
     else if (++r_val && (!strncmp(lower, "team", MAX(strlen(lower), 4))))
-      {
-      if (!display_teams(line + j))
-        {
-        (void)eprintf("Team number is required.\n", TLEN);
-        if (autohelp)
-          (void)send_help("team");
-        }
+      { /* 2.4-r44: TEAM is the same command as t */
+      static char  tl[ILEN];
+      (void)sprintf(tl, "t %.*s", (int) (ILEN - 4), line + j);
+      (void)editcmd(tl);
       return (r_val);
       } 
     else if (++r_val && (!strncmp(lower, "division", MAX(strlen(lower), 3))))
-      {
-      if (!display_divs(line + j))
-        {
-        (void)eprintf("Division number is required.\n", TLEN);
-        if (autohelp)
-          (void)send_help("division");
-        }
+      { /* 2.4-r44: DIVision is the same command as d */
+      static char  dl[ILEN];
+      (void)sprintf(dl, "d %.*s", (int) (ILEN - 4), line + j);
+      (void)editcmd(dl);
       return (r_val);
       } 
     else if (++r_val && (!strncmp(lower, "printername", MAX(strlen(lower), 11))))

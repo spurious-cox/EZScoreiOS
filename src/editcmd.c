@@ -351,12 +351,30 @@ int editcmd(char *input)
       if (gettoken(sarray, token, &j, 0))
         { 
         /* 2.0: a division number alone, or part of a title, shows members */
+        /* 2.4-r44: a number with no quoted title reports: [event#] [-all] [-statistics] */
         {
         int  numeric = (strspn(token, "0123456789.") == strlen(token));
-        if (numeric && !gettoken(sarray, buffer, &j, 1))
+        if (numeric && !strpbrk(b, "\"'"))
           {
+          int  ev = 0, all = 0, st = 0, bad = 0;
+          while (gettoken(sarray, buffer, &j, 0))
+            {
+            if (!strncmp(buffer, "-all", MAX(strlen(buffer), 4)))
+              all++;
+            else if (!strncmp(buffer, "-statistics", MAX(strlen(buffer), 4)))
+              st++;
+            else if (strspn(buffer, "0123456789") == strlen(buffer))
+              ev = atoi(buffer);
+            else
+              bad = 1;
+            }
           (void)capture_sub(token, &t_int, &t_intsub);
-          (void)show_division_members(t_int, t_intsub);
+          if (bad)
+            continu = eprintf("A division title must be in quotes; after the number give an event number, -all or -statistics.\n");
+          else if (ev < 0 || ev > eventcount + 1)
+            continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n", ev, eventcount + 1);
+          else
+            (void)show_division_members(t_int, t_intsub, ev, all, st);
           break;
           }
         if (!numeric)
@@ -367,7 +385,7 @@ int editcmd(char *input)
           if (!nf)
             continu = eprintf("No division matches '%s'.\n", b);
           for (q = 0; q < nf; q++)
-            (void)show_division_members(found[q]->td_number, found[q]->td_subnumber);
+            (void)show_division_members(found[q]->td_number, found[q]->td_subnumber, 0, 0, 0);
           break;
           }
         }
@@ -384,9 +402,10 @@ int editcmd(char *input)
       }
     else
       {
-      list_echo = 1;
-      list_divisions();
-      list_echo = 0;
+      if (ISdiv(first_div))
+        (void)display_divs("");           /* 2.4-r44: the same list as DIVision */
+      else
+        list_divisions();
       break;
       }
     if (t_int > 0)
@@ -426,13 +445,30 @@ int editcmd(char *input)
       if (gettoken(sarray, token, &j, 0))
         { 
         /* 2.0: a team number, name or country code alone shows its members */
-        if (!gettoken(sarray, buffer, &j, 1))
+        /* 2.4-r44: with no quoted title it reports: [event#] [-all] [-statistics] */
+        if (!strpbrk(b, "\"'"))
           {
           int tn = team_find(token);
-          if (tn > 0)
-            (void)show_team_members(tn);
-          else
+          int ev = 0, all = 0, st = 0, bad = 0;
+          while (gettoken(sarray, buffer, &j, 0))
+            {
+            if (!strncmp(buffer, "-all", MAX(strlen(buffer), 4)))
+              all++;
+            else if (!strncmp(buffer, "-statistics", MAX(strlen(buffer), 4)))
+              st++;
+            else if (strspn(buffer, "0123456789") == strlen(buffer))
+              ev = atoi(buffer);
+            else
+              bad = 1;
+            }
+          if (tn <= 0)
             continu = eprintf("No team matches '%s'.\n", token);
+          else if (bad)
+            continu = eprintf("A team title must be in quotes; after the team give an event number, -all or -statistics.\n");
+          else if (ev < 0 || ev > eventcount + 1)
+            continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n", ev, eventcount + 1);
+          else
+            (void)show_team_members(tn, ev, all, st);
           break;
           }
         (void)capture_sub(token, &t_int, &t_intsub);
@@ -446,9 +482,10 @@ int editcmd(char *input)
       }
     else
       {
-      list_echo = 1;
-      list_teams();
-      list_echo = 0;
+      if (ISteam(first_team))
+        (void)display_teams("");          /* 2.4-r44: the same list as TEAM */
+      else
+        list_teams();
       break;
       }
     if (t_int > 0)

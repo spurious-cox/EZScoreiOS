@@ -8,7 +8,7 @@
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r42, December 2026):
+/*   RECONSTRUCTION (Version 2.4-r44, December 2026):
 /*   r9: fixed a 1993 crash on single word competitor names (strrchr
 /*       NULL dereference in editcmd.c and keyword.c).
 /*   r10: screen paging is off by default (screensize 999); terminals
@@ -69,6 +69,12 @@
 /*        line (Did you mean ...) for Return to confirm.
 /*   r38: file messages show the leaf name only; iPad: .lastmeet lives in
 /*        the Meets folder.
+/*   r44: d and t (and DIVision and TEAM, now the same commands) list with
+/*        counts, show members in the member report, and take an event
+/*        number, -all and -statistics after the number; a title must be
+/*        in quotes to define or rename.
+/*   r43: a line with an unclosed quote no longer runs past the end of the
+/*        line buffer (it crashed the program).
 /*   r42: HELPMode [short|long] toggles one-sentence help (remembered).
 /*   r41: ZEROscores [d|t|comp#...] sets scores to zero after asking.
 /*   r40: bare '<' shows a meet in the meet folder by name on the iPad too.
@@ -2609,16 +2615,19 @@ static int zero_scores_cmd(char *line, int j)
 /* 2.4-r27: ABout c|t|d <#> displays everything known about one      */
 /* competitor, team, or division                                      */
 /* highest all around score first; equal scores by competitor number */
+static int  about_ev = -1;     /* event index a d or t report shows; -1 = all around */
+
 static int compare_all_around(const void *j, const void *i)
   {
   comp_ptr  a = *(comp_ptr *) j;
   comp_ptr  b = *(comp_ptr *) i;
-  double    diff = CSCORE(b, eventcount) - CSCORE(a, eventcount);
+  int       ev = (about_ev < 0) ? eventcount : about_ev;
+  double    diff = CSCORE(b, ev) - CSCORE(a, ev);
 
   if (lowscore)
     {
-    double  ra = rank_score(a, eventcount);
-    double  rb = rank_score(b, eventcount);
+    double  ra = rank_score(a, ev);
+    double  rb = rank_score(b, ev);
 
     if (ra != rb)
       return ((ra > rb) ? 1 : -1);
@@ -2645,6 +2654,16 @@ static int compare_div_all_around(const void *j, const void *i)
   return (compare_all_around(j, i));
   } /* compare_div_all_around */
 
+
+static int about_idx(void)
+  {
+  return ((about_ev < 0) ? eventcount : about_ev);
+  } /* about_idx */
+
+static char *about_label(void)
+  {
+  return ((about_ev < 0 || about_ev >= eventcount) ? "AA" : e_names[about_ev]);
+  } /* about_label */
 
 static int about_cmd(char *line, int j)
   {
@@ -2732,12 +2751,12 @@ static int about_cmd(char *line, int j)
         c = order[q];
         if (q > 0 && c->div_info != order[q - 1]->div_info)
           (void)tprintf("\n");
-        (void)tprintf("   %03d %s %s in [%d.%d] %s  AA %7.3lf  %s\n",
+        (void)tprintf("   %03d %s %s in [%d.%d] %s  %s %7.3lf  %s\n",
                       c->comp_number, c->name,
                       sp1(full_name_len - strlen(c->name)),
                       c->div_info->td_number, c->div_info->td_subnumber,
-                      c->div_info->td_name, CSCORE(c, eventcount),
-                      CPOS(c, eventcount));
+                      c->div_info->td_name, about_label(),
+                      CSCORE(c, about_idx()), CPOS(c, about_idx()));
         }
       free(order);
       }
@@ -2768,12 +2787,12 @@ static int about_cmd(char *line, int j)
       for (q = 0; q < n; q++)
         {
         c = order[q];
-        (void)tprintf("   %03d %s %s of %s %s AA %7.3lf  %s\n",
+        (void)tprintf("   %03d %s %s of %s %s %s %7.3lf  %s\n",
                       c->comp_number, c->name,
                       sp1(full_name_len - strlen(c->name)),
                       c->team_info->td_name,
                       sp2(team_len - strlen(c->team_info->td_name)),
-                      CSCORE(c, eventcount), CPOS(c, eventcount));
+                      about_label(), CSCORE(c, about_idx()), CPOS(c, about_idx()));
         }
       free(order);
       }
@@ -2783,20 +2802,52 @@ static int about_cmd(char *line, int j)
   return (1);
   } /* about_cmd */
 
-/* 2.0: 't <number|name|country code>' shows the team and its members */
-int show_team_members(int teamno)
+/* 2.0: 't <number|name|country code>' shows the team and its members.   */
+/* 2.4-r44: event is 1 to the all around (0 = all around), all shows every */
+/* event then the all around, stat adds the statistics.                    */
+int show_team_members(int teamno, int event, int all, int stat)
   {
   static char  tline[ILEN];
+  int          e, e1, e2, r = 1;
+  e1 = e2 = (event > 0) ? event : eventcount + 1;
+  if (all)
+    {
+    e1 = 1;
+    e2 = eventcount + 1;
+    }
   (void)sprintf(tline, "t %d", teamno);
-  return (about_cmd(tline, 0));
+  for (e = e1; e <= e2; e++)
+    {
+    about_ev = e - 1;
+    r = about_cmd(tline, 0);
+    about_ev = -1;
+    if (stat)
+      (void)stat_team(teamno, 0, e, 1);
+    }
+  return (r);
   } /* show_team_members */
 
-/* 2.0: 'd <number|name>' shows the division and its members */
-int show_division_members(int div, int sub)
+/* 2.0: 'd <number|name>' shows the division and its members (see above) */
+int show_division_members(int div, int sub, int event, int all, int stat)
   {
   static char  dline[ILEN];
+  int          e, e1, e2, r = 1;
+  e1 = e2 = (event > 0) ? event : eventcount + 1;
+  if (all)
+    {
+    e1 = 1;
+    e2 = eventcount + 1;
+    }
   (void)sprintf(dline, "d %d.%d", div, sub);
-  return (about_cmd(dline, 0));
+  for (e = e1; e <= e2; e++)
+    {
+    about_ev = e - 1;
+    r = about_cmd(dline, 0);
+    about_ev = -1;
+    if (stat)
+      (void)stat_division(div, sub, e, 1);
+    }
+  return (r);
   } /* show_division_members */
 
 /* 2.4-r25: DELete removes a stored file, after asking */
@@ -3361,7 +3412,7 @@ static int run_typed_line(char *line)
   seg = all;
   for (c = all; ; c++)
     {
-    if (q)
+    if (q && *c)              /* 2.4-r43: an unclosed quote ends at the end of the line */
       {
       if (*c == q)
         q = '\0';

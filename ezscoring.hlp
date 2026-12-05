@@ -76,14 +76,22 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  Examples:  comp ab1 1 1 "Ann Lee"
             comp ab2 1 1 "Bo Ray" 150 9.5 8.0
 'd'
- d [<div#>[.sub] <"title"> [limit [base]]]   define or list divisions.
- d alone lists the divisions.  d <div#> (or part of a title) lists that
- division's competitors in place order.  With a title it defines the
- division: the number may carry a sub-division (2.1), limit is how many
- competitor numbers the division holds and base is the number before the
- first (so 100 100 gives 101 to 200).  A later division with no base
- continues after the previous one; RANGe shows the result.
+ d [<div#>[.sub] <"title"> [limit [base]]]   define, list or report divisions;
+ DIVision is the same command.  d alone lists the divisions with their
+ competitor counts.  With a quoted title it defines the division: the
+ number may carry a sub-division (2.1), limit is how many competitor
+ numbers the division holds and base is the number before the first (so
+ 100 100 gives 101 to 200).  A later division with no base continues after
+ the previous one; RANGe shows the result.  RENAME a division by defining
+ it again with a new quoted title.
+ d <div#>[.sub] [event#|-all] [-statistics]   (or part of a title) reports
+ the division: its competitors in place order with their team, score and
+ place (T marks a tie).  The default is the all around; give an event
+ number for one event, or -all for every event followed by the all
+ around.  -statistics adds the division's statistics.  A title must be in
+ quotes; without quotes the words after the number are the options.
  Examples:  d 1 "Level 1" 100 100     d 2 "Level 2" 100 200     d 1
+            d 1 3     d 1 -all     division 1 -statistics
 'e'
  e [<event#> <"title">]   define or list events.  e alone lists the
  events; with a number and a title it defines that event.  Define the
@@ -95,14 +103,20 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  EVent [<event#> <"title">]   define or list events; the same as the single
  character command 'e'.  EVents is accepted too.
 't'
- t [<team#> <"title"> ["info"]]   define or list teams.  t alone lists
- the teams with their coaches; t <#|name|code> shows that team's members
- by division, then all around; with a number and a title it defines the
- team.  The info is the coach's name, optionally followed by an email
- address in angle brackets, all inside the quotes.  It is shown in the
- team list and saved with the meet.
+ t [<team#> <"title"> ["info"]]   define, list or report teams; TEAM is the
+ same command.  t alone lists the teams with their competitor counts and
+ team scores.  With a quoted title it defines the team (define it again to
+ rename it).  The info is the coach's name, optionally followed by an
+ email address in angle brackets, all inside the quotes.  It is shown in
+ the team report and saved with the meet.
+ t <#|name|code> [event#|-all] [-statistics]   reports the team: its
+ members by division, then all around, with each competitor's score and
+ place.  Give an event number to show that event, or -all for every event
+ followed by the all around.  -statistics adds the team's statistics.  A
+ title must be in quotes; without quotes the words after the team are the
+ options.
  Examples:  t 1 "Skyline Gymnastics" "Dana Whitaker <dana@example.com>"
-            t 1     t
+            t     t 1     t 1 2     team 1 -all
 'x'
  x <comp#>   scratch a competitor: remove the competitor and all of
  their scores from the meet.  Use the competitor number shown by / or
@@ -230,13 +244,8 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  is ordered by all around score, highest first.  COACh alone lists every
  team; COACh <team#> and COACh <team#> -all are the same full table.
 'DIVision'
- DIVision [div#[.sub] [event#|-all] [-statistics]]   with no number, list
- the divisions with their competitor counts and visibility.  With a
- division number, list its competitors in place order with their team,
- score and place (T marks a tie).  The default is the all around; give an
- event number for one event, or -all for every event followed by the all
- around.
- -statistics adds the division's statistics.
+ DIVision   the same command as d: define, list or report divisions.  See d.
+ Examples:  division 1     division 1 3     division 1 -all -statistics
 'MOVe'
  MOVe <comp#> <div#>[.sub]   move a competitor to another division.
 'ZEROscores'
@@ -265,12 +274,8 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  Shows zero/value counts, sum, min, max, average, mode, median and
  standard deviation.  Without an event the all around is used.
 'TEAM'
- TEAM [team# [event#|-all] [-statistics]]   with no number, list the
- teams with their competitor counts, visibility and team score.  With a
- team number, list that team's members by all around score, showing each
- competitor's division, score and place.  Give an event number to rank
- the members on that event, or -all for every event.  -statistics adds
- the team's statistics.
+ TEAM   the same command as t: define, list or report teams.  See t.
+ Examples:  team 1     team 1 3     team 1 -all -statistics
 'VERify'
  VERify [-initialize]   list, event by event, the visible competitors
  whose most recent score entry was for that event, with their scores,
