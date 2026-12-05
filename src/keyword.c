@@ -1475,6 +1475,7 @@ int process_keyword(char *line)
     else if (++r_val && (!strncmp(lower, "credits", MAX(strlen(lower), 4))))
       {
       credits();
+      background();
       return (r_val);
       } /* credits */
 

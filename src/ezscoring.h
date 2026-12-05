@@ -224,6 +224,7 @@ typedef struct aliasinfo
   int   compute_team_scores  (int display);
   int   continue_y_n         (void);
   void  credits              (void);
+  void  background           (void);
   int   delete_comp_member   (comp_ptr comp);
   int   delete_div_member    (comp_ptr comp);
   int   delete_team_member   (comp_ptr comp);

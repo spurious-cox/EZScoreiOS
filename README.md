@@ -8,6 +8,13 @@ Type `help` in the app for the topics and `help -all` for everything; this page 
 organized the same way. Command history (the up and down buttons beside the
 command field, the last 100 commands) is kept between launches.
 
+## Background
+
+In 1990 my preteen daughter started gymnastics at a local gym.  As she progressed in ability she started entering internal gym competitions. As the gym progressed they started entering meets with other clubs. Back then scoring was all done by hand or rudimentary spreadsheets.
+EZScore began in 1993 as a gymnastics scoring program. It was birthed on Amiga, and transitioned to Apple Macintosh for portability, written and copyrighted by me. It scored competitions from a command line: events, divisions and teams were defined first, scores were typed against competitor numbers, and reports (standings, awards, labels, rosters) came out as text. I sold a few copies, and even went to other club locations to do scoring. Eventually my daughter stopped gymnastics and EZScore languished.
+
+In 2026 the program was brought back and renamed EZScoring because it was changed to permit other points based competitions besides the original gymnastics. (see below)  EZScoring now uses a modern SQLite database with the '.ez2' extension but also accepts, imports and exports plain text files with the '.ez' extension, and is used for program templates and examples. Every meet is then converted '.ez2' for saves and reuse. It is both a native Mac app and iPad app built on the same scoring engine.
+
 ## Your meets
 
 - Meets are kept in the app's `Meets` folder, which the Files app shows under On
