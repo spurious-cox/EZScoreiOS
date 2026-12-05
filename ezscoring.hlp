@@ -27,7 +27,7 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  file SAVe, '>' and the quit prompt save into.
  With no name, < offers the last meet that was read or saved: it shows
  Did you mean "< name" and puts that on the entry line; press Return to read it.
- Examples:  < fullmeet     < gymnastics_women     <
+ Examples:  < saturday     read saturday     <
 '>'
  > [filename]   save the meet; the same as SAVe.  With a name the meet
  is written to that file and, for a .ez2 database, that file becomes the
