@@ -442,9 +442,10 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  -save [name]       write the current setup as a template; with no name
                     update the template in use.
  -delete <name>     delete a template file.
- Replacing or deleting a template asks first.  A saved meet records its
- template; while one is in use REAd and < still load files normally and
- the file's setup overrules the template's.
+ A line starting #! in a template is a note: it is shown after the template
+ loads (a plain # line is skipped).  Replacing or deleting a template asks
+ first.  A saved meet records its template; while one is in use REAd and <
+ still load files normally and the file's setup overrules the template's.
 '= program ='
 'AUTOhelp'
  AUTOhelp [on|off]   toggle: when on (the default), a command given wrong or

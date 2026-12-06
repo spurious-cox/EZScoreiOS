@@ -1877,6 +1877,9 @@ int print_roster(char *print_file, int columns, int together)
 int process_file(char *fname)
   {
   static              int j;
+  char               *notes[64];        /* 2.4-r48: #! lines, shown after the load */
+  int                 nnotes = 0;
+  int                 k;
   int                 loop_on_infile;
   int                 err_save;
   int                 warn_save;
@@ -1894,6 +1897,7 @@ int process_file(char *fname)
       cformat_suspend(1);               /* meet files hold canonical c lines */
       loop_on_infile = 1;
       comps_noted = 0;
+      nnotes = 0;
       while (loop_on_infile && (fname = fget_data(data, buffer)) != NULL)
         {
         if (*fname)
@@ -1903,19 +1907,27 @@ int process_file(char *fname)
               (void)strcpy(fname, ex); }
           /* printf("'%s'\n",fname); */
           if (*fname == '#')
-            ;                           /* 2.0: comment lines in a meet file are not echoed */
+            {                           /* 2.0: comment lines in a meet file are not echoed */
+            if ((fname[1] == '!') && (nnotes < 64))
+              {                         /* 2.4-r48: except #! lines, shown after the load */
+              notes[nnotes] = (char *) malloc(strlen(fname) + 1);
+              if (notes[nnotes])
+                (void)strcpy(notes[nnotes++], fname + 2 + (fname[2] == ' '));
+              }
+            }
           else
             loop_on_infile = editcmd(fname);
           }
         }
       (void) fclose(data);
       cformat_suspend(0);
-      if (comps_noted)                  /* repeat the d and t listings after the competitor notes */
+      comps_noted = 0;
+      for (k = 0; k < nnotes; k++)      /* 2.4-r48: the file's #! notes */
         {
-        list_divisions();
-        list_teams();
-        comps_noted = 0;
+        (void)printf("%s\n", notes[k]);
+        free(notes[k]);
         }
+      nnotes = 0;
       if (err_save != num_errors)
         (void)printf("*** %d ERRORS ENCOUNTERED DURING '<' COMMAND ***\n",
                      num_errors - err_save);

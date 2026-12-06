@@ -224,11 +224,6 @@ int editcmd(char *input)
         m = strlen((b) ? b + 1 : comp_name);
         if (m > last_name_len)
           last_name_len = m;
-        if (!IScomp(first_comp))        /* first competitor: show the d and t listings first */
-          {
-          list_divisions();
-          list_teams();
-          }
         m = add_comp(k, subk, l, subl, comp_name, custom_num, sarray+j); /* pass remainder too */
         if (m > 0) 
           {
