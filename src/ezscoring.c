@@ -8,7 +8,7 @@
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r47, December 2026):
+/*   RECONSTRUCTION (Version 2.4-r48, December 2026):
 /*   r9: fixed a 1993 crash on single word competitor names (strrchr
 /*       NULL dereference in editcmd.c and keyword.c).
 /*   r10: screen paging is off by default (screensize 999); terminals
@@ -69,6 +69,7 @@
 /*        line (Did you mean ...) for Return to confirm.
 /*   r38: file messages show the leaf name only; iPad: .lastmeet lives in
 /*        the Meets folder.
+/*   r48: bundled dressage example (16 riders, three judges' percentages).
 /*   r47: a #! line in a file is shown after the file loads (template notes); the
 /*        d and t listings no longer print on a load (the NOTE lines say it).
 /*   r46: bundled dressage template (USEF tests, one event per judge).

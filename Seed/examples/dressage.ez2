@@ -1,0 +1,40 @@
+# EZScoring meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
+# example: setup, competitors and scores. Scores are one value per event (Judge C, E, B), each the judge's percentage for the test.
+# The all-around total is the sum of the judges, so the highest total is the highest average percentage.
+e 1 "Judge C"
+e 2 "Judge E"
+e 3 "Judge B"
+d 1.0 "Introductory Level" 	100 0
+d 2.0 "Training Level" 	100 100
+d 3.0 "First Level" 	100 200
+d 4.0 "Second Level" 	100 300
+d 5.0 "Third Level" 	100 400
+d 6.0 "Fourth Level" 	100 500
+t 1 "Oak Hollow Stables" "Karen Whitfield <karen.whitfield.ezs@gmail.com>"
+t 2 "Windsong Farm" "Paul Tanaka <paul.tanaka.ezs@gmail.com>"
+t 3 "Silver Creek Equest." "Ana Duarte <ana.duarte.ezs@gmail.com>"
+t 4 "Hidden Valley Dress." "Greg Olsen <greg.olsen.ezs@gmail.com>"
+t 5 "Rancho Verde" "Lila Moreno <lila.moreno.ezs@gmail.com>"
+meet "Spring Dressage Show - USEF Tests"
+host "Santa Barbara, CA"
+method 0 3
+seed 3
+highscore 100
+break on
+# custom#   div team "competitor"  number  scores
+c 600001   1.0   1  "Emma Hart - Clover"  001  62.440 62.477 63.869
+c 600002   1.0   2  "Noah Reyes - Biscuit"  002  61.125 62.636 62.458
+c 600003   1.0   3  "Ava Lindgren - Pepper"  003  70.592 71.323 71.473
+c 600004   2.0   4  "Mia Castellano - Ranger"  101  70.358 68.972 70.469
+c 600005   2.0   5  "Ella Brandt - Willow"  102  63.596 62.127 63.588
+c 600006   2.0   1  "Owen Park - Domino"  103  69.940 68.063 68.228
+c 600007   3.0   2  "Grace Nakamura - Sterling"  201  74.476 73.979 74.758
+c 600008   3.0   3  "Lucy Everly - Maple"  202  65.468 66.525 67.393
+c 600009   3.0   4  "Jack Fairchild - Ember"  203  64.335 66.011 65.321
+c 600010   4.0   5  "Sophie Calloway - Duchess"  301  66.028 68.773 67.383
+c 600011   4.0   1  "Liam Dunmore - Atlas"  302  65.662 66.409 66.060
+c 600012   4.0   2  "Chloe Ingram - Rhapsody"  303  62.423 63.398 62.798
+c 600013   5.0   3  "Hannah Voss - Vienna"  401  68.559 65.927 66.572
+c 600014   5.0   4  "Ethan Quimby - Marquis"  402  72.032 72.187 70.216
+c 600015   6.0   5  "Isabel Ashby - Cadenza"  501  62.210 61.890 64.513
+c 600016   6.0   1  "Lena Bellamy - Fidelio"  502  70.052 72.131 71.522
