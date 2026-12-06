@@ -8,7 +8,7 @@
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r50, December 2026):
+/*   RECONSTRUCTION (Version 2.4-r56, December 2026):
 /*   r9: fixed a 1993 crash on single word competitor names (strrchr
 /*       NULL dereference in editcmd.c and keyword.c).
 /*   r10: screen paging is off by default (screensize 999); terminals
@@ -69,6 +69,12 @@
 /*        line (Did you mean ...) for Return to confirm.
 /*   r38: file messages show the leaf name only; iPad: .lastmeet lives in
 /*        the Meets folder.
+/*   r56: EXAmples prints the  < path  line again; the closing 'example template' line is gone.
+/*   r55: EXAmples no longer prints the  < path  line (-install does it).
+/*   r54: the other EXAmples lines (load path, closing line) start with '# ' too.
+/*   r53: printed #! notes start with '# ' so they read as comments.
+/*   r52: EXAmples <name> -install loads the example as a new meet.
+/*   r51: EXAmples <name> prints the exact  < path  that loads the example.
 /*   r50: EXAmples <name> also shows the example's #! notes.
 /*   r49: the dressage example tells, in #! notes, how to see its scores.
 /*   r48: bundled dressage example (16 riders, three judges' percentages).
@@ -2130,7 +2136,9 @@ static void list_examples(void)
     (void)printf("These are example templates with scores.  EXAmples <name> shows one.\n");
   } /* list_examples */
 
-static void show_example(char *name)
+static int start_meet_from(char *path);
+
+static void show_example(char *name, int install)
   {
   static char  line[TLEN];
   char         dir[TLEN], path[TLEN * 2];
@@ -2197,12 +2205,14 @@ static void show_example(char *name)
     }
   (void)fclose(f);
   (void)printf("  %d competitors, %d with scores\n", comps, scored);
+  (void)printf("# To load it as a meet:  < %s\n", path);
   for (k = 0; k < nn; k++)
     {
-    (void)printf("%s\n", notes[k]);
+    (void)printf("# %s\n", notes[k]);
     free(notes[k]);
     }
-  (void)printf("This is an example template with scores.\n");
+  if (install)                          /* 2.4-r52: EXAmples <name> -install */
+    (void)start_meet_from(path);
   } /* show_example */
 
 /* 2.0: EXPort -template [file].  With a file name the meet's setup (what a   */
@@ -2397,6 +2407,14 @@ static int template_meet_file(char *name)
     return (0);
     }
   (void)fclose(f);
+  return (start_meet_from(path));
+  } /* template_meet_file */
+
+/* 2.4-r52: start a new meet from a template or example file.             */
+static int start_meet_from(char *path)
+  {
+  static char  qbuf[(TLEN * 2) + 4];
+
   if (needs_to_update)
     {
     (void)ez_wprintf("The current meet has unsaved changes.  Discard it and start from the template?\n");
@@ -2417,7 +2435,7 @@ static int template_meet_file(char *name)
   (void)strcpy(current_template, path);
   (void)printf("New meet started from template '%s'.  SAVe <name> to keep it.\n", leaf(path));
   return (1);
-  } /* template_meet_file */
+  } /* start_meet_from */
 
 /* 2.0: after REAd the meet's database is the working file.  A .ez2 is    */
 /* already one; a text meet (.ez) is saved at once as a .ez2 of the same   */
@@ -2982,7 +3000,11 @@ static int meet_file_cmd(char *line)
     if (!gettoken(line, mtoken, &j, 0) || !strcmp(mtoken, "-list"))
       list_examples();
     else
-      show_example(mtoken);
+      {
+      char  opt[ILEN];
+      int   inst = (gettoken(line, opt, &j, 0) && !strncmp(opt, "-install", MAX(strlen(opt), 2)));
+      show_example(mtoken, inst);
+      }
     return (1);
     }
   if (!strncmp(mtoken, "read", MAX(strlen(mtoken), 3)))

@@ -662,9 +662,11 @@ load files normally: the file's setup overrules the template's where they differ
 
 ### EXAmples
 
-`EXAmples [name|-list]` lists the ready-made example meets in the `examples` folder;
+`EXAmples [name [-install]|-list]` lists the ready-made example meets in the `examples` folder;
 `EXAmples <name>` shows one's setup and how many competitors it has, with how many
-have scores. They are example templates with scores; nothing is loaded.
+have scores. They are example templates with scores; nothing is loaded unless you add
+`-install`, as in `EXAmples dressage -install`, which loads the example as a new meet
+(the example file is unchanged; `SAVe <name>` saves the loaded meet as your own).
 
 ## Source
 

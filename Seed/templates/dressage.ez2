@@ -3,9 +3,9 @@
 # The all-around total is the sum of the judges, so the highest total is the highest average percentage.
 #
 #! What this template does not do:
-#! - It has no coefficients or errors of course.  Work out each judge's percentage on the score
-#!   sheet first, then enter the percentage.
-#! - USEF breaks ties by collective marks.  This template cannot, so break ties by hand.
+#! - It has no coefficients or errors of course.  Work out each judge's 
+#!   percentage on the scoresheet first, then enter the percentage.
+#! - USEF breaks ties by collective marks.  This template cannot, break ties by hand.
 #! - For one or two judges, delete the unused event lines (e 2 / e 3) below.
 #! - To enter one final score instead, put the judges in square brackets, for example
 #!   101 [ 66.5 67.2 65.9 ] averages them into one event.

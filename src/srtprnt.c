@@ -1924,7 +1924,7 @@ int process_file(char *fname)
       comps_noted = 0;
       for (k = 0; k < nnotes; k++)      /* 2.4-r48: the file's #! notes */
         {
-        (void)printf("%s\n", notes[k]);
+        (void)printf("# %s\n", notes[k]);
         free(notes[k]);
         }
       nnotes = 0;

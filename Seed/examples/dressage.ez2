@@ -1,10 +1,8 @@
-# EZScoring meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
-# example: setup, competitors and scores. Scores are one value per event (Judge C, E, B), each the judge's percentage for the test.
+# EZScoring meet text: plain text, edit freely, give it the .ez2 extension.  
 # The all-around total is the sum of the judges, so the highest total is the highest average percentage.
 #! This example has scores: each rider has Judge C, Judge E and Judge B percentages.
-#! To see them, load this file as a meet with  <  and its file name, then type  d 2 -all  for
-#! the Training Level standings by judge and all around, or  d 1 -all  to  d 6 -all  for the other
-#! levels.  SAVe <name> keeps the meet.
+#! Load them with EXAmples dressage -install then use d 2 -all for the Training Level standings
+#! by judge and all around, or d 1 -all to d 6 -all for the other levels.
 e 1 "Judge C"
 e 2 "Judge E"
 e 3 "Judge B"
@@ -14,11 +12,11 @@ d 3.0 "First Level" 	100 200
 d 4.0 "Second Level" 	100 300
 d 5.0 "Third Level" 	100 400
 d 6.0 "Fourth Level" 	100 500
-t 1 "Oak Hollow Stables" "Karen Whitfield <karen.whitfield.ezs@gmail.com>"
-t 2 "Windsong Farm" "Paul Tanaka <paul.tanaka.ezs@gmail.com>"
-t 3 "Silver Creek Equest." "Ana Duarte <ana.duarte.ezs@gmail.com>"
-t 4 "Hidden Valley Dress." "Greg Olsen <greg.olsen.ezs@gmail.com>"
-t 5 "Rancho Verde" "Lila Moreno <lila.moreno.ezs@gmail.com>"
+t 1 "Oak Hollow Stables" "Karen Whitfield <karenw.ezs@gmail.com>"
+t 2 "Windsong Farm" "Paul Tanaka <pault.ezs@gmail.com>"
+t 3 "Silver Creek Equest." "Ana Duarte <anad.ezs@gmail.com>"
+t 4 "Hidden Valley Dress." "Greg Olsen <grego.ezs@gmail.com>"
+t 5 "Rancho Verde" "Lila Moreno <lilam.ezs@gmail.com>"
 meet "Spring Dressage Show - USEF Tests"
 host "Santa Barbara, CA"
 method 0 3

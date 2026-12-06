@@ -316,16 +316,20 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  DELfile <file>     delete a file from ~/.EZScoring.  You are asked to
  confirm before anything is removed.
 'EXAmples'
- EXAmples [name|-list]
+ EXAmples [name [-install]|-list]
  Examples are ready-made meets (a template's setup and competitors with
  scores added), kept as plain text in ~/.EZScoring/examples.
  EXAmples           list the examples.
  EXAmples <name>    show an example's events, divisions, teams and settings
                     and how many competitors it has and how many have scores,
-                    then the example's #! notes.
+                    the exact  < path  that loads it as a meet, and the
+                    example's #! notes.
+ EXAmples <name> -install
+                    also load the example as a new meet (like TEMplate), so
+                    nothing needs to be typed or pasted.  The example file is
+                    unchanged; SAVe <name> saves the loaded meet as your own.
  -list              list the examples.
- The examples are example templates with scores.  Nothing is loaded and
- no meet changes.
+ Without -install nothing is loaded and no meet changes.
 'EXPort'
  EXPort <filename>  write a tab separated export of all data.
  EXPort -text [-NOSCores] [-NOSEtup] <filename>   write the meet as plain
