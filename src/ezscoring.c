@@ -8,7 +8,7 @@
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r49, December 2026):
+/*   RECONSTRUCTION (Version 2.4-r50, December 2026):
 /*   r9: fixed a 1993 crash on single word competitor names (strrchr
 /*       NULL dereference in editcmd.c and keyword.c).
 /*   r10: screen paging is off by default (screensize 999); terminals
@@ -69,6 +69,7 @@
 /*        line (Did you mean ...) for Return to confirm.
 /*   r38: file messages show the leaf name only; iPad: .lastmeet lives in
 /*        the Meets folder.
+/*   r50: EXAmples <name> also shows the example's #! notes.
 /*   r49: the dressage example tells, in #! notes, how to see its scores.
 /*   r48: bundled dressage example (16 riders, three judges' percentages).
 /*   r47: a #! line in a file is shown after the file loads (template notes); the
@@ -2135,7 +2136,8 @@ static void show_example(char *name)
   char         dir[TLEN], path[TLEN * 2];
   char        *ext[3] = { ".ez2", ".ez", "" };
   FILE        *f = NULL;
-  int          e, comps = 0, scored = 0;
+  int          e, comps = 0, scored = 0, nn = 0, k;
+  char        *notes[64];               /* 2.4-r51: the example's #! lines */
 
   examples_dir(dir);
   for (e = 0; e < 3 && !ISfile(f); e++)
@@ -2165,7 +2167,13 @@ static void show_example(char *name)
     }
   while (ISchar(fget_data(f, line)))   /* the setup lines, then a count of the competitors */
     {
-    if (line[0] == 'e' || line[0] == 'd' || line[0] == 't' ||
+    if (line[0] == '#' && line[1] == '!' && nn < 64)
+      {
+      notes[nn] = (char *) malloc(strlen(line) + 1);
+      if (notes[nn])
+        (void)strcpy(notes[nn++], line + 2 + (line[2] == ' '));
+      }
+    else if (line[0] == 'e' || line[0] == 'd' || line[0] == 't' ||
         !strncmp(line, "meet", 4) || !strncmp(line, "host", 4) ||
         !strncmp(line, "method", 6) || !strncmp(line, "seed", 4) ||
         !strncmp(line, "highscore", 9) || !strncmp(line, "fields", 6) ||
@@ -2189,6 +2197,11 @@ static void show_example(char *name)
     }
   (void)fclose(f);
   (void)printf("  %d competitors, %d with scores\n", comps, scored);
+  for (k = 0; k < nn; k++)
+    {
+    (void)printf("%s\n", notes[k]);
+    free(notes[k]);
+    }
   (void)printf("This is an example template with scores.\n");
   } /* show_example */
 

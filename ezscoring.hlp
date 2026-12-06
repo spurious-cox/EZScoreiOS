@@ -321,7 +321,8 @@ EZScoring 2.4 help file (reconstructed June 2026; the original was lost).
  scores added), kept as plain text in ~/.EZScoring/examples.
  EXAmples           list the examples.
  EXAmples <name>    show an example's events, divisions, teams and settings
-                    and how many competitors it has and how many have scores.
+                    and how many competitors it has and how many have scores,
+                    then the example's #! notes.
  -list              list the examples.
  The examples are example templates with scores.  Nothing is loaded and
  no meet changes.

@@ -2,8 +2,9 @@
 # example: setup, competitors and scores. Scores are one value per event (Judge C, E, B), each the judge's percentage for the test.
 # The all-around total is the sum of the judges, so the highest total is the highest average percentage.
 #! This example has scores: each rider has Judge C, Judge E and Judge B percentages.
-#! To see them, type  d 2 -all  for the Training Level standings by judge and all around,
-#! or  d 1 -all  to  d 6 -all  for the other levels.  SAVe <name> keeps this meet.
+#! To see them, load this file as a meet with  <  and its file name, then type  d 2 -all  for
+#! the Training Level standings by judge and all around, or  d 1 -all  to  d 6 -all  for the other
+#! levels.  SAVe <name> keeps the meet.
 e 1 "Judge C"
 e 2 "Judge E"
 e 3 "Judge B"
