@@ -1,5 +1,8 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # competitive cheer: each competitor is a squad (routine entry); teams are the gyms
+#! Competitive cheer example: the cheer template with 28 sample competitors and their scores.
+#! Load it with EXAmples cheer -install then type d 1 -all for the standings by event and all around.
+#! The example file itself is not changed.
 e 1 "Stunts"
 e 2 "Tumbling"
 e 3 "Jumps"

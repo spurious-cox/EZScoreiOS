@@ -1,5 +1,9 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
 # archery: one 70 m round shot as two halves of 36 arrows (top score 360 each); compound shoots 50 m
+#! Archery (70 m round) template: 2 events (Half 1, Half 2) and 3 divisions.
+#! Start a new meet from it with TEMplate archery.
+#! The 30 competitors, teams and the meet name are samples; replace them with your own.
+#! Each score is one value per event, in event order.
 e 1 "Half 1"
 e 2 "Half 2"
 d 1.0 "Recurve Men" 	100 0

@@ -1,5 +1,9 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
 # competitive cheer: each competitor is a squad (routine entry); teams are the gyms
+#! Competitive cheer template: 6 events (Stunts, Tumbling, Jumps, Pyramid, Dance, Overall) and 3 divisions.
+#! Start a new meet from it with TEMplate cheer.
+#! The 28 competitors, teams and the meet name are samples; replace them with your own.
+#! Each score is one value per event, in event order.
 e 1 "Stunts"
 e 2 "Tumbling"
 e 3 "Jumps"

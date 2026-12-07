@@ -1,5 +1,8 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # archery: one 70 m round shot as two halves of 36 arrows (top score 360 each); compound shoots 50 m
+#! Archery (70 m round) example: the archery template with 30 sample competitors and their scores.
+#! Load it with EXAmples archery -install then type d 1 -all for the standings by event and all around.
+#! The example file itself is not changed.
 e 1 "Half 1"
 e 2 "Half 2"
 d 1.0 "Recurve Men" 	100 0

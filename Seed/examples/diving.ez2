@@ -1,5 +1,8 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # diving: each score is the total of the dive list for that board
+#! Diving example: the diving template with 27 sample competitors and their scores.
+#! Load it with EXAmples diving -install then type d 1 -all for the standings by event and all around.
+#! The example file itself is not changed.
 e 1 "1m Board"
 e 2 "3m Board"
 e 3 "Platform"

@@ -1,5 +1,8 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # trampoline: two routines per gymnast; each score is the routine total
+#! Trampoline example: the trampoline template with 26 sample competitors and their scores.
+#! Load it with EXAmples trampoline -install then type d 1 -all for the standings by event and all around.
+#! The example file itself is not changed.
 e 1 "Compulsory"
 e 2 "Optional"
 d 1.0 "Level 5" 	100 0

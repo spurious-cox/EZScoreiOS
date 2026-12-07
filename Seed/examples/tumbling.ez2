@@ -1,5 +1,8 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
 # tumbling: two passes per gymnast; each score is the pass total
+#! Tumbling example: the tumbling template with 28 sample competitors and their scores.
+#! Load it with EXAmples tumbling -install then type d 1 -all for the standings by event and all around.
+#! The example file itself is not changed.
 e 1 "Pass 1"
 e 2 "Pass 2"
 d 1.0 "Level 6" 	100 0

@@ -1,5 +1,9 @@
 # EZScoring meet text: plain text, edit freely, give it the .ez2 extension.
 # template: setup and competitors (no scores). Competitor numbers are unique within the meet.
+#! Men's artistic gymnastics template: 6 events (Floor, Pommel Horse, Still Rings, Vault, Parallel Bars, High Bar) and 2 divisions.
+#! Start a new meet from it with TEMplate gymnastics_men.
+#! The 25 competitors, teams and the meet name are samples; replace them with your own.
+#! Each score is one value per event, in event order.
 e 1 "Floor"
 e 2 "Pommel Horse"
 e 3 "Still Rings"

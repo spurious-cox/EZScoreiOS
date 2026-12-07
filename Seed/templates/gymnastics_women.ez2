@@ -1,5 +1,9 @@
 # EZScoring meet text: plain text, edit freely, give it the .ez2 extension.
 # template: setup and competitors (no scores). Competitor numbers are unique within the meet.
+#! Women's artistic gymnastics template: 4 events (Vault, Uneven Bars, Balance Beam, Floor) and 3 divisions.
+#! Start a new meet from it with TEMplate gymnastics_women.
+#! The 30 competitors, teams and the meet name are samples; replace them with your own.
+#! Each score is one value per event, in event order.
 e 1 "Vault"
 e 2 "Uneven Bars"
 e 3 "Balance Beam"

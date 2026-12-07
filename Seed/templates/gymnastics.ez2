@@ -1,5 +1,9 @@
 # EZScoring meet text: plain text, edit freely, give it the .ez2 extension.
 # setup, competitors, scores
+#! Gymnastics template: 4 events (Vault, Bars, Beam, Floor) and 5 divisions.
+#! Start a new meet from it with TEMplate gymnastics.
+#! It has no competitors; add yours with the c command, and change the teams and meet name.
+#! Each score is one value per event, in event order.
 e 1 "Vault"
 e 2 "Bars"
 e 3 "Beam"

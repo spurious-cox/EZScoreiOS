@@ -1,5 +1,8 @@
 # EZScoring meet text: plain text, edit freely, give it the .ez2 extension.  EXAMPLE: the same setup and competitors with scores added.
 # example: setup, competitors and scores. Scores are one value per event, in event order.
+#! Women's artistic gymnastics example: the gymnastics_women template with 30 sample competitors and their scores.
+#! Load it with EXAmples gymnastics_women -install then type d 1 -all for the standings by event and all around.
+#! The example file itself is not changed.
 e 1 "Vault"
 e 2 "Uneven Bars"
 e 3 "Balance Beam"

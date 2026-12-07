@@ -1,5 +1,9 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
 # diving: each score is the total of the dive list for that board
+#! Diving template: 3 events (1m Board, 3m Board, Platform) and 3 divisions.
+#! Start a new meet from it with TEMplate diving.
+#! The 27 competitors, teams and the meet name are samples; replace them with your own.
+#! Each score is one value per event, in event order.
 e 1 "1m Board"
 e 2 "3m Board"
 e 3 "Platform"

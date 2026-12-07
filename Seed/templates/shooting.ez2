@@ -1,5 +1,9 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
 # e <n> "event"   d <n.s> "division" <limit> <base>   t <n> "team" "info"
+#! Shooting template: 6 events (Series 1, Series 2, Series 3, Series 4, Series 5, Series 6) and 6 divisions.
+#! Start a new meet from it with TEMplate shooting.
+#! It has no competitors; add yours with the c command, and change the teams and meet name.
+#! Each score is one value per event, in event order.
 e 1 "Series 1"
 e 2 "Series 2"
 e 3 "Series 3"

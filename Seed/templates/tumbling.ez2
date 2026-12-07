@@ -1,5 +1,9 @@
 # EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
 # tumbling: two passes per gymnast; each score is the pass total
+#! Tumbling template: 2 events (Pass 1, Pass 2) and 2 divisions.
+#! Start a new meet from it with TEMplate tumbling.
+#! The 28 competitors, teams and the meet name are samples; replace them with your own.
+#! Each score is one value per event, in event order.
 e 1 "Pass 1"
 e 2 "Pass 2"
 d 1.0 "Level 6" 	100 0
