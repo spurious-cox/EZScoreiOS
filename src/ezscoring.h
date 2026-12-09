@@ -79,20 +79,20 @@ EZScoring (Gymnastics scoring for Personal Computers) Version 2.4
 #define TEXTNIL      ((text_ptr) 0)
 #define TURNONOFF(tok,v) ((!strcmp(tok,"on")) || (!strcmp(tok,"1"))) ? 1 : ((!strcmp(tok,"off")) || (!strcmp(tok,"0"))) ? 0 : v
 
-#define SETucomp(t) ucomp = first_comp; \
-  while (ucomp != (comp_ptr) 0 && ucomp->comp_number != t) ucomp = ucomp->next_comp;
-#define SETudiv(t,u)  udiv = first_div; \
-  while ((udiv != (div_ptr) 0 ) && ((udiv->td_number != t) || (udiv->td_subnumber != u))) udiv = udiv->td_next;
-#define SETuteam(t,u) uteam = first_team; \
-  while ((uteam != (team_ptr)0) && ((uteam->td_number != t) || (uteam->td_subnumber != u))) uteam = uteam->td_next;
-#define SETudn(t,u) dname = first_div; \
-  while ((dname != (div_ptr) 0 ) && ((dname->td_number != t) || (dname->td_subnumber != u))) dname = dname->td_next;
-#define SETutn(t,u) tname = first_team; \
-  while ((tname != (team_ptr) 0 ) && ((tname->td_number != t) || (tname->td_subnumber != u))) tname = tname->td_next;
-#define SETuevent(t) uevent = ((t > eventcount) || (t < 1)) ? eventcount + 1:t ;
+#define SETucomp(t) ez.ucomp = ez.first_comp; \
+  while (ez.ucomp != (comp_ptr) 0 && ez.ucomp->comp_number != t) ez.ucomp = ez.ucomp->next_comp;
+#define SETudiv(t,u)  ez.udiv = ez.first_div; \
+  while ((ez.udiv != (div_ptr) 0 ) && ((ez.udiv->td_number != t) || (ez.udiv->td_subnumber != u))) ez.udiv = ez.udiv->td_next;
+#define SETuteam(t,u) ez.uteam = ez.first_team; \
+  while ((ez.uteam != (team_ptr)0) && ((ez.uteam->td_number != t) || (ez.uteam->td_subnumber != u))) ez.uteam = ez.uteam->td_next;
+#define SETudn(t,u) ez.dname = ez.first_div; \
+  while ((ez.dname != (div_ptr) 0 ) && ((ez.dname->td_number != t) || (ez.dname->td_subnumber != u))) ez.dname = ez.dname->td_next;
+#define SETutn(t,u) ez.tname = ez.first_team; \
+  while ((ez.tname != (team_ptr) 0 ) && ((ez.tname->td_number != t) || (ez.tname->td_subnumber != u))) ez.tname = ez.tname->td_next;
+#define SETuevent(t) ez.uevent = ((t > ez.eventcount) || (t < 1)) ? ez.eventcount + 1:t ;
 #define COMPARE(t) ((t > 0.0) ? 1 : (t < 0.0) ? -1 : 0)
 #define ISSPACE(t) ((t == ' ') ? 1 : 0)
-#define SNAME(s) sort_ptr[s]->name
+#define SNAME(s) ez.sort_ptr[s]->name
 #define CCOMPETITOR(s) s->name
 
 /* compulsory normal score */
@@ -105,20 +105,20 @@ EZScoring (Gymnastics scoring for Personal Computers) Version 2.4
 #define CSCORE(s,e) ((s->scores[(e)*2])+(s->scores[((e)*2)+1]))
 
 /* compulsory sorted score */
-#define SDSCORE(s,e) (sort_ptr[s]->scores[(e)*2])
+#define SDSCORE(s,e) (ez.sort_ptr[s]->scores[(e)*2])
 
 /* optional sorted score */
-#define SOSCORE(s,e) (sort_ptr[s]->scores[((e)*2)+1])
+#define SOSCORE(s,e) (ez.sort_ptr[s]->scores[((e)*2)+1])
 
 /* combined sorted score */
-#define SCSCORE(s,e) ((sort_ptr[s]->scores[(e)*2]+sort_ptr[s]->scores[((e)*2)+1]))
+#define SCSCORE(s,e) ((ez.sort_ptr[s]->scores[(e)*2]+ez.sort_ptr[s]->scores[((e)*2)+1]))
 
 /* LOWscore: the value a sorted entry ranks by (a zero scores as the high score) */
-#define SRANK(s,e) rank_score(sort_ptr[s], (e))
-#define SPOS(s,j) (sort_ptr[s]->epos[j])
+#define SRANK(s,e) rank_score(ez.sort_ptr[s], (e))
+#define SPOS(s,j) (ez.sort_ptr[s]->epos[j])
 #define CPOS(s,j) (s->epos[j])
 #define C_VISIBLE(c) (c->mark && c->team_info->td_mark && c->div_info->td_mark)
-#define S_VISIBLE(s) (sort_ptr[s]->mark && sort_ptr[s]->team_info->td_mark && sort_ptr[s]->div_info->td_mark)
+#define S_VISIBLE(s) (ez.sort_ptr[s]->mark && ez.sort_ptr[s]->team_info->td_mark && ez.sort_ptr[s]->div_info->td_mark)
 
 /*****************************************************************************
 /*
@@ -208,6 +208,137 @@ typedef struct aliasinfo
  
 /*****************************************************************************
 /*
+/*                     M E E T   S T A T E
+/*
+/*  2.4-r59: every variable the modules share lives in this one struct, and
+/*  the one instance is the global ez (defined, with its starting values, in
+/*  ezscoring.c).  The engine scores one meet per process, and the qsort
+/*  comparators and SET* macros reach the state with no argument to carry
+/*  it, so a single instance is used rather than a pointer passed to every
+/*  function.  A field keeps the name the global had: eventcount is now
+/*  ez.eventcount.  Variables private to one module stay static there.
+/*
+/*****************************************************************************/
+typedef struct meet_state
+  {
+  /* -- the meet: what a meet file saves and NEW clears ---------------- */
+  char         *meet_title;
+  char         *host_location;
+  char          password[SLEN];
+  char          e_names[MAXEVENTS] [MAX_EVENT_LEN + 1];   /* [0] is "AA" */
+  int           e_names_len[MAXEVENTS];
+  int           eventcount;
+  comp_ptr      first_comp;
+  div_ptr       first_div;
+  team_ptr      first_team;
+  int           divcount;
+  int           teamcount;
+  int           first_base;          /* first number of the next new division */
+  alias_ptr     alias_head;
+  double        highscore;
+  double        low[MAXEVENTS];
+  int           lowscore;            /* LOWscore on: the lowest score wins; a zero (did not compete) ranks last */
+  int           breakit;             /* 2.0: ties share a place and the next place is skipped (1, 1, 3) */
+  int           method;
+  int           team_scores_count;
+  int           seed_value;
+  session_ptr   tm;                  /* team rotations (keyword.c) */
+  session_ptr   evnt;                /* event rotations (keyword.c) */
+  int           rotate_count;
+  char          meetdb_template[ILEN];   /* template recorded in the meet last loaded */
+  char          current_template[TLEN * 2];   /* the template this meet was started from: a full path or a bare name; "" = none */
+
+  /* -- the working file and loading ---------------------------------- */
+  char         *update_file;
+  int           needs_to_update;
+  int           update_count;
+  int           update_limit;
+  int           comp_action;         /* add_comp: 0 added, 1 moved, 2 already there */
+  int           comps_noted;         /* competitors announced since a file load began */
+
+  /* -- column widths measured from the meet --------------------------- */
+  int           div_len;
+  int           team_len;
+  int           full_name_len;
+  int           last_name_len;
+
+  /* -- sorting and statistics work areas ------------------------------ */
+  comp_ptr     *sort_ptr;
+  int           sort_ptr_len;
+  double       *stat_ptr;
+  int           stat_ptr_len;
+  double       *array;
+  double        ad, av, sd, sum;
+  double        stmax, stmean, stmin, stmode;
+  int           blanks;
+  int           nonblanks;
+  char          aformat[256];
+
+  /* -- output, printing and labels ------------------------------------ */
+  FILE         *data;                /* the FOPen echo file (srtprnt.c) */
+  FILE         *printer;
+  char          printer_name[TLEN];
+  char          p_fname[TLEN];
+  char          final_print[TLEN];
+  int           open_append;         /* 1 = FOPen -APPend: add to the file instead of replacing it */
+  int           dprint;
+  int           outputformat;
+  int           cols;
+  int           page;
+  int           screensize;          /* 2.4-r10: paging off by default; 'screen 24' brings back the 1993 behavior */
+  int           nrows;
+  int           paged_count;
+  int           skip;
+  int           extra_lines;
+  int           top_margin;
+  int           sheet_feed;
+  int           cnd_print;           /* Epson SI: condensed print */
+  int           std_print;           /* Epson DC2: cancel condensed */
+  int           label_width;
+  int           label_columns;
+  int           label_indent;
+  int           labels_printed;
+  int           team_by_division;    /* 2.0: the coach report lists a team by division */
+  int           team_div_aa;         /* plain COACh: every event, by division then all around */
+
+  /* -- help ------------------------------------------------------------ */
+  char         *help_filename;
+  help_ptr      first_help;
+  help_ptr      current_help;
+  int           autohelp;
+  int           help_short;          /* 2.4-r42: HELPMode short prints only the first sentence */
+  int           long_keyword_len;
+
+  /* -- input, messages and scratch buffers ---------------------------- */
+  char          cmdln_info[TLEN];
+  char          buffer[TLEN];
+  char         *lineptr;
+  char         *linestart;
+  char          token[TLEN];
+  char          utoken[TLEN];
+  char          s1[TLEN];
+  char          s2[TLEN];
+  char          outmsg[TLEN];
+  int           num_errors;
+  int           num_warnings;
+  int           pause_on_error;
+#ifdef DEBUG
+  int           debug;
+#endif
+
+  /* -- lookup cursors the SET* macros fill ---------------------------- */
+  comp_ptr      ucomp;
+  div_ptr       udiv;
+  team_ptr      uteam;
+  div_ptr       dname;
+  team_ptr      tname;
+  int           uevent;
+  } meet_state;
+
+extern meet_state ez;
+
+/*****************************************************************************
+/*
 /*            F U N C T I O N   F O R W A R D   D E F I N I T I O N S
 /*
 /*****************************************************************************/
@@ -220,6 +351,7 @@ typedef struct aliasinfo
   int   alias_set            (char *alias_text);
   char *alias_shown          (char *text);
   int   unalias              (char *token);
+  const char *ez_leaf        (const char *p);   /* 2.4-r38: a path's last component (r59: was leaf) */
   int   allocate_space       (int elements);
   int   biggest_team         (void);
   int   capture_sub          (char *token, int *item, int *sub);
@@ -268,7 +400,6 @@ typedef struct aliasinfo
   int   print_label_column   (int div, int subdiv, int places, int event);
   int   print_labels         (int div, int subdiv, int places);
   int   export_template      (char *name);
-  extern int comps_noted;
   void  list_divisions       (void);
   void  list_teams           (void);
   int   print_roster         (char *roster_file, int columns, int together);

@@ -3,6 +3,12 @@
 Newest first. The engine version is 2.4-rNN; r2 to r8 are the first reconstruction.
 
 ```
+r59: no change in behavior.  The 101 variables the modules shared (ezscoring.ext and
+     the other modules' externs) and current_template are fields of one struct, ez
+     (meet_state in ezscoring.h); ezscoring.ext is gone.  ezscoring.c is split into
+     parse.c, scoring.c, reports.c, meetfile.c and templates.c; srtprnt.c into
+     members.c, printer.c, sorting.c, labels.c and meettext.c.  The unused 'optional'
+     setting is removed; leaf() is ez_leaf() (leaf is taken in the iOS SDK).
 r58: a requested competitor number that is already used in the division is no longer
      given to a second competitor: the lowest free number is used and a NOTE says so.
      A score on a c line or in a file must be 0 up to the high score limit, like a typed

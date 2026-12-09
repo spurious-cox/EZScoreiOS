@@ -28,14 +28,13 @@
 /*
 /*****************************************************************************/
 
-#include "ezscoring.ext"
 
 /*****************************************************************************
 /*
 /*                         I N - L I N E   M A C R O S
 /*
 /*****************************************************************************/
-#define CALC_MED stat_ptr[((int)(nonblanks-1)/2)]
+#define CALC_MED ez.stat_ptr[((int)(ez.nonblanks-1)/2)]
 #ifndef TINY_VAL
 #define TINY_VAL -99999.0
 #endif
@@ -43,9 +42,9 @@
 
 int allocate_space(int elements)
   {
-  free(array);
-  array = (double *) malloc( (int) sizeof(double)*elements); /* init our new structure */
-  return( (array) ? 1 : 0);
+  free(ez.array);
+  ez.array = (double *) malloc( (int) sizeof(double)*elements); /* init our new structure */
+  return( (ez.array) ? 1 : 0);
   }
 
 int process_input(double stdata) 
@@ -56,16 +55,16 @@ int process_input(double stdata)
   rnddata = atof(temp);
   if (rnddata > 0.0)   
     { 
-    array[nonblanks] = rnddata;  
-    sum += array[nonblanks]; 
-    stmin = (array[nonblanks] < stmin) ? array[nonblanks] : stmin  ;  
-    stmax = (array[nonblanks] > stmax) ? array[nonblanks] : stmax ;
-    nonblanks++;  
-    stmean = sum / nonblanks; 
+    ez.array[ez.nonblanks] = rnddata;  
+    ez.sum += ez.array[ez.nonblanks]; 
+    ez.stmin = (ez.array[ez.nonblanks] < ez.stmin) ? ez.array[ez.nonblanks] : ez.stmin  ;  
+    ez.stmax = (ez.array[ez.nonblanks] > ez.stmax) ? ez.array[ez.nonblanks] : ez.stmax ;
+    ez.nonblanks++;  
+    ez.stmean = ez.sum / ez.nonblanks; 
     }    
   else
-    blanks++;
-  return(nonblanks); 
+    ez.blanks++;
+  return(ez.nonblanks); 
   } /* process_input */
 
 int stcompare(const void *j, const void *i)
@@ -78,20 +77,20 @@ int stcompare(const void *j, const void *i)
 int presort(int quantity)
   {
   int j; 
-  double *tosort = array; 
-  free (stat_ptr);
+  double *tosort = ez.array; 
+  free (ez.stat_ptr);
   /* init sort structure */   
-  stat_ptr = (double *) malloc((int) (quantity*sizeof(double)) );
-  if (!stat_ptr)
+  ez.stat_ptr = (double *) malloc((int) (quantity*sizeof(double)) );
+  if (!ez.stat_ptr)
     {
     (void)eprintf("Unable to allocate space for statistics info.\n");
     return (0);
     }
-  stat_ptr_len = quantity;
-  for (j = 0; j < stat_ptr_len; j++, tosort++)
-    stat_ptr[j] = *tosort;
-  qsort(stat_ptr, stat_ptr_len, (int) sizeof(double), stcompare);
-  return (stat_ptr_len);
+  ez.stat_ptr_len = quantity;
+  for (j = 0; j < ez.stat_ptr_len; j++, tosort++)
+    ez.stat_ptr[j] = *tosort;
+  qsort(ez.stat_ptr, ez.stat_ptr_len, (int) sizeof(double), stcompare);
+  return (ez.stat_ptr_len);
   } /* presort */
  
 int find_stmode(double *stmode, int *values)
@@ -101,25 +100,25 @@ int find_stmode(double *stmode, int *values)
   static int highcount;
   int count = 1;
   highcount = 0;
-  for (j = 0; j < stat_ptr_len; j++)
+  for (j = 0; j < ez.stat_ptr_len; j++)
     { 
     /* tprintf("stat_ptr[%d] = %18.12lf\n",j, stat_ptr[j]); */
-    if (stat_ptr[j] == laststmode)
+    if (ez.stat_ptr[j] == laststmode)
       count++;
     else
       { /* its the same as the laststmode */
       if (count > highcount)
         {
-        *stmode = (j > 0) ? stat_ptr[j - 1] : stat_ptr[j];
+        *stmode = (j > 0) ? ez.stat_ptr[j - 1] : ez.stat_ptr[j];
         highcount = count;
         }
-      laststmode = stat_ptr[j];
+      laststmode = ez.stat_ptr[j];
       count = 1;
       }
     }
   if (count > highcount)
     {
-    *stmode = stat_ptr[stat_ptr_len - 1];
+    *stmode = ez.stat_ptr[ez.stat_ptr_len - 1];
     highcount = count;
     }
   return(highcount);
@@ -135,18 +134,18 @@ int find_deviation(double stmean,
   double running_dev = 0.0;
   double running_var = 0.0;
 
-  for (j = 0; j < stat_ptr_len; j++)
+  for (j = 0; j < ez.stat_ptr_len; j++)
     {
-    temp = stmean - stat_ptr[j]; 
+    temp = stmean - ez.stat_ptr[j]; 
     temp = (temp >= 0) ? temp : (-(temp));
     running_dev += (temp) ;
     running_var += (temp * temp);
     /* tprintf("temp = %10.3lf, running_dev = %10.3lf, running_var = %10.3lf\n", temp, running_dev, running_var); */
     }
-  if (nonblanks)
+  if (ez.nonblanks)
     {
-    *deviation = running_dev/nonblanks;
-    *variance  = running_var/nonblanks;
+    *deviation = running_dev/ez.nonblanks;
+    *variance  = running_var/ez.nonblanks;
     *standard  = sqrt(*variance);
 
     }
@@ -161,44 +160,44 @@ int stat_division(int div, int subdiv, int event, int nosort)
   {
   int j, stcnt, count;
 
-  blanks = nonblanks = 0;
-  ad = av = sd = sum = stmean = stmode = 0.0;
-  stmax = TINY_VAL; /* init lowest possible value */                       
-  stmin = HUGE_VAL; /* init highest possible value */                         
+  ez.blanks = ez.nonblanks = 0;
+  ez.ad = ez.av = ez.sd = ez.sum = ez.stmean = ez.stmode = 0.0;
+  ez.stmax = TINY_VAL; /* init lowest possible value */                       
+  ez.stmin = HUGE_VAL; /* init highest possible value */                         
 
-  (void)ez_sprintf(aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
+  (void)ez_sprintf(ez.aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
 %%3d   %%3d   %%3d  %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf\n", 
           "7.3", "7.3", "7.3", "7.3", "7.3", "7.3", "7.3");
 
   if (!nosort)
     if (presort_div_scores(div, subdiv, event))
       {
-      if ((ISdiv(udiv)) && (udiv->td_members > 0))
+      if ((ISdiv(ez.udiv)) && (ez.udiv->td_members > 0))
         (void) tprintf("Division [%d.%d] %s (count = %2d) stats for %s\n", 
-                       udiv->td_number, 
-                       udiv->td_subnumber, 
-                       udiv->td_name, 
-                       udiv->td_members, 
-                       e_names[uevent - 1]);
+                       ez.udiv->td_number, 
+                       ez.udiv->td_subnumber, 
+                       ez.udiv->td_name, 
+                       ez.udiv->td_members, 
+                       ez.e_names[ez.uevent - 1]);
       }
     else ;
   else
-    if ((ISdiv(udiv)) && (udiv->td_members > 0))
+    if ((ISdiv(ez.udiv)) && (ez.udiv->td_members > 0))
       (void) tprintf(" --------------------------------- stats -------------------------------\n");
 
-  if ((ISdiv(udiv)) && (udiv->td_members > 0))
+  if ((ISdiv(ez.udiv)) && (ez.udiv->td_members > 0))
     {
-    (void)allocate_space(sort_ptr_len);
-    for (j = 0; j < sort_ptr_len; j++)
-      (void)process_input(SCSCORE(j, uevent - 1));
+    (void)allocate_space(ez.sort_ptr_len);
+    for (j = 0; j < ez.sort_ptr_len; j++)
+      (void)process_input(SCSCORE(j, ez.uevent - 1));
 
-    (void)presort(nonblanks);
-    stcnt = find_stmode(&stmode, &count); /* stcnt is frequency of stmode */
-    (void)find_deviation(stmean, &ad, &av, &sd);
-    (void)tprintf(aformat, blanks, nonblanks, stcnt, sum, stmin, stmax, stmean, stmode, CALC_MED, sd);
+    (void)presort(ez.nonblanks);
+    stcnt = find_stmode(&ez.stmode, &count); /* stcnt is frequency of stmode */
+    (void)find_deviation(ez.stmean, &ez.ad, &ez.av, &ez.sd);
+    (void)tprintf(ez.aformat, ez.blanks, ez.nonblanks, stcnt, ez.sum, ez.stmin, ez.stmax, ez.stmean, ez.stmode, CALC_MED, ez.sd);
     }
   else return (0);
-  return (sort_ptr_len + 1);
+  return (ez.sort_ptr_len + 1);
   } /* stat_division */
 
 /*****************************************************************************
@@ -207,41 +206,41 @@ int stat_division(int div, int subdiv, int event, int nosort)
 int stat_team(int team, int subteam, int event, int nosort)
   {
   int j, stcnt, count;
-  blanks = nonblanks = 0;
-  ad = av = sd = sum = stmean = stmode = 0.0;
-  stmax = atof("10E-308"); /* init lowest possible value */                       
-  stmin = atof("10E+308"); /* init highest possible value */                         
-  (void)ez_sprintf(aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
+  ez.blanks = ez.nonblanks = 0;
+  ez.ad = ez.av = ez.sd = ez.sum = ez.stmean = ez.stmode = 0.0;
+  ez.stmax = atof("10E-308"); /* init lowest possible value */                       
+  ez.stmin = atof("10E+308"); /* init highest possible value */                         
+  (void)ez_sprintf(ez.aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
 %%3d   %%3d   %%3d  %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf\n", 
           "7.3", "7.3", "7.3", "7.3", "7.3", "7.3", "7.3");
 
   if (!nosort)
     if (presort_team_scores(team, subteam, event))
       {
-      if ((ISteam(uteam)) && (uteam->td_members > 0))
+      if ((ISteam(ez.uteam)) && (ez.uteam->td_members > 0))
         (void) tprintf("\nTeam [%d] %s (count = %2d) stats for %s\n", 
-                 uteam->td_number, 
-                 uteam->td_name, 
-                 uteam->td_members, 
-                 e_names[uevent - 1]);
+                 ez.uteam->td_number, 
+                 ez.uteam->td_name, 
+                 ez.uteam->td_members, 
+                 ez.e_names[ez.uevent - 1]);
       }
     else ;
   else
-    if ((ISteam(uteam)) && (uteam->td_members > 0))
+    if ((ISteam(ez.uteam)) && (ez.uteam->td_members > 0))
       (void) tprintf(" --------------------------------- stats -------------------------------\n");
 
-  if ((ISteam(uteam)) && (uteam->td_members > 0))
+  if ((ISteam(ez.uteam)) && (ez.uteam->td_members > 0))
     {
-    (void)allocate_space(sort_ptr_len);
-    for (j = 0; j < sort_ptr_len; j++)
-      (void)process_input(SCSCORE(j, uevent - 1));
+    (void)allocate_space(ez.sort_ptr_len);
+    for (j = 0; j < ez.sort_ptr_len; j++)
+      (void)process_input(SCSCORE(j, ez.uevent - 1));
 
-    (void)presort(nonblanks);
-    stcnt = find_stmode(&stmode, &count); /* stcnt is frequency of stmode */
-    (void)find_deviation(stmean, &ad, &av, &sd);
-    (void)tprintf(aformat, blanks, nonblanks, stcnt, sum, stmin, stmax, stmean, stmode, CALC_MED, sd);
+    (void)presort(ez.nonblanks);
+    stcnt = find_stmode(&ez.stmode, &count); /* stcnt is frequency of stmode */
+    (void)find_deviation(ez.stmean, &ez.ad, &ez.av, &ez.sd);
+    (void)tprintf(ez.aformat, ez.blanks, ez.nonblanks, stcnt, ez.sum, ez.stmin, ez.stmax, ez.stmean, ez.stmode, CALC_MED, ez.sd);
     }
   else return (0);
-  return (sort_ptr_len + 1);
+  return (ez.sort_ptr_len + 1);
   } /* stat_team */
 

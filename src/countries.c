@@ -11,7 +11,6 @@
 #include <ctype.h>
 #include "ezscoring.h"
 #include "countries.h"
-#include "ezscoring.ext"
 
 typedef struct { const char *a2, *a3, *alt, *name; } country;
 static const country tab[] = {
@@ -74,15 +73,15 @@ int team_find(const char *w)
     ;
   if (!w[i])
     return (atoi(w));
-  for (t = first_team; ISteam(t); t = t->td_next)       /* the exact name */
+  for (t = ez.first_team; ISteam(t); t = t->td_next)       /* the exact name */
     if (ieq(t->td_name, w))
       return (t->td_number);
   for (e = tab; e->a2; e++)                             /* a country code */
     if (names(e, w))
-      for (t = first_team; ISteam(t); t = t->td_next)
+      for (t = ez.first_team; ISteam(t); t = t->td_next)
         if (names(e, t->td_name))
           return (t->td_number);
-  for (t = first_team; ISteam(t); t = t->td_next)       /* a unique prefix */
+  for (t = ez.first_team; ISteam(t); t = t->td_next)       /* a unique prefix */
     if (!strncasecmp(t->td_name, w, len))
       {
       n++;
@@ -105,7 +104,7 @@ int div_find(const char *text, div_ptr *divs, int max)
 
   if (!len)
     return (0);
-  for (d = first_div; ISdiv(d) && n < max; d = d->td_next)
+  for (d = ez.first_div; ISdiv(d) && n < max; d = d->td_next)
     for (i = 0; d->td_name[i]; i++)
       if (!strncasecmp(d->td_name + i, text, len))
         {

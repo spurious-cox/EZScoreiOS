@@ -41,26 +41,23 @@
 /*
 /*****************************************************************************/
 
-#include "ezscoring.ext"
 
 /*****************************************************************************
 /*            E D I T C M D
 /*****************************************************************************/
 /* 2.0: the d and t listings; also shown before the first competitor is added */
-extern int comp_action;
-int comps_noted = 0;     /* competitors announced since a file load began */
 
 static int list_echo = 0;   /* 1 = d and t commands also write to the print file */
 
 void list_divisions(void)
   {
   div_ptr dv;
-  if (!ISdiv(first_div))
+  if (!ISdiv(ez.first_div))
     {
     (void)printf("Divisions are undefined ( REAd <ez2 file> or < <ez2 file>)\n");
     return;
     }
-  for (dv = first_div; ISdiv(dv); dv = dv->td_next)
+  for (dv = ez.first_div; ISdiv(dv); dv = dv->td_next)
     {
     if (list_echo)
       (void)tprintf("Division [%d.%d] = '%s'\n", dv->td_number, dv->td_subnumber, dv->td_name);
@@ -72,12 +69,12 @@ void list_divisions(void)
 void list_teams(void)
   {
   team_ptr tm;
-  if (!ISteam(first_team))
+  if (!ISteam(ez.first_team))
     {
     (void)printf("Teams are undefined ( REAd <ez2 file> or < <ez2 file>)\n");
     return;
     }
-  for (tm = first_team; ISteam(tm); tm = tm->td_next)
+  for (tm = ez.first_team; ISteam(tm); tm = tm->td_next)
     {
     char  tl[TLEN + ILEN];
     (void)ez_sprintf(tl, "Team [%d] = '%s'%s%s%s%s%s%s\n", tm->td_number, tm->td_name,
@@ -112,7 +109,7 @@ int editcmd(char *input)
   /*         1 = no errors, or user requested to continue with errors */
 
 #ifdef DEBUG
-  if (debug == 2)
+  if (ez.debug == 2)
     (void)printf("process_input: %s\n", input);
 #endif
   sarray[0] = '\0';
@@ -140,14 +137,15 @@ int editcmd(char *input)
     if (gettoken(b, token, &j, 0))
       {                     
       j = atoi(token);
-      SETucomp(j);
+      ucomp = ez.first_comp;   /* SETucomp, into this function's own ucomp */
+      while (IScomp(ucomp) && ucomp->comp_number != j) ucomp = ucomp->next_comp;
       if (IScomp(ucomp))
         {
         (void)delete_div_member(ucomp);
         (void)delete_team_member(ucomp);
         (void)printf("Competitor  %03d '%s' is scratched.\n", j, ucomp->name) ;
         (void)delete_comp_member(ucomp);
-        needs_to_update = 1;
+        ez.needs_to_update = 1;
         }  
       else 
         (void)eprintf("Competitor  %03d is not found.\n", j) ;
@@ -187,7 +185,7 @@ int editcmd(char *input)
         {
         (void)capture_sub(token, &k, &subk);
         SETudiv(k, subk);
-        if (!ISdiv(udiv))
+        if (!ISdiv(ez.udiv))
           {
           continu = eprintf("Division # %d.%d is NOT defined for competitor.\n", k, subk);
           successful = 0;
@@ -197,7 +195,7 @@ int editcmd(char *input)
         {
         (void)capture_sub(token, &l, &subl);
         SETuteam(l, subl);
-        if (!ISteam(uteam))
+        if (!ISteam(ez.uteam))
           {
           continu = eprintf("Team # %d is NOT defined for competitor.\n", l);
           successful = 0;
@@ -216,38 +214,39 @@ int editcmd(char *input)
         for (m = strlen(comp_name) - 1; comp_name[m] == ' '; m--)
           comp_name[m] = '\0';
         m = strlen(comp_name);
-        if (m > full_name_len)
-          full_name_len = m;
+        if (m > ez.full_name_len)
+          ez.full_name_len = m;
         /* 2.4-r9: a single word name has no space; strrchr returns    */
         /* NULL and the original +1 dereference crashed the program    */
         b = strrchr(comp_name, (int) ' ');
         m = strlen((b) ? b + 1 : comp_name);
-        if (m > last_name_len)
-          last_name_len = m;
+        if (m > ez.last_name_len)
+          ez.last_name_len = m;
         m = add_comp(k, subk, l, subl, comp_name, custom_num, sarray+j); /* pass remainder too */
         if (m > 0) 
           {
-          if (comp_action != 2)         /* a name already in this division and team is ignored */
+          if (ez.comp_action != 2)         /* a name already in this division and team is ignored */
             {
-            comps_noted++;
-            needs_to_update = 1;
+            ez.comps_noted++;
+            ez.needs_to_update = 1;
             { /* a competitor read with scores shows them in the NOTE */
             char  sc[MAXEVENTS * 10 + 4];
             int   e, any = 0;
 
             sc[0] = '\0';
-            SETucomp(m);
+            ucomp = ez.first_comp;   /* SETucomp, into this function's own ucomp */
+            while (IScomp(ucomp) && ucomp->comp_number != m) ucomp = ucomp->next_comp;
             if (IScomp(ucomp))
               {
-              for (e = 0; e < eventcount; e++)
+              for (e = 0; e < ez.eventcount; e++)
                 if (CSCORE(ucomp, e) != 0.0)
                   any = 1;
               if (any)
-                for (e = 0; e < eventcount; e++)
+                for (e = 0; e < ez.eventcount; e++)
                   (void)ez_sprintf_n(sc + strlen(sc), sizeof sc - strlen(sc), "%s%.3f", (e) ? " " : "", CSCORE(ucomp, e));
               }
             (void)printf("NOTE: %s  [c %03d] [d %d.%d] [t %d] '%s'%s%s%s\n",
-                         (comp_action == 1) ? "Moved" : "Added", m, k, subk, l, comp_name,
+                         (ez.comp_action == 1) ? "Moved" : "Added", m, k, subk, l, comp_name,
                          (any) ? "  scores: " : "", sc, "");
             }
             }
@@ -284,21 +283,21 @@ int editcmd(char *input)
       }
     else
       {
-      for (j = 0; j < eventcount; j++)
+      for (j = 0; j < ez.eventcount; j++)
         {
-        if (!tprintf("Event [#%d] = '%s'\n", j+1, e_names[j]))
+        if (!tprintf("Event [#%d] = '%s'\n", j+1, ez.e_names[j]))
           break;
         }
       break;
       }
 
-    if ((t_int > eventcount) && IScomp(first_comp))
+    if ((t_int > ez.eventcount) && IScomp(ez.first_comp))
       {
       continu = eprintf("Can not add more events after competitor entry.\n");
       break;
       }
 
-    if ((t_int > 0) && (t_int <= eventcount + 1) && (t_int <= MAXEVENTS))
+    if ((t_int > 0) && (t_int <= ez.eventcount + 1) && (t_int <= MAXEVENTS))
       {
       m = strlen(buffer);
       if (m)
@@ -307,27 +306,27 @@ int editcmd(char *input)
           continu = eprintf("Event title > %d characters.\n", MAX_EVENT_LEN);
         else
           {
-          if (t_int <= eventcount && !strcmp(e_names[t_int - 1], buffer))
+          if (t_int <= ez.eventcount && !strcmp(ez.e_names[t_int - 1], buffer))
             break;                      /* unchanged: nothing to report */
-          needs_to_update = 1;
-          if (t_int > eventcount)
+          ez.needs_to_update = 1;
+          if (t_int > ez.eventcount)
             {
-            eventcount = t_int;
+            ez.eventcount = t_int;
             (void)printf("NOTE: defined event %d to %s\n", t_int, buffer);
-            (void) ez_strcpy(e_names[t_int], "AA");
-            e_names_len[t_int] = strlen(e_names[t_int]);
+            (void) ez_strcpy(ez.e_names[t_int], "AA");
+            ez.e_names_len[t_int] = strlen(ez.e_names[t_int]);
             }
           else
             (void)printf("NOTE: redefined event %d to %s\n", t_int, buffer);
-          (void) ez_strcpy(e_names[t_int - 1], buffer);
-          e_names_len[t_int - 1] = strlen(buffer);
+          (void) ez_strcpy(ez.e_names[t_int - 1], buffer);
+          ez.e_names_len[t_int - 1] = strlen(buffer);
           }
         }
       else
         continu = eprintf("Failed to provide event title.\n");
       }
     else
-      continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n",t_int, eventcount + 1);
+      continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n",t_int, ez.eventcount + 1);
     break;
 
   case 'D' : /* divisions */
@@ -366,8 +365,8 @@ int editcmd(char *input)
           (void)capture_sub(token, &t_int, &t_intsub);
           if (bad)
             continu = eprintf("A division title must be in quotes; after the number give an event number, -all or -statistics.\n");
-          else if (ev < 0 || ev > eventcount + 1)
-            continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n", ev, eventcount + 1);
+          else if (ev < 0 || ev > ez.eventcount + 1)
+            continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n", ev, ez.eventcount + 1);
           else
             (void)show_division_members(t_int, t_intsub, ev, all, st);
           break;
@@ -390,14 +389,14 @@ int editcmd(char *input)
           (void)gettoken(sarray, buffer, &j, 0);
           if (gettoken(sarray, token, &j, 0))
             trange = atoi(token);
-          if (gettoken(sarray, utoken, &j, 0))
-            first_base = atoi(utoken);
+          if (gettoken(sarray, ez.utoken, &j, 0))
+            ez.first_base = atoi(ez.utoken);
           }
         }
       }
     else
       {
-      if (ISdiv(first_div))
+      if (ISdiv(ez.first_div))
         (void)display_divs("");           /* 2.4-r44: the same list as DIVision */
       else
         list_divisions();
@@ -414,8 +413,8 @@ int editcmd(char *input)
           {
           if (!add_div(t_int, t_intsub, buffer, trange))
             continu = 0;
-          else if (comp_action != 2)
-            needs_to_update = 1;
+          else if (ez.comp_action != 2)
+            ez.needs_to_update = 1;
           }
         }
       else
@@ -460,8 +459,8 @@ int editcmd(char *input)
             continu = eprintf("No team matches '%s'.\n", token);
           else if (bad)
             continu = eprintf("A team title must be in quotes; after the team give an event number, -all or -statistics.\n");
-          else if (ev < 0 || ev > eventcount + 1)
-            continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n", ev, eventcount + 1);
+          else if (ev < 0 || ev > ez.eventcount + 1)
+            continu = eprintf("Illegal value (%d) for event (range = [1-%d])\n", ev, ez.eventcount + 1);
           else
             (void)show_team_members(tn, ev, all, st);
           break;
@@ -471,13 +470,13 @@ int editcmd(char *input)
         if (t_int)
           {
           (void)gettoken(sarray, buffer, &j, 0);
-          (void)gettoken(sarray, utoken, &j, 0);
+          (void)gettoken(sarray, ez.utoken, &j, 0);
           }
         }
       }
     else
       {
-      if (ISteam(first_team))
+      if (ISteam(ez.first_team))
         (void)display_teams("");          /* 2.4-r44: the same list as TEAM */
       else
         list_teams();
@@ -492,12 +491,12 @@ int editcmd(char *input)
           continu = eprintf("Team title > %d characters.\n", MAX_TEAM_LEN);
         else
           {
-          if (m > team_len)
-            team_len = m;
-          if (!add_team(t_int, t_intsub, buffer, utoken))
+          if (m > ez.team_len)
+            ez.team_len = m;
+          if (!add_team(t_int, t_intsub, buffer, ez.utoken))
             continu = 0;
-          else if (comp_action != 2)
-            needs_to_update = 1;
+          else if (ez.comp_action != 2)
+            ez.needs_to_update = 1;
           }
         }
       else

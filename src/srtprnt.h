@@ -48,5 +48,3 @@ int  printer_is_job (void);
 void cups_list (void);
 void save_printer_name (void);
 void load_printer_name (void);
-extern int team_by_division;
-extern int team_div_aa;

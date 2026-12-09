@@ -22,11 +22,9 @@
 #include "srtprnt.h"
 #include "meetdb.h"
 #include "cformat.h"
-#include "ezscoring.ext"
 
 #define SCHEMA_VERSION "1"
 
-char meetdb_template[ILEN] = "";     /* template recorded in the meet last loaded */
 
 static const char *schema_sql =
   "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);"
@@ -93,28 +91,28 @@ static int save_db(char *filename, int setup_only)
   meta_put(db, "schema_version", SCHEMA_VERSION);
   meta_put(db, "program", PGM);
   meta_put(db, "program_version", VERSION);
-  meta_put(db, "meet", ISchar(meet_title) ? meet_title : "");
-  meta_put(db, "host", ISchar(host_location) ? host_location : "");
-  (void)ez_sprintf(nbuf, "%d", method);            meta_put(db, "method", nbuf);
-  (void)ez_sprintf(nbuf, "%d", team_scores_count); meta_put(db, "team_scores_count", nbuf);
-  (void)ez_sprintf(nbuf, "%d", seed_value);        meta_put(db, "seed", nbuf);
+  meta_put(db, "meet", ISchar(ez.meet_title) ? ez.meet_title : "");
+  meta_put(db, "host", ISchar(ez.host_location) ? ez.host_location : "");
+  (void)ez_sprintf(nbuf, "%d", ez.method);            meta_put(db, "method", nbuf);
+  (void)ez_sprintf(nbuf, "%d", ez.team_scores_count); meta_put(db, "team_scores_count", nbuf);
+  (void)ez_sprintf(nbuf, "%d", ez.seed_value);        meta_put(db, "seed", nbuf);
   meta_put(db, "competitor_format", cformat_text());
   meta_put(db, "template", setup_only ? "" : template_base_name());
-  (void)ez_sprintf(nbuf, "%g", highscore);         meta_put(db, "highscore", nbuf);
-  meta_put(db, "break", breakit ? "on" : "off");
-  meta_put(db, "lowscore", lowscore ? "on" : "off");
+  (void)ez_sprintf(nbuf, "%g", ez.highscore);         meta_put(db, "highscore", nbuf);
+  meta_put(db, "break", ez.breakit ? "on" : "off");
+  meta_put(db, "lowscore", ez.lowscore ? "on" : "off");
 
   sqlite3_prepare_v2(db, "INSERT INTO events VALUES(?,?)", -1, &st, NULL);
-  for (j = 0; j < eventcount && e_names[j]; j++)
+  for (j = 0; j < ez.eventcount && ez.e_names[j]; j++)
     {
     sqlite3_bind_int(st, 1, j + 1);
-    sqlite3_bind_text(st, 2, e_names[j], -1, SQLITE_STATIC);
+    sqlite3_bind_text(st, 2, ez.e_names[j], -1, SQLITE_STATIC);
     sqlite3_step(st); sqlite3_reset(st);
     }
   sqlite3_finalize(st);
 
   sqlite3_prepare_v2(db, "INSERT INTO divisions VALUES(?,?,?,?,?,?)", -1, &st, NULL);
-  for (ord = 0, dv = first_div; ISdiv(dv); dv = dv->td_next, ord++)
+  for (ord = 0, dv = ez.first_div; ISdiv(dv); dv = dv->td_next, ord++)
     {
     sqlite3_bind_int(st, 1, dv->td_number);
     sqlite3_bind_int(st, 2, dv->td_subnumber);
@@ -127,7 +125,7 @@ static int save_db(char *filename, int setup_only)
   sqlite3_finalize(st);
 
   sqlite3_prepare_v2(db, "INSERT INTO teams VALUES(?,?,?,?)", -1, &st, NULL);
-  for (ord = 0, tm = first_team; ISteam(tm); tm = tm->td_next, ord++)
+  for (ord = 0, tm = ez.first_team; ISteam(tm); tm = tm->td_next, ord++)
     {
     sqlite3_bind_int(st, 1, tm->td_number);
     sqlite3_bind_text(st, 2, tm->td_name, -1, SQLITE_STATIC);
@@ -137,7 +135,7 @@ static int save_db(char *filename, int setup_only)
     }
   sqlite3_finalize(st);
 
-  for (ord = 0, al = alias_head; al; al = al->next, ord++)
+  for (ord = 0, al = ez.alias_head; al; al = al->next, ord++)
     {
     sqlite3_prepare_v2(db, "INSERT INTO aliases VALUES(?,?,?)", -1, &st, NULL);
     sqlite3_bind_text(st, 1, al->name, -1, SQLITE_STATIC);
@@ -152,7 +150,7 @@ static int save_db(char *filename, int setup_only)
   sqlite3_stmt *sc;
   sqlite3_prepare_v2(db, "INSERT INTO competitors VALUES(?,?,?,?,?,?,?)", -1, &st, NULL);
   sqlite3_prepare_v2(db, "INSERT INTO scores VALUES(?,?,?)", -1, &sc, NULL);
-  for (ord = 0, cp = first_comp; IScomp(cp); cp = cp->next_comp, ord++)
+  for (ord = 0, cp = ez.first_comp; IScomp(cp); cp = cp->next_comp, ord++)
     {
     sqlite3_bind_int(st, 1, cp->comp_number);
     sqlite3_bind_text(st, 2, cp->customno ? cp->customno : "", -1, SQLITE_STATIC);
@@ -162,7 +160,7 @@ static int save_db(char *filename, int setup_only)
     sqlite3_bind_int(st, 6, cp->team_info->td_number);
     sqlite3_bind_int(st, 7, ord);
     sqlite3_step(st); sqlite3_reset(st);
-    for (j = 0; j < eventcount; j++)
+    for (j = 0; j < ez.eventcount; j++)
       {
       sqlite3_bind_int(sc, 1, cp->comp_number);
       sqlite3_bind_int(sc, 2, j + 1);
@@ -189,7 +187,7 @@ static int save_db(char *filename, int setup_only)
     return (0);
     }
   if (!setup_only)
-    needs_to_update = 0;
+    ez.needs_to_update = 0;
   return (1);
   } /* save_db */
 
@@ -263,7 +261,7 @@ int meetdb_load(char *filename)
     }
   sqlite3_finalize(st);
 
-  meetdb_template[0] = '\0';
+  ez.meetdb_template[0] = '\0';
   sqlite3_prepare_v2(db, "SELECT key, value FROM meta", -1, &st, NULL);
   {
   char meet[ILEN] = "", host[ILEN] = "", meth[32] = "0", tsc[32] = "3", seed[32] = "0", hs[32] = "10", brk[8] = "on", low[8] = "off";
@@ -278,7 +276,7 @@ int meetdb_load(char *filename)
     else if (!strcmp(k, "method")) (void)snprintf(meth, sizeof meth, "%s", v);
     else if (!strcmp(k, "team_scores_count")) (void)snprintf(tsc, sizeof tsc, "%s", v);
     else if (!strcmp(k, "seed")) (void)snprintf(seed, sizeof seed, "%s", v);
-    else if (!strcmp(k, "template")) (void)snprintf(meetdb_template, sizeof meetdb_template, "%s", v);
+    else if (!strcmp(k, "template")) (void)snprintf(ez.meetdb_template, sizeof ez.meetdb_template, "%s", v);
     else if (!strcmp(k, "highscore")) (void)snprintf(hs, sizeof hs, "%s", v);
     else if (!strcmp(k, "break")) (void)snprintf(brk, sizeof brk, "%s", v);
     else if (!strcmp(k, "lowscore")) (void)snprintf(low, sizeof low, "%s", v);

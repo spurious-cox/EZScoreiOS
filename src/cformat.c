@@ -24,7 +24,6 @@
 #include "keyword.h"
 #include "srtprnt.h"
 #include "cformat.h"
-#include "ezscoring.ext"
 
 enum { F_CUSTOM, F_DIV, F_TEAM, F_NAME, F_COMP, F_SCORES, F_COUNT };
 static const char *fname[F_COUNT] = { "custom", "div", "team", "name", "comp", "scores" };
@@ -110,7 +109,7 @@ static int set_format(char *rest)
     }
   n_slots = n;
   (void)ez_strcpy(spec_text, text);
-  needs_to_update = 1;
+  ez.needs_to_update = 1;
   return (1);
   } /* set_format */
 
@@ -138,7 +137,7 @@ int cformat_command(char *line)
     (void)lowercase(low);
     if (!strcmp(low, "default") || !strcmp(low, "classic") || !strcmp(low, "reset"))
       {
-      n_slots = 0; spec_text[0] = '\0'; needs_to_update = 1;
+      n_slots = 0; spec_text[0] = '\0'; ez.needs_to_update = 1;
       show_format();
       return (1);
       }
@@ -176,17 +175,17 @@ static int is_div(const char *s)
 /* default division/team: the first defined, created as "All" when none */
 static void default_div(char *out)
   {
-  if (!ISdiv(first_div))
+  if (!ISdiv(ez.first_div))
     {
     (void)editcmd("d 1.0 \"All\" 10000 0");
     }
-  (void)ez_sprintf_n(out, ILEN, "%d.%d", first_div->td_number, first_div->td_subnumber);
+  (void)ez_sprintf_n(out, ILEN, "%d.%d", ez.first_div->td_number, ez.first_div->td_subnumber);
   }
 static void default_team(char *out)
   {
-  if (!ISteam(first_team))
+  if (!ISteam(ez.first_team))
     (void)editcmd("t 1 \"All\" \"\"");
-  (void)ez_sprintf_n(out, ILEN, "%d", first_team->td_number);
+  (void)ez_sprintf_n(out, ILEN, "%d", ez.first_team->td_number);
   }
 
 static int is_int(const char *s)

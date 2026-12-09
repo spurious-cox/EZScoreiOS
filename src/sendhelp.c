@@ -36,9 +36,6 @@
 /*
 /*****************************************************************************/
 
-#include "ezscoring.ext"
-             
-int                 long_keyword_len;
 
 /*****************************************************************************
 /*
@@ -61,10 +58,10 @@ int process_help(void)
   text_ptr            this_text = TEXTNIL;
   text_ptr            last_text = TEXTNIL;
 
-  long_keyword_len = 0;  
-  first_help = current_help = HELPNIL;
+  ez.long_keyword_len = 0;  
+  ez.first_help = ez.current_help = HELPNIL;
   j = 0;
-  if ((data = fopen(help_filename, "r")) != NULL)
+  if ((data = fopen(ez.help_filename, "r")) != NULL)
     {
     /* 2.4-r14: the file is read silently; announcing it was noise */
     while ((line = (char *) fget_data(data, abuf)) != (char *) NULL)
@@ -78,14 +75,14 @@ int process_help(void)
           this_help = (help_ptr) calloc((size_t) 1, (size_t) sizeof(help_rec));
           if (this_help)
             {
-            if (first_help == HELPNIL)
+            if (ez.first_help == HELPNIL)
               {
-              current_help = first_help = this_help;
+              ez.current_help = ez.first_help = this_help;
               this_help->next_help = HELPNIL;
               }
             else
               {
-              this_help->next_help = first_help;
+              this_help->next_help = ez.first_help;
               last_help->next_help = this_help;
               }
             last_help = this_help;
@@ -110,7 +107,7 @@ int process_help(void)
                   }
                 /* printf("Debug: kword: '%s'\n", this_help->kword); */
                 if (this_help->kword[0] != '=') /* 2.4-r7: section headers */
-                  long_keyword_len = (j > long_keyword_len) ? j : long_keyword_len;
+                  ez.long_keyword_len = (j > ez.long_keyword_len) ? j : ez.long_keyword_len;
                 }
               else /* can't allocate for kword */
                 {
@@ -186,12 +183,12 @@ int process_help(void)
     }
   else
     {
-    (void)eprintf("File '%s' failed to open. (not done)\n", help_filename);
-    if (first_help != HELPNIL)
+    (void)eprintf("File '%s' failed to open. (not done)\n", ez.help_filename);
+    if (ez.first_help != HELPNIL)
       (void)send_help("helpfile");
     return (0);
     }
-  current_help = first_help;
+  ez.current_help = ez.first_help;
   return (1);
   } /* process_help */
 
@@ -201,37 +198,36 @@ int process_help(void)
 help_ptr find_help_item(char *helpkey)
   {
   static help_ptr     this_help = HELPNIL;
-  if (first_help)
+  if (ez.first_help)
     {
-    if (!current_help)
-      current_help = first_help;
-    this_help = current_help;
+    if (!ez.current_help)
+      ez.current_help = ez.first_help;
+    this_help = ez.current_help;
     if (!strncmp(this_help->kword, helpkey, MAX(strlen(helpkey), (int) this_help->forlen)))
       {
       /* (void)printf("[1] keyword= '%s'\n", this_help->kword); */
-      current_help = this_help;
+      ez.current_help = this_help;
       }
     else
       {
       this_help = this_help->next_help;
       if (this_help)
-        while ((this_help != current_help) && (strncmp(this_help->kword, helpkey, MAX(strlen(helpkey), (int) this_help->forlen))))
+        while ((this_help != ez.current_help) && (strncmp(this_help->kword, helpkey, MAX(strlen(helpkey), (int) this_help->forlen))))
           {
           /* (void)printf("[2] keyword= '%s'\n", this_help->kword); */
           this_help = this_help->next_help;
           }
-      current_help = (this_help != current_help) ? this_help : HELPNIL ;
+      ez.current_help = (this_help != ez.current_help) ? this_help : HELPNIL ;
       }
     }
   else /* should be defined */
-    current_help = HELPNIL;
-  return (current_help);
+    ez.current_help = HELPNIL;
+  return (ez.current_help);
   } /* find_help_item */
 
 /*****************************************************************************
 /*            P R I N T _ H E L P _ I T E M
 /*****************************************************************************/
-int help_short = 0;       /* 2.4-r42: HELPMode short prints only the first sentence */
 
 /* index just past the first sentence end in a help line, or -1: a period   */
 /* followed by a space or the end of the line, not part of '..' or '1.0'    */
@@ -253,7 +249,7 @@ int print_help_item(help_ptr helpitem)
     this_text = helpitem->first_line;
     while (this_text)
       {
-      if (help_short)
+      if (ez.help_short)
         {
         int  e = sentence_end(this_text->lot);
         if (e >= 0)
@@ -269,7 +265,7 @@ int print_help_item(help_ptr helpitem)
       }
     }
   else /* should be defined */
-    current_help = HELPNIL;
+    ez.current_help = HELPNIL;
   return ((helpitem != HELPNIL) ? 1 : 0);
   } /* print_help_item */
 
@@ -312,24 +308,24 @@ static help_ptr *sorted_help(int mode, int *count)
   help_ptr *list;
   help_ptr  h;
   int       n = 0;
-  h = first_help;
+  h = ez.first_help;
   do
     {
     n++;
     h = h->next_help;
-    } while (h != first_help);
+    } while (h != ez.first_help);
   list = (help_ptr *) malloc((n + 1) * sizeof(help_ptr));
   if (!list)
     return (NULL);
   n = 0;
-  h = first_help;
+  h = ez.first_help;
   do
     {
     if ((h->kword[0] != '=') &&
         ((mode == 2) || (mode == 0 && h->forlen == 0) || ((mode == 1 || mode == 3) && h->forlen > 0)))
       list[n++] = h;
     h = h->next_help;
-    } while (h != first_help);
+    } while (h != ez.first_help);
   help_strict = (mode != 1);
   qsort(list, n, sizeof(help_ptr), help_cmp);
   help_strict = 0;
@@ -410,7 +406,7 @@ int print_help_topics(void)
       n = -1;
     for (q = 0; q >= 0 && q < n; q++)
       {
-      paged_count = 0;
+      ez.paged_count = 0;
       /* the closing quote follows the label; a twin is shown as  'TEAM' ('t')  */
       if (strstr(label[q], "' ('"))
         {
@@ -450,10 +446,10 @@ int clearhelp(void)
   text_ptr     next_text = TEXTNIL;
   help_ptr     this_help = HELPNIL;
   help_ptr     next_help = HELPNIL;
-  if (first_help)
+  if (ez.first_help)
     {
-    this_help = first_help;
-    while (this_help->next_help != first_help)
+    this_help = ez.first_help;
+    while (this_help->next_help != ez.first_help)
       {
       next_help = this_help->next_help;
       this_text = this_help->first_line;
@@ -485,12 +481,12 @@ int clearhelp(void)
     /* printf("free help: '%s'\n",  this_help->kword); */
     free(this_help->kword);
     free(this_help);
-    first_help = current_help = HELPNIL;
+    ez.first_help = ez.current_help = HELPNIL;
     }
   else /* should be defined */
     return(0);
 
-  first_help = current_help = HELPNIL;
+  ez.first_help = ez.current_help = HELPNIL;
   return (1);
   } /* clearhelp */
 
@@ -505,15 +501,15 @@ int send_help(char *line)
   static help_ptr helper;
 
 #ifdef DEBUG
-  if (debug)
+  if (ez.debug)
     (void) printf("debug: (sendhelp) '%s'\n", line);
 #endif
-  if ((int) (first_help == HELPNIL) )
+  if ((int) (ez.first_help == HELPNIL) )
     (void) process_help();
 
   /* printf("line='%s'\n", line); */
 
-  if (first_help != HELPNIL)
+  if (ez.first_help != HELPNIL)
     {
     if (!gettoken(line, htoken, &k, 0))
       return(print_help_topics());
@@ -540,7 +536,7 @@ int send_help(char *line)
         }
       else if (!strcmp(htoken, "-all"))
         {
-        current_help = first_help;
+        ez.current_help = ez.first_help;
         if (!tprintf("\n"))
           return(0);
         if (!tprintf("***** %s accepts these single character commands:\n", PGM))
@@ -573,24 +569,24 @@ int send_help(char *line)
         { /* 2.0: keyword topics in alphabetical order; opposites stay together */
         help_ptr  *sorted;
         int        nh = 0, q;
-        helper = first_help;
+        helper = ez.first_help;
         do
           {
           if (helper->forlen > 0)
             nh++;
           helper = helper->next_help;
-          } while (helper != first_help);
+          } while (helper != ez.first_help);
         sorted = (help_ptr *) malloc((nh + 1) * sizeof(help_ptr));
         if (!sorted)
           return (0);
         nh = 0;
-        helper = first_help;
+        helper = ez.first_help;
         do
           {
           if (helper->forlen > 0)
             sorted[nh++] = helper;
           helper = helper->next_help;
-          } while (helper != first_help);
+          } while (helper != ez.first_help);
         qsort(sorted, nh, sizeof(help_ptr), help_cmp);
         for (q = 0; q < nh; q++)
           if (!print_help_item(sorted[q]))

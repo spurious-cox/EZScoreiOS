@@ -16,5 +16,4 @@ EZScoring (Gymnastics scoring for Personal Computers) Version 2.3.0
   int print_help_topics(void);
   int clearhelp(void);
   int send_help(char *line);
-  extern int help_short;            /* 2.4-r42: 1 = first sentence only */
 #endif

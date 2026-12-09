@@ -672,12 +672,23 @@ have scores. They are example templates with scores; nothing is loaded unless yo
 
 | File | Role |
 |------|------|
-| `src/ezscoring.c` | main program, command loop, meet files, templates, aliases |
+| `src/ezscoring.h` | shared types, and `meet_state`: every shared variable, in the one struct `ez` |
+| `src/ezscoring.c` | main program, start-up, command loop and dispatcher |
+| `src/parse.c` | tokens, name search, aliases |
+| `src/scoring.c` | divisions, teams, competitors, scores, places, team scores |
+| `src/reports.c` | `STATistics`, `ZEROscores`, `ABOut`, member lists |
+| `src/meetfile.c` | meet files: paths, saving, backups, reading, `LISt`, `DELete` |
+| `src/templates.c` | templates and bundled examples |
 | `src/editcmd.c` | `c d e t x # ?` edit commands |
 | `src/keyword.c` | long-form keyword commands |
 | `src/sendhelp.c` | help file loader and display |
 | `src/ezstat.c` | statistics (mean, mode, median, deviation) |
-| `src/srtprnt.c` | sorting, reports, awards, labels, roster, printing |
+| `src/srtprnt.c` | screen output, listings, final, award and roster reports, command files |
+| `src/members.c` | competitor, division and team member lists |
+| `src/sorting.c` | presorting and sorting |
+| `src/labels.c` | award labels |
+| `src/printer.c` | print queues, PDF delivery, opening the printer |
+| `src/meettext.c` | meets and templates as text, the update file |
 | `src/meetdb.c` | SQLite meet files |
 | `src/cformat.c` | per-meet competitor entry format |
 | `Engine/EZBridge.c` | bridge between the engine and the SwiftUI app |
