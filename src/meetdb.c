@@ -95,12 +95,12 @@ static int save_db(char *filename, int setup_only)
   meta_put(db, "program_version", VERSION);
   meta_put(db, "meet", ISchar(meet_title) ? meet_title : "");
   meta_put(db, "host", ISchar(host_location) ? host_location : "");
-  (void)sprintf(nbuf, "%d", method);            meta_put(db, "method", nbuf);
-  (void)sprintf(nbuf, "%d", team_scores_count); meta_put(db, "team_scores_count", nbuf);
-  (void)sprintf(nbuf, "%d", seed_value);        meta_put(db, "seed", nbuf);
+  (void)ez_sprintf(nbuf, "%d", method);            meta_put(db, "method", nbuf);
+  (void)ez_sprintf(nbuf, "%d", team_scores_count); meta_put(db, "team_scores_count", nbuf);
+  (void)ez_sprintf(nbuf, "%d", seed_value);        meta_put(db, "seed", nbuf);
   meta_put(db, "competitor_format", cformat_text());
   meta_put(db, "template", setup_only ? "" : template_base_name());
-  (void)sprintf(nbuf, "%g", highscore);         meta_put(db, "highscore", nbuf);
+  (void)ez_sprintf(nbuf, "%g", highscore);         meta_put(db, "highscore", nbuf);
   meta_put(db, "break", breakit ? "on" : "off");
   meta_put(db, "lowscore", lowscore ? "on" : "off");
 
@@ -221,7 +221,8 @@ int meetdb_load(char *filename)
   sqlite3       *db = NULL;
   sqlite3_stmt  *st;
   FILE          *f;
-  char           script[512];
+  char           script[TLEN];
+  const char    *td = getenv("TMPDIR");
   char           cmd[TLEN * 2];
   int            fd, rc;
 
@@ -234,10 +235,7 @@ int meetdb_load(char *filename)
     return (0);
     }
   sqlite3_finalize(st);
-  {
-  char *td = getenv("TMPDIR");
   (void)snprintf(script, sizeof script, "%s/ezscoring_load_XXXXXX", (td && *td) ? td : "/tmp");
-  }
   fd = mkstemp(script);
   if (fd < 0 || !(f = fdopen(fd, "w")))
     {

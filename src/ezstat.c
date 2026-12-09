@@ -52,7 +52,7 @@ int process_input(double stdata)
   {
   double rnddata = 0.0;
   static char temp[10];
-  (void)sprintf(temp, "%6.3lf\0", stdata);  
+  (void)ez_sprintf(temp, "%6.3lf", stdata);  
   rnddata = atof(temp);
   if (rnddata > 0.0)   
     { 
@@ -166,7 +166,7 @@ int stat_division(int div, int subdiv, int event, int nosort)
   stmax = TINY_VAL; /* init lowest possible value */                       
   stmin = HUGE_VAL; /* init highest possible value */                         
 
-  (void)sprintf(aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
+  (void)ez_sprintf(aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
 %%3d   %%3d   %%3d  %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf\n", 
           "7.3", "7.3", "7.3", "7.3", "7.3", "7.3", "7.3");
 
@@ -211,7 +211,7 @@ int stat_team(int team, int subteam, int event, int nosort)
   ad = av = sd = sum = stmean = stmode = 0.0;
   stmax = atof("10E-308"); /* init lowest possible value */                       
   stmin = atof("10E+308"); /* init highest possible value */                         
-  (void)sprintf(aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
+  (void)ez_sprintf(aformat," zero  val  freq    sum     min     max     avg    mode     med      sd\n\
 %%3d   %%3d   %%3d  %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf %%%slf\n", 
           "7.3", "7.3", "7.3", "7.3", "7.3", "7.3", "7.3");
 

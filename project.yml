@@ -25,7 +25,7 @@ targets:
       - path: Engine
       - path: src
         excludes: ["*.h", "*.ext"]
-        compilerFlags: ["-DEZ_IOS", "-Wno-comment", "-Wno-deprecated-non-prototype", "-Wno-format", "-Wno-incompatible-library-redeclaration", "-Wno-parentheses", "-Wno-implicit-function-declaration"]
+        compilerFlags: ["-DEZ_IOS", "-Wall", "-Wno-comment"]
     dependencies:
       - sdk: libsqlite3.tbd
     info:

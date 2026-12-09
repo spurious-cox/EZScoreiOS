@@ -144,7 +144,7 @@ int process_keyword(char *line)
 
   if (gettoken(line, token, &j, 0))
     {
-    (void)strcpy(lower, token);
+    (void)ez_strcpy_n(lower, ILEN, token);
     (void)lowercase(lower);
     if (++r_val && (!strncmp(lower, "current", MAX(strlen(lower), 4))))
       {
@@ -225,7 +225,7 @@ int process_keyword(char *line)
               utoken[MAX_CUSTOM_LEN] = '\0';          /* truncated on the right; reports pad it */
             ucomp->customno = (char *) malloc(MAX_CUSTOM_LEN + 1);
             if (ucomp->customno)
-              (void)strcpy(ucomp->customno, utoken);
+              (void)ez_strcpy_n(ucomp->customno, MAX_CUSTOM_LEN + 1, utoken);
             else
               (void)eprintf("Unable to allocate space for altered customno.\n"); 
             }
@@ -324,7 +324,7 @@ int process_keyword(char *line)
     else if (++r_val && (!strncmp(lower, "password", MAX(strlen(lower), 4))))
       {
       if (gettoken(line, token, &j, 0))
-        (void)strcpy(password, token);
+        (void)ez_strcpy(password, token);
       (void)printf("NOTE:  password == %sdefined\n", (!strlen(password)) ? "un" : "");
       return (r_val);
       } /* password */
@@ -373,7 +373,7 @@ int process_keyword(char *line)
       team_by_division = 1;             /* 2.0: the coach report is listed by division */
       team_div_aa = 1;                  /* ... then by all around (or the event named) */
       all = k = 0;
-      (void)strcpy(utoken, "\0");
+      (void)ez_strcpy(utoken, "\0");
       (void)compute_team_scores(0);     /* 2.0: the team score in the header must not be 0.000 */
       if (gettoken(line, token, &j, 0))
         {
@@ -537,14 +537,14 @@ int process_keyword(char *line)
     else if (++r_val && (!strncmp(lower, "team", MAX(strlen(lower), 4))))
       { /* 2.4-r44: TEAM is the same command as t */
       static char  tl[ILEN];
-      (void)sprintf(tl, "t %.*s", (int) (ILEN - 4), line + j);
+      (void)ez_sprintf(tl, "t %.*s", (int) (ILEN - 4), line + j);
       (void)editcmd(tl);
       return (r_val);
       } 
     else if (++r_val && (!strncmp(lower, "division", MAX(strlen(lower), 3))))
       { /* 2.4-r44: DIVision is the same command as d */
       static char  dl[ILEN];
-      (void)sprintf(dl, "d %.*s", (int) (ILEN - 4), line + j);
+      (void)ez_sprintf(dl, "d %.*s", (int) (ILEN - 4), line + j);
       (void)editcmd(dl);
       return (r_val);
       } 
@@ -562,19 +562,19 @@ int process_keyword(char *line)
           (void)eprintf("Requested filename is too long. (limit = %d) characters.\n", TLEN);
         else if (strcmp(token, "printer") && strcmp(token, "lpr") && cups_resolve(token, queue, 1))
           { /* 2.0: a system print queue, spelled loosely */
-          (void)strcpy(printer_name, queue);
+          (void)ez_strcpy(printer_name, queue);
           save_printer_name();
           (void)printf("NOTE: printername = %s (system print queue; remembered)\n", printer_name);
           return (r_val);
           }
         else
           {
-          (void)strcpy(printer_name, token);
+          (void)ez_strcpy(printer_name, token);
           save_printer_name();
           }
         }
       if (!strcmp(printer_name, ""))
-        strcpy(printer_name, DEFAULT_PRINTER_NAME);
+        ez_strcpy(printer_name, DEFAULT_PRINTER_NAME);
       (void)printf("NOTE: printername = %s\n", printer_name ); 
       return (r_val);
       }
@@ -717,7 +717,7 @@ int process_keyword(char *line)
           free(host_location);
         host_location = (char *) malloc((strlen(token) + 1));
         if (host_location)
-          (void)strcpy(host_location, token);
+          (void)ez_strcpy_fit(host_location, token);
         else
           (void)eprintf("Unable to allocate space for host location.\n"); 
         }
@@ -736,7 +736,7 @@ int process_keyword(char *line)
           free(meet_title);
         meet_title = (char *) malloc((strlen(token) + 1));
         if (meet_title)
-          (void)strcpy(meet_title, token);
+          (void)ez_strcpy_fit(meet_title, token);
         else
           (void)eprintf("Unable to allocate space for meet title.\n"); 
         }
@@ -767,7 +767,7 @@ int process_keyword(char *line)
           }
         help_filename = (char *) malloc((strlen(token) + 1));
         if (help_filename)
-          (void)strcpy(help_filename, token);
+          (void)ez_strcpy_fit(help_filename, token);
         else
           (void)eprintf("Unable to allocate space for help file name.\n"); 
         }
@@ -782,7 +782,7 @@ int process_keyword(char *line)
           free(update_file);
         update_file = (char *) malloc((strlen(token) + 1));
         if (update_file)
-          (void)strcpy(update_file, token);
+          (void)ez_strcpy_fit(update_file, token);
         else
           (void)eprintf("Unable to allocate space for default update file name.\n"); 
         }
@@ -908,17 +908,17 @@ int process_keyword(char *line)
       line_report = ONELINE;
       if (!p_fname[0])
         (void)open_printer((char *) NULL);
-      (void)strcpy(final_print, printer_name);
+      (void)ez_strcpy(final_print, printer_name);
       if (gettoken(line, token, &j, 0))
         {
         if ((!strcmp("-0", token)) || (!strcmp("-1", token)) || (!strcmp("-2", token)) || (!strcmp("-3", token)) || (!strcmp("-4", token)))
           {
           line_report = (int) -(atoi(token));
           if (gettoken(line, token, &j, 0))
-            (void)strcpy(final_print, token);
+            (void)ez_strcpy(final_print, token);
           }
         else
-          (void)strcpy(final_print, token);
+          (void)ez_strcpy(final_print, token);
         (void)printf("Generating %d line report to %s\n", line_report , final_print);
         } 
       if (! print_final(final_print, line_report))  
@@ -942,7 +942,7 @@ int process_keyword(char *line)
       static char rname[ILEN];
       while (gettoken(line, token, &j, 0))
         {
-        (void)strcpy(utoken, token);
+        (void)ez_strcpy(utoken, token);
         (void)lowercase(utoken);
         if (!strncmp(utoken, "-columns", MAX(strlen(utoken), 4)))
           {
@@ -958,7 +958,7 @@ int process_keyword(char *line)
           rtog = 1;
         else
           {
-          (void)strcpy(rname, token);
+          (void)ez_strcpy(rname, token);
           rfile = rname;
           }
         }
@@ -1018,7 +1018,7 @@ int process_keyword(char *line)
               (void)eprintf("-all switch ignored after division(s)\n"); 
             else
               {
-              (void)strcpy(line, "\0");
+              (void)ez_strcpy_n(line, TLEN, "\0");
               j = 0;
               all++;
               }
@@ -1036,7 +1036,7 @@ int process_keyword(char *line)
             if ((udiv->td_number == i) && (udiv->td_subnumber == k))
               {
               localdivs++;
-              (void)sprintf(divno + localdivs*8, "[%d.%d]:\0", i, k);
+              (void)ez_sprintf_n(divno + localdivs*8, 8, "[%d.%d]:", i, k);
               tvar += udiv->td_members;
               (team_info[(localdivs*(teamcount+1))+teamcount+1]) = udiv->td_members;
               ucomp = udiv->first_member;
@@ -1067,12 +1067,12 @@ int process_keyword(char *line)
                          k, i+1, (rotate_count-k), i))
               return(r_val);
             }
-          (void)sprintf(outmsg, "Team : \0"); 
+          (void)ez_sprintf(outmsg, "Team : "); 
           uteam = first_team;
           while (ISteam(uteam))
             {
-            (void) sprintf(token, " %2d\0", uteam->td_number );
-            (void)strcat(outmsg, token);
+            (void) ez_sprintf(token, " %2d", uteam->td_number );
+            (void)ez_strcat(outmsg, token);
             uteam = uteam->td_next;
             } 
 
@@ -1082,8 +1082,8 @@ int process_keyword(char *line)
           outmsg[0] = '\0';
           for (l = 1; l <= teamcount; l++)   
             {
-            (void) sprintf(token, "---%s", (l == teamcount) ? "--------+\0" : "\0" );
-            (void)strcat(outmsg, token);
+            (void) ez_sprintf(token, "---%s", (l == teamcount) ? "--------+\0" : "\0" );
+            (void)ez_strcat(outmsg, token);
             }
           if (!tprintf("%s\n", outmsg))
             return(r_val);
@@ -1091,15 +1091,15 @@ int process_keyword(char *line)
           for (k = 1; k <= localdivs; k++)
             {
             outmsg[0] = '\0';
-            (void)sprintf(token, "%-7s\0", divno + (k * 8)); 
-            (void)strcat(outmsg, token);
+            (void)ez_sprintf(token, "%-7s", divno + (k * 8)); 
+            (void)ez_strcat(outmsg, token);
             for (l = 1; l <= teamcount; l++)
               {
-              (void) sprintf(token," %2d\0", (team_info[k*(teamcount+1)+l]));
-              (void)strcat(outmsg, token);
+              (void) ez_sprintf(token," %2d", (team_info[k*(teamcount+1)+l]));
+              (void)ez_strcat(outmsg, token);
               }
-            (void)sprintf(token," | : %2d\0", team_info[k*(teamcount+1)+l]); 
-            (void)strcat(outmsg, token);
+            (void)ez_sprintf(token," | : %2d", team_info[k*(teamcount+1)+l]); 
+            (void)ez_strcat(outmsg, token);
             if (!tprintf("%s\n", outmsg))
               return(r_val);
             }
@@ -1107,17 +1107,17 @@ int process_keyword(char *line)
           outmsg[0] = '\0';
           for (l = 1; l <= teamcount; l++)   
             {
-            (void) sprintf(token, "---%s", (l == teamcount) ? "--------+\0" : "\0" );
-            (void)strcat(outmsg, token);
+            (void) ez_sprintf(token, "---%s", (l == teamcount) ? "--------+\0" : "\0" );
+            (void)ez_strcat(outmsg, token);
             }
           if (!tprintf("%s\n", outmsg))
             return(r_val);
 
-          (void)sprintf(outmsg,"Total: \0"); 
+          (void)ez_sprintf(outmsg,"Total: "); 
           for (l = 1; l <= teamcount; l++)   
             {
-            (void) sprintf(token," %2d%s", team_info[l], (l == teamcount) ? "\0" : "\0" );
-            (void)strcat(outmsg, token);
+            (void) ez_sprintf(token," %2d%s", team_info[l], (l == teamcount) ? "\0" : "\0" );
+            (void)ez_strcat(outmsg, token);
             }
           if (!tprintf("%s\n", outmsg))
             return(r_val);
@@ -1125,7 +1125,7 @@ int process_keyword(char *line)
         else
           if (divcount && teamcount)
             {
-            (void)strcpy(line, "information -all\0");
+            (void)ez_strcpy_n(line, TLEN, "information -all\0");
             (void)process_keyword(line);
             }
         }
@@ -1142,7 +1142,7 @@ int process_keyword(char *line)
     else if (++r_val && (!strncmp(lower, "rotation", MAX(strlen(lower), 4))))
       {
       name = all = adiv = 0;
-      (void)sprintf(name_format, "%%s%%4s %%-%ds\0", last_name_len); 
+      (void)ez_sprintf(name_format, "%%s%%4s %%-%ds", last_name_len); 
       /* (void)printf("%s\n", name_format); */
       if (divcount && teamcount && eventcount)
         {
@@ -1216,8 +1216,8 @@ int process_keyword(char *line)
             {
             if (udiv->td_mark)
               {
-              (void) sprintf(token, " %d.%d\0", udiv->td_number, udiv->td_subnumber);
-              (void) strcat(line, token);
+              (void) ez_sprintf(token, " %d.%d", udiv->td_number, udiv->td_subnumber);
+              (void) ez_strcat_n(line, TLEN, token);
               }
             udiv = udiv->td_next;
             }
@@ -1255,10 +1255,10 @@ int process_keyword(char *line)
                   {
                   if ((ucomp->team_info->td_number == uteam->td_number) && ((ucomp->div_info->td_number == i) && (ucomp->div_info->td_subnumber == k ) && (C_VISIBLE(ucomp)) ))
                     {
-                    (void)sprintf(outmsg, " %03d", ucomp->comp_number);
+                    (void)ez_sprintf(outmsg, " %03d", ucomp->comp_number);
                     total_members++;
                     tm[ucomp->team_info->td_number].count++;
-                    (void)strcat(tm[ucomp->team_info->td_number].members, outmsg);
+                    (void)ez_strcat(tm[ucomp->team_info->td_number].members, outmsg);
                     }
                   ucomp = ucomp->next_div;
                   }
@@ -1299,7 +1299,7 @@ int process_keyword(char *line)
           {     
           if (tm[j].count)
             {
-            (void)strcat(evnt[i].members, tm[j].members);
+            (void)ez_strcat(evnt[i].members, tm[j].members);
             evnt[i].count += tm[j].count;
             tm[j].count = 0;
             limit = (evnt[i].count > limit) ? evnt[i].count : limit;
@@ -1311,7 +1311,7 @@ int process_keyword(char *line)
             {
             if (tm[j].count)
               {
-              (void)strcat(evnt[i].members, tm[j].members);
+              (void)ez_strcat(evnt[i].members, tm[j].members);
               evnt[i].count += tm[j].count;
               tm[j].count = 0;
               limit = (evnt[i].count > limit) ? evnt[i].count : limit;
@@ -1360,19 +1360,19 @@ int process_keyword(char *line)
               {
               SETucomp(atoi(lotoken));
               /* 2.4-r9: guard against single word names (no space) */
-              (void)sprintf(token, name_format , " ", lotoken,
+              (void)ez_sprintf(token, name_format , " ", lotoken,
                             (strrchr(ucomp->name, (int) ' ')) ?
                              strrchr(ucomp->name, (int) ' ') + 1 : ucomp->name );
               }
             else
-              (void)sprintf(token, name_format , " ", " ", " ");
+              (void)ez_sprintf(token, name_format , " ", " ", " ");
             }
           else
-            (void)sprintf(token, "       %4s\0", (strlen(lotoken)) ? lotoken : "    ");
+            (void)ez_sprintf(token, "       %4s", (strlen(lotoken)) ? lotoken : "    ");
           /* printf("Debug:   lotoken='%s'\n", lotoken); */
-          (void)strcat(outmsg, token);
+          (void)ez_strcat(outmsg, token);
           }
-        (void)strcpy(roto->line, outmsg);
+        (void)ez_strcpy(roto->line, outmsg);
         roto++;
         }        
                             
@@ -1387,9 +1387,9 @@ int process_keyword(char *line)
         /* printf("swap : %s\nwith : %s\n", roto->line, roto1->line); */
         if (roto != roto1)          /* 2.4-r31: odd count, middle entry has no partner */
           {
-          (void)strcpy(swap.line, roto->line);
-          (void)strcpy(roto->line, roto1->line);
-          (void)strcpy(roto1->line, swap.line);
+          (void)ez_strcpy(swap.line, roto->line);
+          (void)ez_strcpy(roto->line, roto1->line);
+          (void)ez_strcpy(roto1->line, swap.line);
           }
         }                     
 
@@ -1403,9 +1403,9 @@ int process_keyword(char *line)
         /* printf("swap : %s [%d]\nwith : %s [%d]\n", roto->line, ((roto) - hold_roto), (hold_roto + j)->line, j); */
         if ((hold_roto + j) != roto)   /* 2.4-r32: never copy an entry onto itself */
           {
-          (void)strcpy(swap.line, roto->line);
-          (void)strcpy(roto->line, (hold_roto + j)->line);
-          (void)strcpy((hold_roto + j)->line, swap.line);
+          (void)ez_strcpy(swap.line, roto->line);
+          (void)ez_strcpy(roto->line, (hold_roto + j)->line);
+          (void)ez_strcpy((hold_roto + j)->line, swap.line);
           }
         }
 
@@ -1419,7 +1419,7 @@ int process_keyword(char *line)
           printf("\n");
           } 
         */
-        (void)strcpy(outmsg, roto->line);
+        (void)ez_strcpy(outmsg, roto->line);
         if (!tprintf("%s\n", outmsg))
           return(r_val);
         roto++;
@@ -1529,9 +1529,9 @@ int process_keyword(char *line)
           if (k > max_len)
             {
             max_len = k;
-            (void)strcpy(final_print, ucomp->name);
-            (void)strcat(final_print, " of ");
-            (void)strcat(final_print, ucomp->team_info->td_name);
+            (void)ez_strcpy(final_print, ucomp->name);
+            (void)ez_strcat(final_print, " of ");
+            (void)ez_strcat(final_print, ucomp->team_info->td_name);
             }
           ucomp = ucomp->next_div;
           }
@@ -1539,8 +1539,8 @@ int process_keyword(char *line)
         }
       if (!tprintf( "Length of longest label line (comp name + team name) = %d\n", max_len))
         return (r_val);
-      (void)strcpy(outmsg, "  ");
-      (void)strcat(outmsg, final_print);
+      (void)ez_strcpy(outmsg, "  ");
+      (void)ez_strcat(outmsg, final_print);
       if (!tprintf("%s\n", outmsg))
         return (r_val);
       if (!tprintf( "There are a total of %d competitors in the meet.\n", j))
@@ -1557,10 +1557,10 @@ int process_keyword(char *line)
       name[0] = '\0';
       while (gettoken(line, token, &j, 0))
         {
-        (void)strcpy(utoken, token);
+        (void)ez_strcpy(utoken, token);
         (void)lowercase(utoken);
         if (utoken[0] != '-')
-          (void)strcpy(name, token);
+          (void)ez_strcpy(name, token);
         else if (strlen(utoken) >= 4 && !strncmp(utoken, "-template", strlen(utoken)))
           tmpl = 1;
         else if (strlen(utoken) >= 2 && !strncmp(utoken, "-text", strlen(utoken)))
@@ -1607,7 +1607,7 @@ int process_keyword(char *line)
                        noscores ? " (no scores)" : "");
         return (r_val);
         }
-      (void)strcpy(token, name);
+      (void)ez_strcpy(token, name);
       }
       if ((data = fopen(token, "w")) == NULL)
         return(r_val);
@@ -1759,15 +1759,15 @@ int process_keyword(char *line)
       if (!tvar)
         {
         j = 0;
-        (void)strcpy(line, "manual \0");
+        (void)ez_strcpy_n(line, TLEN, "manual \0");
         udiv = first_div;
         while (ISdiv(udiv))
           {
           if (udiv->td_mark) 
             {
             tvar++;
-            (void)sprintf(utoken, "%d.%d \0", udiv->td_number, udiv->td_subnumber);
-            (void)strcat(line, utoken);
+            (void)ez_sprintf(utoken, "%d.%d ", udiv->td_number, udiv->td_subnumber);
+            (void)ez_strcat_n(line, TLEN, utoken);
             }
           udiv = udiv->td_next;
           }

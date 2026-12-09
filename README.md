@@ -31,7 +31,7 @@ In 2026 the program was brought back and renamed EZScoring because it was change
 ## Build
 
 `xcodegen generate`, then build the `EZScoring` scheme in Xcode (iPadOS 26). The
-Mac sources are in `mac/`; the Mac Makefile still builds the command-line engine.
+scoring engine in `src/` is shared with the Mac app (spurious-cox/EZScore); `make` builds it as a command-line program.
 
 ## What it can score
 

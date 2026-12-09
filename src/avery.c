@@ -18,6 +18,7 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include "avery.h"
+#include "ezstr.h"
 
 #define PAGE_W  612.0
 #define PAGE_H  792.0
@@ -439,12 +440,12 @@ int avery_test(void)
 
     bprintf(&pages[0], "%.2f %.2f %.2f %.2f re S\n", x, y, cur.w * 72.0, cur.h * 72.0);
     (void) memset(&cell, 0, sizeof cell);
-    (void) sprintf(num, "%d", j + 1);
-    (void) sprintf(a, "Sheet %s", cur_name);
-    (void) sprintf(b, "%.3f x %.3f in", cur.w, cur.h);
-    (void) strcpy(cell.t[2], num);
-    (void) strcpy(cell.t[3], a);
-    (void) strcpy(cell.t[4], b);
+    (void) ez_sprintf(num, "%d", j + 1);
+    (void) ez_sprintf(a, "Sheet %s", cur_name);
+    (void) ez_sprintf(b, "%.3f x %.3f in", cur.w, cur.h);
+    (void) ez_strcpy(cell.t[2], num);
+    (void) ez_strcpy(cell.t[3], a);
+    (void) ez_strcpy(cell.t[4], b);
     draw_label(&pages[0], cur.left + (j % cur.cols) * cur.px + ox,
                cur.top + (j / cur.cols) * cur.py + oy, &cell);
     }

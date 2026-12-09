@@ -84,7 +84,7 @@ static int set_format(char *rest)
       return (eprintf("Too many fields in the format.\n"), 0);
     if (*p == '[')
       { o = 1; p++; l = strlen(p); if (l && p[l - 1] == ']') p[l - 1] = '\0'; }
-    (void)strcpy(low, p);
+    (void)ez_strcpy(low, p);
     (void)lowercase(low);
     k = field_id(low);
     if (k < 0)
@@ -103,13 +103,13 @@ static int set_format(char *rest)
   for (k = 0; k < n; k++)
     {
     slot_id[k] = id[k]; slot_opt[k] = opt[k];
-    (void)strcat(text, k ? " " : "");
-    (void)strcat(text, opt[k] ? "[" : "");
-    (void)strcat(text, fname[id[k]]);
-    (void)strcat(text, opt[k] ? "]" : "");
+    (void)ez_strcat(text, k ? " " : "");
+    (void)ez_strcat(text, opt[k] ? "[" : "");
+    (void)ez_strcat(text, fname[id[k]]);
+    (void)ez_strcat(text, opt[k] ? "]" : "");
     }
   n_slots = n;
-  (void)strcpy(spec_text, text);
+  (void)ez_strcpy(spec_text, text);
   needs_to_update = 1;
   return (1);
   } /* set_format */
@@ -180,13 +180,13 @@ static void default_div(char *out)
     {
     (void)editcmd("d 1.0 \"All\" 10000 0");
     }
-  (void)sprintf(out, "%d.%d", first_div->td_number, first_div->td_subnumber);
+  (void)ez_sprintf_n(out, ILEN, "%d.%d", first_div->td_number, first_div->td_subnumber);
   }
 static void default_team(char *out)
   {
   if (!ISteam(first_team))
     (void)editcmd("t 1 \"All\" \"\"");
-  (void)sprintf(out, "%d", first_team->td_number);
+  (void)ez_sprintf_n(out, ILEN, "%d", first_team->td_number);
   }
 
 static int is_int(const char *s)
@@ -257,29 +257,29 @@ int cformat_translate(char *in, char *out)
         if (i != id && i != F_CUSTOM && i != F_SCORES && at[i] >= 0 && fits(id, tk[at[i]]))
           {
           char t[ILEN];
-          (void)strcpy(t, tk[at[i]]); (void)strcpy(tk[at[i]], tk[at[id]]); (void)strcpy(tk[at[id]], t);
+          (void)ez_strcpy(t, tk[at[i]]); (void)ez_strcpy(tk[at[i]], tk[at[id]]); (void)ez_strcpy(tk[at[id]], t);
           (void)printf("NOTE: '%s' moved to the %s field.\n", tk[at[id]], fname[id]);
           break;
           }
     }
 
   dv[0] = tm[0] = '\0';
-  if (at[F_CUSTOM] >= 0) (void)strcpy(custom, tk[at[F_CUSTOM]]);
-  if (at[F_DIV]  >= 0) (void)strcpy(dv, tk[at[F_DIV]]);
-  if (at[F_TEAM] >= 0) (void)strcpy(tm, tk[at[F_TEAM]]);
-  if (at[F_NAME] >= 0) (void)strcpy(nm, tk[at[F_NAME]]);
-  if (at[F_COMP] >= 0) { (void)strcpy(cn, tk[at[F_COMP]]); have_comp = 1; }
+  if (at[F_CUSTOM] >= 0) (void)ez_strcpy(custom, tk[at[F_CUSTOM]]);
+  if (at[F_DIV]  >= 0) (void)ez_strcpy(dv, tk[at[F_DIV]]);
+  if (at[F_TEAM] >= 0) (void)ez_strcpy(tm, tk[at[F_TEAM]]);
+  if (at[F_NAME] >= 0) (void)ez_strcpy(nm, tk[at[F_NAME]]);
+  if (at[F_COMP] >= 0) { (void)ez_strcpy(cn, tk[at[F_COMP]]); have_comp = 1; }
   if (!nm[0])
     return (eprintf("Missing name. Format: %s\n", spec_text), 0);
   if (!dv[0]) default_div(dv);
   if (!tm[0]) default_team(tm);
 
-  (void)sprintf(out, "%s %s %s \"%s\"", custom, dv, tm, nm);
+  (void)ez_sprintf_n(out, TLEN, "%s %s %s \"%s\"", custom, dv, tm, nm);
   if (have_comp)
-    (void)sprintf(out + strlen(out), " %s", cn);
+    (void)ez_sprintf_n(out + strlen(out), TLEN - strlen(out), " %s", cn);
   else if (have_scores)
-    (void)strcat(out, " 0");
+    (void)ez_strcat_n(out, TLEN, " 0");
   for (i = used; i < nt; i++)
-    (void)sprintf(out + strlen(out), " %s", tk[i]);
+    (void)ez_sprintf_n(out + strlen(out), TLEN - strlen(out), " %s", tk[i]);
   return (1);
   } /* cformat_translate */

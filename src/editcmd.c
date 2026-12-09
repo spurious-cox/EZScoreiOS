@@ -80,7 +80,7 @@ void list_teams(void)
   for (tm = first_team; ISteam(tm); tm = tm->td_next)
     {
     char  tl[TLEN + ILEN];
-    (void)sprintf(tl, "Team [%d] = '%s'%s%s%s%s%s%s\n", tm->td_number, tm->td_name,
+    (void)ez_sprintf(tl, "Team [%d] = '%s'%s%s%s%s%s%s\n", tm->td_number, tm->td_name,
                  country_code(tm->td_name) ? " (" : "",
                  country_code(tm->td_name) ? country_code(tm->td_name) : "",
                  country_code(tm->td_name) ? ")" : "",
@@ -177,7 +177,7 @@ int editcmd(char *input)
     if (*b) 
       {
       j = k = l = 0;
-      (void)strcpy(sarray, b);
+      (void)ez_strcpy(sarray, b);
       if (!gettoken(sarray, custom_num, &j, 0)) /* custom number */
         {
         continu = eprintf("Failed to provide custom number.\n");
@@ -244,7 +244,7 @@ int editcmd(char *input)
                   any = 1;
               if (any)
                 for (e = 0; e < eventcount; e++)
-                  (void)sprintf(sc + strlen(sc), "%s%.3f", (e) ? " " : "", CSCORE(ucomp, e));
+                  (void)ez_sprintf_n(sc + strlen(sc), sizeof sc - strlen(sc), "%s%.3f", (e) ? " " : "", CSCORE(ucomp, e));
               }
             (void)printf("NOTE: %s  [c %03d] [d %d.%d] [t %d] '%s'%s%s%s\n",
                          (comp_action == 1) ? "Moved" : "Added", m, k, subk, l, comp_name,
@@ -278,7 +278,7 @@ int editcmd(char *input)
     if (*b) 
       {
       j = 0;
-      (void)strcpy(sarray, b);
+      (void)ez_strcpy(sarray, b);
       if ((gettoken(sarray, token, &j, 0)) && ((t_int = atoi(token)) != 0))
         (void)gettoken(sarray, buffer, &j, 0);
       }
@@ -314,12 +314,12 @@ int editcmd(char *input)
             {
             eventcount = t_int;
             (void)printf("NOTE: defined event %d to %s\n", t_int, buffer);
-            (void) strcpy(e_names[t_int], "AA");
+            (void) ez_strcpy(e_names[t_int], "AA");
             e_names_len[t_int] = strlen(e_names[t_int]);
             }
           else
             (void)printf("NOTE: redefined event %d to %s\n", t_int, buffer);
-          (void) strcpy(e_names[t_int - 1], buffer);
+          (void) ez_strcpy(e_names[t_int - 1], buffer);
           e_names_len[t_int - 1] = strlen(buffer);
           }
         }
@@ -342,7 +342,7 @@ int editcmd(char *input)
       {
       j = 0;
       trange = 0;
-      (void)strcpy(sarray, b);
+      (void)ez_strcpy(sarray, b);
       if (gettoken(sarray, token, &j, 0))
         { 
         /* 2.0: a division number alone, or part of a title, shows members */
@@ -436,7 +436,7 @@ int editcmd(char *input)
     if (*b) 
       {
       j = 0;
-      (void)strcpy(sarray, b);
+      (void)ez_strcpy(sarray, b);
       if (gettoken(sarray, token, &j, 0))
         { 
         /* 2.0: a team number, name or country code alone shows its members */

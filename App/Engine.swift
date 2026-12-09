@@ -25,24 +25,15 @@ final class Engine: ObservableObject {
         workDir = docs.appendingPathComponent("EZScoring", isDirectory: true)
         homeDir = workDir
         try? FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
-        // the data folder used to be called .EZScore2: move it across once
-        let oldData = workDir.appendingPathComponent(".EZScore2", isDirectory: true)
-        let newData = workDir.appendingPathComponent(".EZScoring", isDirectory: true)
-        if FileManager.default.fileExists(atPath: oldData.path),
-           !FileManager.default.fileExists(atPath: newData.path) {
-            try? FileManager.default.moveItem(at: oldData, to: newData)
-        }
-        // the data folder is now the visible "Meets" folder (the Files app hides dot folders): move it across once
+        // early test builds kept the meets in a hidden .EZScoring folder; the data folder is the
+        // visible "Meets" folder (the Files app hides dot folders): move it across once
+        let oldData = workDir.appendingPathComponent(".EZScoring", isDirectory: true)
         let data = workDir.appendingPathComponent("Meets", isDirectory: true)
-        if FileManager.default.fileExists(atPath: newData.path),
+        if FileManager.default.fileExists(atPath: oldData.path),
            !FileManager.default.fileExists(atPath: data.path) {
-            try? FileManager.default.moveItem(at: newData, to: data)
+            try? FileManager.default.moveItem(at: oldData, to: data)
         }
         try? FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
-        // leftovers from before the rename to EZScoring
-        for old in [workDir, data] {
-            try? FileManager.default.removeItem(at: old.appendingPathComponent("ezscoring2.hlp"))
-        }
         // the help text must sit in the working directory
         if let src = Bundle.main.url(forResource: "ezscoring", withExtension: "hlp") {
             let dst = workDir.appendingPathComponent("ezscoring.hlp")

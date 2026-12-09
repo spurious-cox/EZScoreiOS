@@ -33,6 +33,12 @@
 #include "meetdb.h"
 #include "cformat.h"
 #include "avery.h"
+#ifndef EZ_IOS
+#include <spawn.h>
+#include <sys/wait.h>
+#endif
+#include <fcntl.h>
+#include <unistd.h>
                    
 /*****************************************************************************
 /*
@@ -67,7 +73,7 @@ static int data_width(int k)
   double       maxv = highscore;
   if (k == eventcount)              /* the all around sums the events */
     maxv *= (double) ((eventcount) ? eventcount : 1);
-  (void)sprintf(t, "%.3lf", maxv);
+  (void)ez_sprintf(t, "%.3lf", maxv);
   return ((int) strlen(t));
   }
 
@@ -324,7 +330,7 @@ int display_teams(char *info)
   (void) compute_team_scores(0);
   if (gettoken(info, token, &j, 0))
     {
-    (void)strcpy(utoken, token);
+    (void)ez_strcpy(utoken, token);
     xteam = xtsub = 0;
     (void) capture_sub( token, &xteam, &xtsub);
     /* subteams are now ignored */
@@ -379,7 +385,7 @@ int display_divs(char *info)
   j = all = stat = atok = 0;
   if (gettoken(info, token, &j, 0))
     {
-    (void)strcpy(utoken, token);
+    (void)ez_strcpy(utoken, token);
     xdiv = xdsub = 0;
     (void) capture_sub( token, &xdiv, &xdsub);
     /* (void)printf("division=%d subdivision=%d\n", xdiv, xdsub); */
@@ -505,7 +511,7 @@ int insert_div_member(comp_ptr comp)
   /* lowest number not yet used in the division is given.  The           */
   /* competitor is linked in only after a number is settled, so a        */
   /* refusal leaves the division untouched.                              */
-  int       base, limit, n;
+  int       base, limit, n, taken = 0;
   char     *used;
   comp_ptr  m;
 
@@ -515,9 +521,13 @@ int insert_div_member(comp_ptr comp)
     return (0);
   base  = udiv->td_range[TD_BASE];
   limit = udiv->td_range[TD_LIMIT];
+  if ((comp->comp_number > base) && (comp->comp_number <= (base + limit)))
+    for (m = udiv->first_member; IScomp(m); m = m->next_div)
+      if (m != comp && m->comp_number == comp->comp_number)
+        taken = 1;                          /* the requested number is already in use */
   if (udiv->td_members >= limit)
     n = 0;                                  /* the division is full */
-  else if ((comp->comp_number > base) && (comp->comp_number <= (base + limit)))
+  else if ((comp->comp_number > base) && (comp->comp_number <= (base + limit)) && !taken)
     n = comp->comp_number - base;           /* a good number as requested */
   else
     {
@@ -543,6 +553,9 @@ int insert_div_member(comp_ptr comp)
             comp->name, udiv->td_number, udiv->td_subnumber, limit);
     return (0);
     }
+  if (taken)
+    (void)printf("NOTE: number %03d is already used in division %d.%d; '%s' is given %03d.\n",
+                 comp->comp_number, udiv->td_number, udiv->td_subnumber, comp->name, base + n);
   comp->comp_number = base + n;
   udiv->td_members++;
   if (!IScomp(udiv->first_member))
@@ -605,12 +618,13 @@ int insert_team_member(comp_ptr comp)
 /*  Output for a queue goes to it with lpr -P.  With several matches the
 /*  system default is used if it is among them, otherwise the first.
 /*****************************************************************************/
-static void squash(const char *in, char *out)
+static void squash(const char *in, char *out, size_t size)
   {
+  size_t  n = 0;
   for (; *in; in++)
-    if (isalnum((unsigned char) *in))
-      *out++ = tolower((unsigned char) *in);
-  *out = '\0';
+    if (isalnum((unsigned char) *in) && n + 1 < size)
+      out[n++] = tolower((unsigned char) *in);
+  out[n] = '\0';
   } /* squash */
 
 static int safe_queue_name(const char *q)
@@ -621,6 +635,90 @@ static int safe_queue_name(const char *q)
   return (1);
   } /* safe_queue_name */
 
+#ifndef EZ_IOS
+/* Programs are started with an argument list (posix_spawnp), never through a shell, */
+/* so a queue or file name can not be read as shell syntax.                         */
+extern char **environ;
+
+/* starts argv with stdout going to out_fd (or /dev/null when -1) and stdin and      */
+/* stderr on /dev/null; returns the pid, or -1                                       */
+static pid_t spawn_quiet(char *const argv[], int out_fd)
+  {
+  posix_spawn_file_actions_t  fa;
+  pid_t                       pid = -1;
+  (void)posix_spawn_file_actions_init(&fa);
+  (void)posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
+  if (out_fd >= 0)
+    (void)posix_spawn_file_actions_adddup2(&fa, out_fd, 1);
+  else
+    (void)posix_spawn_file_actions_addopen(&fa, 1, "/dev/null", O_WRONLY, 0);
+  (void)posix_spawn_file_actions_addopen(&fa, 2, "/dev/null", O_WRONLY, 0);
+  if (posix_spawnp(&pid, argv[0], &fa, NULL, argv, environ))
+    pid = -1;
+  (void)posix_spawn_file_actions_destroy(&fa);
+  return (pid);
+  } /* spawn_quiet */
+
+/* runs argv and waits; returns the exit status, or -1 when it could not start */
+static int run_quiet(char *const argv[])
+  {
+  int    status;
+  pid_t  pid = spawn_quiet(argv, -1);
+  if (pid < 0 || waitpid(pid, &status, 0) < 0)
+    return (-1);
+  return (WIFEXITED(status) ? WEXITSTATUS(status) : -1);
+  } /* run_quiet */
+
+/* runs argv and returns a stream of its output; close it with read_done() */
+static FILE *read_start(char *const argv[], pid_t *pid)
+  {
+  int  fds[2];
+  FILE *f;
+  if (pipe(fds))
+    return ((FILE *) NULL);
+  *pid = spawn_quiet(argv, fds[1]);
+  (void)close(fds[1]);
+  if (*pid < 0 || !(f = fdopen(fds[0], "r")))
+    {
+    (void)close(fds[0]);
+    return ((FILE *) NULL);
+    }
+  return (f);
+  } /* read_start */
+
+static void read_done(FILE *f, pid_t pid)
+  {
+  int  status;
+  (void)fclose(f);
+  (void)waitpid(pid, &status, 0);
+  } /* read_done */
+
+static char *const report_opts[] = { "-o", "media=Letter", "-o", "portrait", "-o", "cpi=17",
+  "-o", "lpi=9", "-o", "page-left=24", "-o", "page-right=24", "-o", "page-top=30",
+  "-o", "page-bottom=30", NULL };
+static char *const label_opts[] = { "-o", "media=Letter", "-o", "print-scaling=none", NULL };
+
+/* lpr [-P queue] options file; queue "" = the default printer */
+static void lpr_file(const char *queue, char *const opts[], const char *file)
+  {
+  char  *argv[24];
+  int    n = 0, i;
+  char   pq[100];
+  argv[n++] = "lpr";
+  if (queue[0])
+    {
+    (void)snprintf(pq, sizeof pq, "%s", queue);
+    argv[n++] = "-P";
+    argv[n++] = pq;
+    }
+  for (i = 0; opts[i] && n < 20; i++)
+    argv[n++] = opts[i];
+  argv[n++] = (char *) file;
+  argv[n] = NULL;
+  (void)run_quiet(argv);
+  } /* lpr_file */
+#endif
+
 /* fills queues[] (up to max) from lpstat -e; returns the count */
 static int cups_queues(char queues[][96], int max)
   {
@@ -628,7 +726,9 @@ static int cups_queues(char queues[][96], int max)
   (void)queues; (void)max;
   return (0);                  /* the system print sheet picks the printer */
 #else
-  FILE  *f = popen("lpstat -e 2>/dev/null", "r");
+  char  *const argv[] = { "lpstat", "-e", NULL };
+  pid_t  pid;
+  FILE  *f = read_start(argv, &pid);
   char   line[256];
   int    n = 0;
   if (!f)
@@ -637,9 +737,9 @@ static int cups_queues(char queues[][96], int max)
     {
     line[strcspn(line, "\r\n")] = '\0';
     if (line[0] && strlen(line) < 96 && safe_queue_name(line))
-      (void)strcpy(queues[n++], line);
+      (void)ez_strcpy(queues[n++], line);
     }
-  (void)pclose(f);
+  read_done(f, pid);
   return (n);
 #endif
   } /* cups_queues */
@@ -647,10 +747,12 @@ static int cups_queues(char queues[][96], int max)
 static void cups_default(char *def)
   {
   FILE  *f = NULL;
+  pid_t  pid = -1;
   char   line[256], *c;
   def[0] = '\0';
 #ifndef EZ_IOS
-  f = popen("lpstat -d 2>/dev/null", "r");
+  { char *const argv[] = { "lpstat", "-d", NULL };
+    f = read_start(argv, &pid); }
 #endif
   if (f)
     {
@@ -661,9 +763,11 @@ static void cups_default(char *def)
         c++;
       c[strcspn(c, "\r\n")] = '\0';
       if (strlen(c) < 96 && safe_queue_name(c))
-        (void)strcpy(def, c);
+        (void)ez_strcpy_n(def, 96, c);
       }
-    (void)pclose(f);
+#ifndef EZ_IOS
+    read_done(f, pid);
+#endif
     }
   } /* cups_default */
 
@@ -676,25 +780,25 @@ int cups_resolve(char *name, char *queue, int say)
 
   if (!n || !name[0])
     return (0);
-  squash(name, want);
+  squash(name, want, sizeof want);
   if (!want[0])
     return (0);
   for (j = 0; j < n; j++)
     if (!strcmp(name, q[j]))
       {
-      (void)strcpy(queue, q[j]);
+      (void)ez_strcpy_n(queue, 96, q[j]);
       return (1);
       }
   for (j = 0; j < n; j++)
     {
-    squash(q[j], have);
+    squash(q[j], have, sizeof have);
     if (!strcmp(want, have))
       hits[nh++] = j;
     }
   if (!nh)
     for (j = 0; j < n; j++)
       {
-      squash(q[j], have);
+      squash(q[j], have, sizeof have);
       if (strstr(have, want))
         hits[nh++] = j;
       }
@@ -715,7 +819,7 @@ int cups_resolve(char *name, char *queue, int say)
       (void)printf("\n  using %s.  PRINTERNAME <queue> picks another.\n", q[pick]);
       }
     }
-  (void)strcpy(queue, q[pick]);
+  (void)ez_strcpy_n(queue, 96, q[pick]);
   return (1);
   } /* cups_resolve */
 
@@ -724,7 +828,7 @@ static char *printer_pref_path(void)
   {
   static char  path[TLEN];
   char        *home = getenv("HOME");
-  (void)sprintf(path, "%s/Meets/.printername", (ISchar(home)) ? home : ".");
+  (void)ez_sprintf(path, "%s/" EZ_DATA_DIR "/.printername", (ISchar(home)) ? home : ".");
   return (path);
   } /* printer_pref_path */
 
@@ -732,7 +836,7 @@ void save_printer_name(void)
   {
   char   dir[TLEN], *home = getenv("HOME");
   FILE  *f;
-  (void)sprintf(dir, "%s/Meets", (ISchar(home)) ? home : ".");
+  (void)ez_sprintf(dir, "%s/" EZ_DATA_DIR, (ISchar(home)) ? home : ".");
   (void)mkdir(dir, 0755);
   f = fopen(printer_pref_path(), "w");
   if (f)
@@ -752,7 +856,7 @@ void load_printer_name(void)
       {
       line[strcspn(line, "\r\n")] = '\0';
       if (line[0] && strlen(line) < TLEN)
-        (void)strcpy(printer_name, line);
+        (void)ez_strcpy(printer_name, line);
       }
     (void)fclose(f);
     }
@@ -778,20 +882,18 @@ void cups_list(void)
 /* the job is closed, so a job with no output sends nothing (lpr refuses an  */
 /* empty request) and says so                                                */
 static char  print_tmp[512] = "";
-static char  print_cmd[512] = "";
+static char  print_queue[96] = "";          /* "" = the default printer */
 
-static FILE *open_print_job(const char *cmd)
+static FILE *open_print_job(const char *queue)
   {
-  int    fd;
-  FILE  *f;
-  {
-  char *td = getenv("TMPDIR");
+  int          fd;
+  FILE        *f;
+  const char  *td = getenv("TMPDIR");
   (void)snprintf(print_tmp, sizeof print_tmp, "%s/ezscoring_print_XXXXXX", (td && *td) ? td : "/tmp");
-  }
   fd = mkstemp(print_tmp);
   if (fd < 0 || !(f = fdopen(fd, "w")))
     return ((FILE *) NULL);
-  (void)strcpy(print_cmd, cmd);
+  (void)snprintf(print_queue, sizeof print_queue, "%s", queue);
   return (f);
   } /* open_print_job */
 
@@ -799,7 +901,6 @@ static FILE *open_print_job(const char *cmd)
 static int finish_print_job(FILE *f)
   {
   struct stat  st;
-  char         full[640];
   int          sent = 0;
 
   (void)fclose(f);
@@ -813,8 +914,7 @@ static int finish_print_job(FILE *f)
     print_tmp[0] = '\0';
     return (sent);
 #else
-    (void)sprintf(full, "%s '%s'", print_cmd, print_tmp);
-    (void)system(full);
+    lpr_file(print_queue, report_opts, print_tmp);
     sent = 1;
 #endif
     }
@@ -839,7 +939,7 @@ int printer_is_job(void)
 /*****************************************************************************/
 int deliver_pdf(const char *buf, long n)
   {
-  char    queue_name[96], path[TLEN + 8], cmd[900];
+  char    queue_name[96], path[TLEN + 8];
   FILE   *f;
   int     fd, to_printer;
   const char *td = getenv("TMPDIR");
@@ -867,22 +967,21 @@ int deliver_pdf(const char *buf, long n)
     (void)printf("Label sheets sent to the print sheet.\n");
 #else
     if (!strcmp(printer_name, "printer") || !strcmp(printer_name, "lpr"))
-      (void)snprintf(cmd, sizeof cmd, "lpr -o media=Letter -o print-scaling=none '%s'", path);
+      lpr_file("", label_opts, path);
     else
-      (void)snprintf(cmd, sizeof cmd, "lpr -P %s -o media=Letter -o print-scaling=none '%s'", queue_name, path);
-    (void)system(cmd);
+      lpr_file(queue_name, label_opts, path);
     (void)remove(path);
     (void)printf("Label sheets sent to the printer %s.\n", printer_name);
 #endif
     return (1);
     }
   if (!strcmp(printer_name, DEFAULT_PRINTER_NAME))
-    (void)strcpy(path, "labels.pdf");
+    (void)ez_strcpy(path, "labels.pdf");
   else
     {
     (void)snprintf(path, sizeof path, "%s", printer_name);
     if (strlen(path) < 4 || strcmp(path + strlen(path) - 4, ".pdf"))
-      (void)strcat(path, ".pdf");
+      (void)ez_strcat(path, ".pdf");
     }
   if (!check_overwrite(path))
     return (0);
@@ -935,15 +1034,13 @@ int open_printer(char *new_printer)
     }
   else
     {
-    (void)strcpy(p_fname, new_printer);
+    (void)ez_strcpy(p_fname, new_printer);
     if ((!strcmp(p_fname, "printer")) || (!strcmp(p_fname, "lpr")))
       { /* 2.4-r20: 'printer' (formerly 'lpr') pipes to the system     */
         /* print spooler formatted for US Letter portrait pages; the   */
         /* text filter paginates and condenses to fit 8.5 x 11         */
-      (void)strcpy(p_fname, "printer");
-      if ((printer = open_print_job("lpr -o media=Letter -o portrait -o cpi=17"
-                           " -o lpi=9 -o page-left=24 -o page-right=24"
-                           " -o page-top=30 -o page-bottom=30")) != NULL)
+      (void)ez_strcpy(p_fname, "printer");
+      if ((printer = open_print_job("")) != NULL)
         {
         printer_is_pipe = 1;
         (void)printf("%s opened. (pages print when it is closed)\n", p_fname);
@@ -953,11 +1050,7 @@ int open_printer(char *new_printer)
       }
     else if (cups_resolve(p_fname, queue_name, 0) && !strcmp(queue_name, p_fname))
       { /* 2.0: a named system print queue */
-      char  cmd[512];
-      (void)sprintf(cmd, "lpr -P %s -o media=Letter -o portrait -o cpi=17"
-                    " -o lpi=9 -o page-left=24 -o page-right=24"
-                    " -o page-top=30 -o page-bottom=30", queue_name);
-      if ((printer = open_print_job(cmd)) != NULL)
+      if ((printer = open_print_job(queue_name)) != NULL)
         {
         printer_is_pipe = 1;
         (void)printf("%s opened. (pages print when it is closed)\n", p_fname);
@@ -1394,8 +1487,8 @@ int print_alabel(comp_ptr tcomp, int event)
   /* (void)printf(" print_alabel\n"); */
 
   (void)set_div_positions(tcomp->div_info->td_number, tcomp->div_info->td_subnumber);
-  sprintf(blnk, "%%%ds", label_indent);
-  sprintf(al, "%s%%s\n%s@ %%s\n%s%%s of %%s\n%s%%s Place %%s (%%6.3f)\n%s%%s\n",blnk,blnk,blnk,blnk,blnk);
+  ez_sprintf(blnk, "%%%ds", label_indent);
+  ez_sprintf_n(al, sizeof labelline, "%s%%s\n%s@ %%s\n%s%%s of %%s\n%s%%s Place %%s (%%6.3f)\n%s%%s\n",blnk,blnk,blnk,blnk,blnk);
   /* printf("'%s'\n", aline); */
   /* printf("'%s'\n", "   %s\\n   @ %s\\n   %s of %s\\n   %s Place %s (%6.3f)\\n   %s\\n"); */
   /* skip for the top margin at the start of each page */
@@ -1504,8 +1597,8 @@ static int print_label_sheet(int div, int subdiv, int places, int event)
   total = k;
   for (k = 0; k < total; k++)
     {
-    (void)sprintf(who, "%s of %s", sort_ptr[k]->name, sort_ptr[k]->team_info->td_name);
-    (void)sprintf(res, "%s: %s   %.3f", e_names[event - 1], SPOS(k, event - 1), SCSCORE(k, event - 1));
+    (void)ez_sprintf(who, "%s of %s", sort_ptr[k]->name, sort_ptr[k]->team_info->td_name);
+    (void)ez_sprintf(res, "%s: %s   %.3f", e_names[event - 1], SPOS(k, event - 1), SCSCORE(k, event - 1));
     avery_add(ISchar(meet_title) ? meet_title : "", ISchar(host_location) ? host_location : "",
               who, res, sort_ptr[k]->div_info->td_name);
     }
@@ -1587,28 +1680,28 @@ int print_label_column(int div, int subdiv, int places, int event)
             {
             for (l = k, n = (k+label_columns-1); (l <= n) && (l <= m); l++ )
               { /* meet title */
-              sprintf(buff, "%s%s\0", blnk, meet_title);
+              ez_sprintf(buff, "%s%s", blnk, meet_title);
               (void) fprintf(printer,"%s%s", buff, ((l < n) && ( l < m)) ? sp1(label_width-strlen(buff)) : "\n" );
               }
             for (l = k, n = (k+label_columns-1); (l <= n) && (l <= m); l++ )
               { /* host location */
-              sprintf(buff, "%s%s\0",  blnk, host_location);
+              ez_sprintf(buff, "%s%s",  blnk, host_location);
               (void) fprintf(printer,"%s%s", buff, ((l < n) && ( l < m)) ? sp1(label_width-strlen(buff)) : "\n" );
               }
             for (l = k, n = (k+label_columns-1); (l <= n) && (l <= m); l++ )
               { /* comp name of team name */
-              sprintf(buff, "%s%s of %s\0", blnk, sort_ptr[l]->name, sort_ptr[l]->team_info->td_name);
+              ez_sprintf(buff, "%s%s of %s", blnk, sort_ptr[l]->name, sort_ptr[l]->team_info->td_name);
               (void) fprintf(printer,"%s%s", buff, ((l < n) && ( l < m)) ? sp1(label_width-strlen(buff)) : "\n" );
               }
              for (l = k, n = (k+label_columns-1); (l <= n) && (l <= m); l++ )
               { /* event, position, and score */
-              sprintf(buff, "%s%-s: %-s    %-6.3f\0", blnk, 
+              ez_sprintf(buff, "%s%-s: %-s    %-6.3f", blnk, 
                    e_names[event - 1], SPOS(l, event - 1), SCSCORE(l, event - 1));
               (void) fprintf(printer,"%s%s", buff, ((l < n) && ( l < m)) ? sp1(label_width-strlen(buff)) : "\n" );
               }
             for (l = k, n = (k+label_columns-1); (l <= n) && (l <= m); l++ )
               { /* division name */
-              sprintf(buff, "%s%s\0", blnk, sort_ptr[l]->div_info->td_name);
+              ez_sprintf(buff, "%s%s", blnk, sort_ptr[l]->div_info->td_name);
               (void) fprintf(printer,"%s%s", buff, ((l < n) && ( l < m)) ? sp1(label_width-strlen(buff)) : "\n" );
               }
             for (loop_cnt = 0; loop_cnt < extra_lines; loop_cnt++)
@@ -1731,7 +1824,7 @@ int print_roster(char *print_file, int columns, int together)
     (void)presort_team_numbers(uteam);
     if (!sort_ptr_len)
       continue;                         /* a hidden team, or one with no visible competitors */
-    (void)sprintf(head, "%s %s", tm->td_name, (tm->td_info) ? tm->td_info : "");
+    (void)ez_sprintf(head, "%s %s", tm->td_name, (tm->td_info) ? tm->td_info : "");
     if ((int) strlen(head) + 3 > cw)
       cw = (int) strlen(head) + 3;
     all = (char **) realloc(all, (nall + 1) * sizeof(char *));
@@ -1743,7 +1836,7 @@ int print_roster(char *print_file, int columns, int together)
     nall++;
     for (j = 0; j < sort_ptr_len; j++)
       {
-      (void)sprintf(line, " %03d - %s", sort_ptr[j]->comp_number, sort_ptr[j]->name);
+      (void)ez_sprintf(line, " %03d - %s", sort_ptr[j]->comp_number, sort_ptr[j]->name);
       if ((int) strlen(line) + 3 > cw)
         cw = (int) strlen(line) + 3;
       all = (char **) realloc(all, (nall + 1) * sizeof(char *));
@@ -1769,7 +1862,7 @@ int print_roster(char *print_file, int columns, int together)
       if (ishead[j])
         if (!roster_out(out, "\n"))
           break;
-      (void)sprintf(line, "%s\n", ishead[j] ? all[j] : all[j] + 0);
+      (void)ez_sprintf(line, "%s\n", ishead[j] ? all[j] : all[j] + 0);
       if (!roster_out(out, line))
         break;
       }
@@ -1816,7 +1909,7 @@ int print_roster(char *print_file, int columns, int together)
         ncol++;
         if (!ishead[j])
           {
-          (void)sprintf(head, "%s (cont.)", tname[j]);
+          (void)ez_sprintf(head, "%s (cont.)", tname[j]);
           cur_head = strdup(head);
           col[ncol - 1].cell[col[ncol - 1].n++] = cur_head;
           }
@@ -1843,13 +1936,13 @@ int print_roster(char *print_file, int columns, int together)
           char *t = (r < col[c].n) ? col[c].cell[r] : "";
           if (r < col[c].n)
             any = 1;
-          len += (int) sprintf(row + len, "%-*.*s", cw, cw - 1, t);
+          len += (int) ez_sprintf_n(row + len, sizeof row - len, "%-*.*s", cw, cw - 1, t);
           }
         if (!any)
           break;
         while (len > 0 && row[len - 1] == ' ')
           row[--len] = '\0';
-        (void)strcat(row, "\n");
+        (void)ez_strcat(row, "\n");
         if (!out)
           paged_count = 0;
         if (!roster_out(out, row))
@@ -1904,7 +1997,7 @@ int process_file(char *fname)
           {
           { char *ex = alias_expand(fname);   /* returns fname itself when nothing expands */
             if (ex != fname)
-              (void)strcpy(fname, ex); }
+              (void)ez_strcpy_n(fname, TLEN, ex); }
           /* printf("'%s'\n",fname); */
           if (*fname == '#')
             {                           /* 2.0: comment lines in a meet file are not echoed */
@@ -1912,7 +2005,7 @@ int process_file(char *fname)
               {                         /* 2.4-r48: except #! lines, shown after the load */
               notes[nnotes] = (char *) malloc(strlen(fname) + 1);
               if (notes[nnotes])
-                (void)strcpy(notes[nnotes++], fname + 2 + (fname[2] == ' '));
+                (void)ez_strcpy_fit(notes[nnotes++], fname + 2 + (fname[2] == ' '));
               }
             }
           else
@@ -2202,7 +2295,7 @@ int sort_team(int team, int subteam, int event, int all, int stat)
           pw[k] = 1;
           for (j = 0; j < sort_ptr_len; j++)
             {
-            (void)sprintf(cell, "%.3lf", SCSCORE(j, k));
+            (void)ez_sprintf(cell, "%.3lf", SCSCORE(j, k));
             if ((int) strlen(cell) > dw[k])
               dw[k] = (int) strlen(cell);
             if ((int) strlen(SPOS(j, k)) > pw[k])
@@ -2212,15 +2305,15 @@ int sort_team(int team, int subteam, int event, int all, int stat)
           if (cw[k] < (int) strlen(e_names[k]))
             cw[k] = (int) strlen(e_names[k]);
           }
-        (void)sprintf(outmsg, "%-7s %s%s%-4s%-4s",
+        (void)ez_sprintf(outmsg, "%-7s %s%s%-4s%-4s",
                       "custom#",
                       "competitor",
                       sp2(full_name_len-strlen("competitor") + 1),
                       "#", "div");
         for (j = 0; j <= eventcount; j++)
           {
-          (void)sprintf(token, "%-*s%c", cw[j], e_names[j], (j == eventcount) ? '\0' : ' ');
-          (void)strcat(outmsg, token);
+          (void)ez_sprintf(token, "%-*s%c", cw[j], e_names[j], (j == eventcount) ? '\0' : ' ');
+          (void)ez_strcat(outmsg, token);
           }
         if (!tprintf("%s\n", outmsg))
           return(0);
@@ -2229,7 +2322,7 @@ int sort_team(int team, int subteam, int event, int all, int stat)
           if (team_div_aa && j > 0 && sort_ptr[j]->div_info != sort_ptr[j - 1]->div_info)
             if (!tprintf("\n"))
               return(0);
-          (void)sprintf(outmsg, "%-7s %s%s%03d %d.%-2d ",
+          (void)ez_sprintf(outmsg, "%-7s %s%s%03d %d.%-2d ",
                         sort_ptr[j]->customno,
                         SNAME(j),
                         sp2(full_name_len - strlen(SNAME(j)) + 1), 
@@ -2237,13 +2330,13 @@ int sort_team(int team, int subteam, int event, int all, int stat)
                         sort_ptr[j]->div_info->td_number, sort_ptr[j]->div_info->td_subnumber);
           for (k = 0; k <= eventcount; k++)
             {
-            (void)sprintf(token,"%*.3lf %-*s%c",
+            (void)ez_sprintf(token,"%*.3lf %-*s%c",
                           dw[k],
                           SCSCORE(j, k),
                           cw[k] - dw[k] - 1,
                           SPOS(j, k),
                           (k == eventcount) ? '\0' : ' ');
-            (void)strcat(outmsg, token);
+            (void)ez_strcat(outmsg, token);
             }
           if (!tprintf("%s\n", outmsg))
             return(0);

@@ -123,7 +123,7 @@ int process_help(void)
                 last_text->lot = (char *) calloc((size_t) 1, (size_t) strlen(line) + 1);
                 if (last_text->lot)
                   {
-                  (void)strcpy(last_text->lot, line);
+                  (void)ez_strcpy_fit(last_text->lot, line);
                   /* printf("Debug: [k] lot: '%s' [%ld]\n", last_text->lot, last_text->lot); */
                   }
                 else /* insufficient memory for line of text */
@@ -158,7 +158,7 @@ int process_help(void)
               last_text = this_text;
               if (this_text->lot)
                 {
-                (void)strcpy(this_text->lot, line);
+                (void)ez_strcpy_fit(this_text->lot, line);
                 *this_text->lot = '\t';
                 /* printf("Debug: [r] lot: '%s' [%ld]\n", this_text->lot, this_text->lot); */
                 }
@@ -291,7 +291,7 @@ static void help_key(help_ptr h, char *key)
   for (i = 0; i < 8 && !help_strict; i++)
     if (!strcmp(key, pairs[i][0]))
       {
-      strcpy(key, pairs[i][1]);
+      ez_strcpy_n(key, 64, pairs[i][1]);
       break;
       }
   } /* help_key */
@@ -400,7 +400,7 @@ int print_help_topics(void)
       for (t = 0; t < ntw && this_help->forlen > 0; t++)
         if (!strcmp(lk, twin[t][1]))
           {
-          (void)sprintf(label[q] + l + 1 - 1, "' ('%s", twin[t][0]);
+          (void)ez_sprintf_n(label[q] + l, strlen(this_help->kword) + 16 - l, "' ('%s", twin[t][0]);
           break;
           }
       if ((int) strlen(label[q]) + 2 > w)
