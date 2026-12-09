@@ -309,6 +309,7 @@ void new_meet_state(void)
   {
   (void)close_down();
   ez.eventcount = 0;
+  ez.rotate_count = 0;                /* 2.4-r60: the rotation count follows the new meet's events */
   (void)ez_strcpy(ez.e_names[0], "AA");
   ez.e_names_len[0] = strlen(ez.e_names[0]);
   free(ez.meet_title);

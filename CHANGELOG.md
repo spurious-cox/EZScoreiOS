@@ -3,6 +3,11 @@
 Newest first. The engine version is 2.4-rNN; r2 to r8 are the first reconstruction.
 
 ```
+r60: a saved meet reloads without "Score 37.250 is outside 0 to the high score limit"
+     warnings: the all around total that follows each competitor's scores in a file
+     is ignored again (r58's range check had rejected it and stopped to ask).  A new
+     meet (purge, template, example) resets the rotation count, so 'info' no longer
+     estimates competitors per event from the previous meet's number of events.
 r59: no change in behavior.  The 101 variables the modules shared (ezscoring.ext and
      the other modules' externs) and current_template are fields of one struct, ez
      (meet_state in ezscoring.h); ezscoring.ext is gone.  ezscoring.c is split into

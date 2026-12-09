@@ -8,7 +8,7 @@
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r59, December 2026).  The change history of every
+/*   RECONSTRUCTION (Version 2.4-r60, December 2026).  The change history of every
 /*   revision (r9 onward) is in CHANGELOG.md; a "2.4-rNN" tag in a comment below
 /*   marks the revision that introduced the code beside it.
 /*

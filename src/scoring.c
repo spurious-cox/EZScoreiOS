@@ -261,6 +261,8 @@ int accept_scores(comp_ptr comp, char *etc)
     vals[count] = atof(stoken);
     if ((vals[count] < 0.0) || (vals[count] > ez.highscore))
       { /* 2.4-r58: a typed score is range checked; so is one on a c line or in a file */
+      if (count >= ez.eventcount)
+        break;                          /* 2.4-r60: the trailing all around total is ignored, not a score */
       (void)ez_wprintf("Score %s is outside 0 to the high score limit of %6.3f. (not entered)\n",
                        stoken, ez.highscore);
       break;
