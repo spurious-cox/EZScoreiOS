@@ -40,10 +40,12 @@ set of events and the highest total wins. Per-event ranks, team totals and tie
 handling are built in.
 
 Good fits: judged sports (gymnastics, diving, cheer and dance), target and
-shooting sports, bowling and golf-style rounds (entered so that higher is
-better), judged tasting and showing contests (BBQ, chili, baking, wine, fairs,
-livestock, dog and horse shows), talent shows, pageants, marching band, debate
-and speech meets, science fairs, and quiz or trivia nights.
+shooting sports, track and field combined events such as the decathlon (enter
+each event's points; see the decathlon template and example), bowling and
+golf-style rounds (entered so that higher is better), judged tasting and
+showing contests (BBQ, chili, baking, wine, fairs, livestock, dog and horse
+shows), talent shows, pageants, marching band, debate and speech meets, science
+fairs, and quiz or trivia nights.
 
 How it maps:
 
