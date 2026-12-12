@@ -3,6 +3,10 @@
 Newest first. The engine version is 2.4-rNN; r2 to r8 are the first reconstruction.
 
 ```
+r61: a meet can use all ten events (MAXEVENTS).  The event-name arrays held ten slots but
+     defining event 10 also wrote "AA" into slot 10, past the end, which corrupted the
+     event count: scores on a c line were read as summed pairs.  e_names, e_names_len
+     and low now have MAXEVENTS + 1 slots.  New test: ten-events.
 r60: a saved meet reloads without "Score 37.250 is outside 0 to the high score limit"
      warnings: the all around total that follows each competitor's scores in a file
      is ignored again (r58's range check had rejected it and stopped to ask).  A new

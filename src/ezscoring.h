@@ -225,8 +225,8 @@ typedef struct meet_state
   char         *meet_title;
   char         *host_location;
   char          password[SLEN];
-  char          e_names[MAXEVENTS] [MAX_EVENT_LEN + 1];   /* [0] is "AA" */
-  int           e_names_len[MAXEVENTS];
+  char          e_names[MAXEVENTS + 1] [MAX_EVENT_LEN + 1];   /* slot [eventcount] is "AA"; +1 so a full 10 events fit */
+  int           e_names_len[MAXEVENTS + 1];
   int           eventcount;
   comp_ptr      first_comp;
   div_ptr       first_div;
@@ -236,7 +236,7 @@ typedef struct meet_state
   int           first_base;          /* first number of the next new division */
   alias_ptr     alias_head;
   double        highscore;
-  double        low[MAXEVENTS];
+  double        low[MAXEVENTS + 1];
   int           lowscore;            /* LOWscore on: the lowest score wins; a zero (did not compete) ranks last */
   int           breakit;             /* 2.0: ties share a place and the next place is skipped (1, 1, 3) */
   int           method;

@@ -8,7 +8,7 @@
 /*    Program concept, original and continued AMIGA/PC Code by
 /*     Tim McCoy, 65-B N. San Marcos Road, Santa Barbara, CA 93111
 /*
-/*   RECONSTRUCTION (Version 2.4-r60, December 2026).  The change history of every
+/*   RECONSTRUCTION (Version 2.4-r61, December 2026).  The change history of every
 /*   revision (r9 onward) is in CHANGELOG.md; a "2.4-rNN" tag in a comment below
 /*   marks the revision that introduced the code beside it.
 /*
@@ -232,7 +232,7 @@ static int initialize(int argc, char *argv[])
 
   (void)ez_strcpy(ez.e_names[0], "AA");
   ez.e_names_len[0] = strlen(ez.e_names[0]);
-  for (j = 0; j < MAXEVENTS; j++)
+  for (j = 0; j <= MAXEVENTS; j++)   /* 2.4-r61: one slot past MAXEVENTS, like e_names */
     ez.low[j] = 0.0;
 
   ez.cmdln_info[0] = '\0';
