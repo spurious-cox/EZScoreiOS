@@ -1,0 +1,54 @@
+# EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.  EXAMPLE: the same setup and competitors with scores added.
+# decathlon: enter each event's POINTS (not the raw mark); points = INT(A*(B-T)^C) for times in seconds, INT(A*(D-B)^C) for jumps in cm and throws in m
+#! Decathlon example: 10 events (Day 1: 100m, Long Jump, Shot Put, High Jump, 400m; Day 2: 110m Hurdles, Discus, Pole Vault, Javelin, 1500m) and 2 divisions.
+#! Load it with EXAmples decathlon -install then type d 1 -all for the standings by event and all around.
+#! Six fictional athletes. Scores are points; the raw marks are in the comment above each athlete.
+#! Scores are World Athletics points per event, computed before entry; highest total wins.
+#! World Athletics decathlon constants.  Track: points = INT(A*(B-T)^C), T in seconds.  Field: points = INT(A*(D-B)^C), D in cm (jumps) or m (throws).
+#! Event          A          B       C     unit
+#! 100m          25.4347    18      1.81  T s
+#! Long Jump     0.14354    220     1.4   D cm
+#! Shot Put      51.39      1.5     1.05  D m
+#! High Jump     0.8465     75      1.42  D cm
+#! 400m          1.53775    82      1.81  T s
+#! 110m Hurdles  5.74352    28.5    1.92  T s
+#! Discus        12.91      4       1.1   D m
+#! Pole Vault    0.2797     100     1.35  D cm
+#! Javelin       10.14      7       1.08  D m
+#! 1500m         0.03768    480     1.85  T s
+e 1 "100m"
+e 2 "Long Jump"
+e 3 "Shot Put"
+e 4 "High Jump"
+e 5 "400m"
+e 6 "110m Hurdles"
+e 7 "Discus"
+e 8 "Pole Vault"
+e 9 "Javelin"
+e 10 "1500m"
+d 1.0 "Decathlon Men" 	100 0
+d 2.0 "Decathlon Under 20" 	100 100
+t 1 "Hale AC" ""
+t 2 "Volkov TC" ""
+t 3 "Aoki Club" ""
+t 4 "Ferreira TC" ""
+t 5 "Novak SC" ""
+meet "Regional Decathlon"
+host "Mission Viejo, CA"
+method 0 3
+seed 10
+highscore 1300
+break on
+# custom#   div team "competitor"  number  scores
+# Marcus Hale: 100m 10.62  Long Jump 7.48  Shot Put 15.2  High Jump 2.05  400m 47.9  110m Hurdles 14.1  Discus 46.8  Pole Vault 5.0  Javelin 66.2  1500m 4:32.0
+c 800001   1.0   1  "Marcus Hale"  001  947 930 802 850 914 962 804 910 832 732
+# Dmitri Volkov: 100m 10.88  Long Jump 7.21  Shot Put 16.1  High Jump 1.99  400m 48.8  110m Hurdles 14.6  Discus 49.9  Pole Vault 4.8  Javelin 62.5  1500m 4:41.5
+c 800002   1.0   2  "Dmitri Volkov"  002  888 864 857 794 871 899 868 849 776 671
+# Kenji Aoki: 100m 10.71  Long Jump 7.35  Shot Put 14.4  High Jump 2.02  400m 48.2  110m Hurdles 14.4  Discus 43.1  Pole Vault 4.9  Javelin 58.0  1500m 4:38.2
+c 800003   1.0   3  "Kenji Aoki"  003  926 898 753 822 899 924 728 880 708 692
+# Luis Ferreira: 100m 11.02  Long Jump 7.02  Shot Put 14.8  High Jump 1.96  400m 50.1  110m Hurdles 15.1  Discus 44.6  Pole Vault 4.6  Javelin 60.4  1500m 4:49.9
+c 800004   1.0   4  "Luis Ferreira"  004  856 818 777 767 810 837 759 790 744 619
+# Owen Barrett: 100m 10.95  Long Jump 7.1  Shot Put 13.9  High Jump 1.93  400m 49.6  110m Hurdles 15.0  Discus 41.2  Pole Vault 4.5  Javelin 55.8  1500m 4:45.0
+c 800005   1.0   1  "Owen Barrett"  005  872 838 722 740 833 850 689 760 675 649
+# Tomas Novak: 100m 11.1  Long Jump 6.95  Shot Put 15.0  High Jump 1.99  400m 50.8  110m Hurdles 15.4  Discus 45.9  Pole Vault 4.4  Javelin 57.3  1500m 4:52.3
+c 800006   1.0   5  "Tomas Novak"  006  838 802 790 794 778 802 785 731 697 605

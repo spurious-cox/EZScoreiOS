@@ -3,6 +3,8 @@
 Newest first. The engine version is 2.4-rNN; r2 to r8 are the first reconstruction.
 
 ```
+r62: no engine change.  A decathlon template and example (10 events, scores entered as World
+     Athletics points) join the bundled templates and examples.  New test: example-decathlon.
 r61: a meet can use all ten events (MAXEVENTS).  The event-name arrays held ten slots but
      defining event 10 also wrote "AA" into slot 10, past the end, which corrupted the
      event count: scores on a c line were read as summed pairs.  e_names, e_names_len

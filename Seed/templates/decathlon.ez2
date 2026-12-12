@@ -1,0 +1,37 @@
+# EZScoring template: plain text, edit freely.  Read it with TEMplate <name>.
+# decathlon: enter each event's POINTS (not the raw mark); points = INT(A*(B-T)^C) for times in seconds, INT(A*(D-B)^C) for jumps in cm and throws in m
+#! Decathlon template: 10 events (Day 1: 100m, Long Jump, Shot Put, High Jump, 400m; Day 2: 110m Hurdles, Discus, Pole Vault, Javelin, 1500m) and 2 divisions.
+#! Start a new meet from it with TEMplate decathlon.
+#! It has no competitors; add yours with the c command, and change the teams and meet name.
+#! Scores are World Athletics points per event, computed before entry; highest total wins.
+#! World Athletics decathlon constants.  Track: points = INT(A*(B-T)^C), T in seconds.  Field: points = INT(A*(D-B)^C), D in cm (jumps) or m (throws).
+#! Event          A          B       C     unit
+#! 100m          25.4347    18      1.81  T s
+#! Long Jump     0.14354    220     1.4   D cm
+#! Shot Put      51.39      1.5     1.05  D m
+#! High Jump     0.8465     75      1.42  D cm
+#! 400m          1.53775    82      1.81  T s
+#! 110m Hurdles  5.74352    28.5    1.92  T s
+#! Discus        12.91      4       1.1   D m
+#! Pole Vault    0.2797     100     1.35  D cm
+#! Javelin       10.14      7       1.08  D m
+#! 1500m         0.03768    480     1.85  T s
+e 1 "100m"
+e 2 "Long Jump"
+e 3 "Shot Put"
+e 4 "High Jump"
+e 5 "400m"
+e 6 "110m Hurdles"
+e 7 "Discus"
+e 8 "Pole Vault"
+e 9 "Javelin"
+e 10 "1500m"
+d 1.0 "Decathlon Men" 	100 0
+d 2.0 "Decathlon Under 20" 	100 100
+t 1 "Team 1" ""
+meet "Decathlon"
+host ""
+method 0 3
+seed 10
+highscore 1300
+break on
